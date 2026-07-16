@@ -7,6 +7,10 @@
 
 sys_battery_t g_battery;
 
+// AUTO cell-count detection could not be completed yet (no valid voltage
+// reading) and should be retried from battery_update()
+static bool cell_count_pending = false;
+
 // A full high-voltage cell. A standard cell charges to 4.20 V.
 #define CELL_FULL_MV 4350
 
@@ -24,17 +28,36 @@ void battery_init() {
     switch (g_setting.power.cell_count_mode) {
     default:
     case SETTING_POWER_CELL_COUNT_MODE_AUTO:
-        g_battery.type = battery_cells_for_millivolts(read_voltage());
+        {
+            int mv = read_voltage();
+            cell_count_pending = (mv <= 0);
+            if (cell_count_pending) {
+                // The hwmon insmods are backgrounded at boot (rc.sh), so the
+                // voltage node may not exist yet. Keep the last stored cell
+                // count; battery_update() finishes detection once readings
+                // are valid.
+                g_battery.type = g_setting.power.cell_count;
+                if (g_battery.type < CELL_MIN_COUNT)
+                    g_battery.type = CELL_MIN_COUNT;
+            } else {
+                g_battery.type = battery_cells_for_millivolts(mv);
+            }
+        }
         g_setting.power.cell_count = g_battery.type;
         break;
     case SETTING_POWER_CELL_COUNT_MODE_MANUAL:
         g_battery.type = g_setting.power.cell_count;
+        cell_count_pending = false;
         break;
     }
 }
 
 void battery_update() {
     g_battery.voltage = read_voltage();
+    if (cell_count_pending && g_battery.voltage > 0 &&
+        g_setting.power.cell_count_mode == SETTING_POWER_CELL_COUNT_MODE_AUTO) {
+        battery_init(); // voltage now valid — complete the deferred auto-detect
+    }
 }
 
 bool battery_is_low() {
