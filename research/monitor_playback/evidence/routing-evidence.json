@@ -1,0 +1,1996 @@
+{
+  "receiver_selector_replay": {
+    "address_sweep_ack": [
+      100,
+      116
+    ],
+    "register_sweep_commits": {
+      "0x64": [
+        141,
+        205
+      ],
+      "0x74": [
+        141,
+        205
+      ]
+    },
+    "every_data_value_checked": 1024,
+    "consecutive_positive_negative_and_restore_commands": [
+      [
+        100,
+        141,
+        16,
+        1,
+        0,
+        1
+      ],
+      [
+        100,
+        141,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        100,
+        141,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        100,
+        32,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        101,
+        141,
+        16,
+        0,
+        1,
+        0
+      ],
+      [
+        100,
+        141,
+        2,
+        1,
+        0,
+        0
+      ]
+    ],
+    "cone": {
+      "lookup_tables": 85,
+      "flip_flops": 52,
+      "unresolved_nets": [
+        "R11C51_LB11",
+        "R14C43_LB11",
+        "R14C49_LB11",
+        "R16C45_LB11",
+        "R16C46_LB11",
+        "R16C47_LB11",
+        "R16C55_LB11",
+        "R17C45_LB11",
+        "R17C46_LB11",
+        "R17C47_LB11",
+        "R18C43_LB11",
+        "R18C45_LB11",
+        "R18C46_LB11",
+        "R18C47_LB11",
+        "R18C54_LB11",
+        "R20C45_LB11",
+        "R20C46_LB71",
+        "R20C47_LB11",
+        "R20C48_LB11",
+        "R20C48_LB71",
+        "R20C49_LB11",
+        "R20C51_LB11",
+        "R24C56_F0",
+        "R24C56_Q0",
+        "R9C45_LB11",
+        "R9C46_LB11"
+      ]
+    },
+    "assumptions": {
+      "SDA": "R24C56_F0",
+      "SCL": "R24C56_Q0",
+      "clock": "shared sampling clock",
+      "reset": "inactive",
+      "longwire_inputs": {
+        "R20C46_LB71": 0,
+        "R20C48_LB71": 0
+      }
+    },
+    "observed_mapping": {
+      "data_bit_0": "R14C49_Q2",
+      "data_bit_4": "R14C43_Q4"
+    },
+    "unpacked_verilog_sha256": "fc85340e54edd7a0b78b1a3f977b203d50763cbd98ac4a150c720525afecf0f3"
+  },
+  "receiver_live_source_replay": {
+    "source_sha256": "fc85340e54edd7a0b78b1a3f977b203d50763cbd98ac4a150c720525afecf0f3",
+    "device_7bit": "0x64",
+    "scanned_register_bytes": 256,
+    "payloads_tested": [
+      "0x00",
+      "0xff"
+    ],
+    "register_0x20_and_0x21": {
+      "20": {
+        "R23C39_F7": [
+          [
+            0,
+            "R20C40_Q2"
+          ],
+          [
+            1,
+            "R20C40_Q3"
+          ],
+          [
+            2,
+            "R18C39_Q3"
+          ],
+          [
+            4,
+            "R17C40_Q0"
+          ],
+          [
+            5,
+            "R17C39_Q4"
+          ],
+          [
+            6,
+            "R18C39_Q5"
+          ]
+        ]
+      },
+      "21": {
+        "R22C38_F7": [
+          [
+            0,
+            "R18C38_Q5"
+          ],
+          [
+            1,
+            "R18C38_Q3"
+          ],
+          [
+            4,
+            "R18C38_Q2"
+          ],
+          [
+            5,
+            "R22C38_Q4"
+          ],
+          [
+            6,
+            "R18C38_Q4"
+          ]
+        ]
+      }
+    },
+    "register_0x20_aliases": [
+      "0x20",
+      "0x60"
+    ],
+    "physical_output_path": {
+      "register": "0x20",
+      "bit": 5,
+      "latch": "R17C39_Q4",
+      "output_buffer": "R1C30_OBUF_B",
+      "package_ball": "L16"
+    },
+    "unresolved_net_count": 27,
+    "limits": "Modeled receive activity using the same reset and clock assumptions as replay_register.py. Pad reachability does not identify where it goes on the PCB."
+  },
+  "physical_usb_ack": {
+    "samples": {
+      "0x65": {
+        "raw": [
+          111,
+          111
+        ],
+        "acknowledged": [
+          true,
+          true
+        ]
+      },
+      "0x64": {
+        "raw": [
+          239,
+          239
+        ],
+        "acknowledged": [
+          false,
+          false
+        ]
+      }
+    },
+    "settings_fpga_version": 44,
+    "setting_writes": 0,
+    "flash_writes": 0,
+    "confirmed_in_two_separate_usb_sessions": true,
+    "conclusion": "On the powered unit the CH341 receives a NACK for both requests to 0x64 and ACK for both requests to 0x65; the settings version read returned 44."
+  },
+  "physical_analog_usb_ack": {
+    "time_utc": "2026-12-09T08:45:41.472634+00:00",
+    "usb_settings_fpga_version": 44,
+    "samples": {
+      "0x65": {
+        "acknowledged": [
+          true,
+          true
+        ],
+        "raw_status_bytes": [
+          111,
+          111
+        ]
+      },
+      "0x64": {
+        "acknowledged": [
+          false,
+          false
+        ],
+        "raw_status_bytes": [
+          239,
+          239
+        ]
+      },
+      "0x28": {
+        "acknowledged": [
+          false,
+          false
+        ],
+        "raw_status_bytes": [
+          239,
+          239
+        ]
+      },
+      "0x29": {
+        "acknowledged": [
+          false,
+          false
+        ],
+        "raw_status_bytes": [
+          239,
+          239
+        ]
+      },
+      "0x2a": {
+        "acknowledged": [
+          false,
+          false
+        ],
+        "raw_status_bytes": [
+          239,
+          239
+        ]
+      },
+      "0x2b": {
+        "acknowledged": [
+          false,
+          false
+        ],
+        "raw_status_bytes": [
+          239,
+          239
+        ]
+      },
+      "0x45": {
+        "acknowledged": [
+          false,
+          false
+        ],
+        "raw_status_bytes": [
+          239,
+          239
+        ]
+      }
+    },
+    "setting_writes": 0,
+    "flash_writes": 0,
+    "scope": "The selector and analog-chip candidates did not acknowledge on this Mac USB bridge. The internal receiver I2C bus was not observed."
+  },
+  "usb_settings_replay": {
+    "unpacked_verilog_sha256": "fc85340e54edd7a0b78b1a3f977b203d50763cbd98ac4a150c720525afecf0f3",
+    "sda_pin_buffer": "R22C56_IOBUF_B",
+    "scl_pin_buffer": "R22C56_IBUF_A",
+    "modeled_i2c_slave_address": "0x65",
+    "assumed_shift_link": {
+      "R7C54_LB51": "R18C49_Q4"
+    },
+    "video_lane_overlap": {
+      "selector_inputs_checked": 18,
+      "candidate_nets_checked": 90,
+      "in_active_usb_reply_cone": [],
+      "already_on_a_reply_cone_lut_input": []
+    },
+    "checks": {
+      "6-ticks-restart": {
+        "acks": [
+          true,
+          true,
+          true
+        ],
+        "value": 44
+      },
+      "6-ticks-stop": {
+        "acks": [
+          true,
+          true,
+          true
+        ],
+        "value": 44
+      },
+      "8-ticks-restart": {
+        "acks": [
+          true,
+          true,
+          true
+        ],
+        "value": 44
+      },
+      "8-ticks-stop": {
+        "acks": [
+          true,
+          true,
+          true
+        ],
+        "value": 44
+      },
+      "16-ticks-restart": {
+        "acks": [
+          true,
+          true,
+          true
+        ],
+        "value": 44
+      },
+      "16-ticks-stop": {
+        "acks": [
+          true,
+          true,
+          true
+        ],
+        "value": 44
+      },
+      "wrong-address-0x64": {
+        "acks": [
+          false,
+          false,
+          false
+        ],
+        "value": 255
+      },
+      "wrong-address-0x66": {
+        "acks": [
+          false,
+          false,
+          false
+        ],
+        "value": 255
+      },
+      "wrong-address-0x75": {
+        "acks": [
+          false,
+          false,
+          false
+        ],
+        "value": 255
+      },
+      "cold-model-register-0x22": {
+        "acks": [
+          true,
+          true,
+          true
+        ],
+        "value": 0
+      },
+      "cold-model-register-0x28": {
+        "acks": [
+          true,
+          true,
+          true
+        ],
+        "value": 0
+      },
+      "cold-model-register-0xfe": {
+        "acks": [
+          true,
+          true,
+          true
+        ],
+        "value": 0
+      },
+      "four-ticks-restart": {
+        "acks": [
+          true,
+          true,
+          true
+        ],
+        "value": 127
+      },
+      "without-assumed-shift-link": {
+        "acks": [
+          false,
+          false,
+          false
+        ],
+        "value": 255
+      }
+    },
+    "limits": "Cold-start model with unmodeled inputs low and shared sample clock. Pin aliases and the receive shift link are inferred from the logic. This replays the stock version reply and does not model stored settings or sample video."
+  },
+  "stock_video_paths": {
+    "high": {
+      "roots": [
+        "R48C47_Q0",
+        "R48C46_Q5",
+        "R43C52_Q2",
+        "R47C48_Q0",
+        "R48C46_Q2",
+        "R48C46_Q4",
+        "R48C46_Q0",
+        "R48C46_Q1",
+        "R47C48_Q4",
+        "R48C46_Q3",
+        "R52C47_Q5",
+        "R47C47_Q2",
+        "R52C47_Q1",
+        "R52C47_Q2",
+        "R48C47_Q2",
+        "R47C47_Q0",
+        "R51C46_Q2",
+        "R52C46_Q4"
+      ],
+      "signal_count": 11976,
+      "io": {
+        "R55C12_IBUF_A": "D2",
+        "R55C12_IBUF_B": "D1",
+        "R55C14_IBUF_A": "F4",
+        "R55C14_IBUF_B": "F3",
+        "R55C16_IBUF_A": "E3",
+        "R55C16_IBUF_B": "E1",
+        "R55C18_IBUF_A": "H6",
+        "R55C18_IBUF_B": "H5",
+        "R55C20_IBUF_A": "F2",
+        "R55C20_IBUF_B": "F1",
+        "R55C22_IBUF_A": "G3",
+        "R55C22_IBUF_B": "G1",
+        "R55C26_IBUF_A": "H4",
+        "R55C26_IBUF_B": "H3",
+        "R55C2_IBUF_A": "C2",
+        "R55C2_IBUF_B": "C1",
+        "R55C6_IBUF_A": "E4",
+        "R55C6_IBUF_B": "D3"
+      },
+      "blocks": [
+        "BSRAM_11",
+        "BSRAM_17",
+        "BSRAM_18",
+        "BSRAM_19",
+        "BSRAM_24",
+        "BSRAM_25",
+        "BSRAM_26",
+        "BSRAM_27",
+        "BSRAM_28",
+        "BSRAM_29",
+        "BSRAM_31",
+        "BSRAM_32",
+        "BSRAM_35",
+        "BSRAM_36",
+        "BSRAM_37",
+        "BSRAM_38",
+        "BSRAM_39",
+        "BSRAM_4",
+        "BSRAM_40",
+        "BSRAM_41",
+        "BSRAM_42"
+      ],
+      "paths": {
+        "R55C2_IBUF_A": [
+          "R48C46_Q2 -> R48C46_F2 (R48C46_DFFE_2)",
+          "R48C46_F2 -> R44C50_Q5 (R48C46_LUT4_2)",
+          "R44C50_Q5 -> R44C50_F5 (R44C50_DFFE_5)",
+          "R44C50_F5 -> R44C48_F5 (R44C50_LUT4_5)",
+          "R44C48_F5 -> R44C48_CIN5 (Carry or combinational assignment)",
+          "R44C48_CIN5 -> R44C48_CIN4 (R44C48_ALU_4)",
+          "R44C48_CIN4 -> R44C48_CIN3 (R44C48_ALU_3)",
+          "R44C48_CIN3 -> R44C48_CIN2 (R44C48_ALU_2)",
+          "R44C48_CIN2 -> R44C48_CIN1 (R44C48_ALU_1)",
+          "R44C48_CIN1 -> R44C48_CIN0 (R44C48_ALU_0)",
+          "R44C48_CIN0 -> R44C47_CIN5 (R44C47_ALU_5)",
+          "R44C47_CIN5 -> R44C47_CIN4 (R44C47_ALU_4)",
+          "R44C47_CIN4 -> R44C47_CIN3 (R44C47_ALU_3)",
+          "R44C47_CIN3 -> R44C47_CIN2 (R44C47_ALU_2)",
+          "R44C47_CIN2 -> R44C47_CIN1 (R44C47_ALU_1)",
+          "R44C47_CIN1 -> R44C47_CIN0 (R44C47_ALU_0)",
+          "R44C47_CIN0 -> R44C46_CIN5 (Carry or combinational assignment)",
+          "R44C46_CIN5 -> R44C46_CIN4 (Carry or combinational assignment)",
+          "R44C46_CIN4 -> R44C46_CIN3 (Carry or combinational assignment)",
+          "R44C46_CIN3 -> R44C46_CIN2 (Carry or combinational assignment)",
+          "R44C46_CIN2 -> R44C46_ALU1_P (Carry or combinational assignment)",
+          "R44C46_ALU1_P -> R44C40_Q5 (R44C46_ALU_1_P)",
+          "R44C40_Q5 -> R44C40_F5 (R44C40_DFFE_5)",
+          "R44C40_F5 -> R41C54_Q2 (R44C40_LUT4_5)",
+          "R41C54_Q2 -> R41C54_F2 (R41C54_DFFE_2)",
+          "R41C54_F2 -> R40C54_Q0 (R41C54_LUT4_2)",
+          "R40C54_Q0 -> R40C54_F0 (R40C54_DFFE_0)",
+          "R40C54_F0 -> R40C54_Q2 (R40C54_LUT4_0)",
+          "R40C54_Q2 -> R40C54_F2 (R40C54_DFFE_2)",
+          "R40C54_F2 -> R39C53_Q3 (R40C54_LUT4_2)",
+          "R39C53_Q3 -> R39C53_F3 (R39C53_DFFE_3)",
+          "R39C53_F3 -> R39C53_Q0 (R39C53_LUT4_3)",
+          "R39C53_Q0 -> R39C53_F0 (R39C53_DFFE_0)",
+          "R39C53_F0 -> R39C54_Q1 (R39C53_LUT4_0)",
+          "R39C54_Q1 -> R39C54_F1 (R39C54_DFFE_1)",
+          "R39C54_F1 -> R38C42_Q1 (R39C54_LUT4_1)",
+          "R38C42_Q1 -> R38C42_F1 (R38C42_DFFE_1)",
+          "R38C42_F1 -> R39C39_F3 (R38C42_LUT4_1)",
+          "R39C39_F3 -> R39C39_F0 (R39C39_LUT4_3)",
+          "R39C39_F0 -> R38C40_F2 (R39C39_LUT4_0)",
+          "R38C40_F2 -> R35C41_F5 (R38C40_LUT4_2)",
+          "R35C41_F5 -> R38C39_Q2 (R35C41_LUT4_5)",
+          "R38C39_Q2 -> R38C39_F2 (R38C39_DFFE_2)",
+          "R38C39_F2 -> R39C38_F5 (R38C39_LUT4_2)",
+          "R39C38_F5 -> R39C38_CIN5 (R39C38_ALU_5)",
+          "R39C38_CIN5 -> R39C38_CIN4 (R39C38_ALU_4)",
+          "R39C38_CIN4 -> R39C38_CIN3 (R39C38_ALU_3)",
+          "R39C38_CIN3 -> R39C38_CIN2 (R39C38_ALU_2)",
+          "R39C38_CIN2 -> R39C38_CIN1 (R39C38_ALU_1)",
+          "R39C38_CIN1 -> R39C38_CIN0 (R39C38_ALU_0)",
+          "R39C38_CIN0 -> R40C38_F1 (R39C37_ALU_5)",
+          "R40C38_F1 -> R40C38_CIN1 (Carry or combinational assignment)",
+          "R40C38_CIN1 -> R40C38_CIN0 (Carry or combinational assignment)",
+          "R40C38_CIN0 -> R40C37_CIN5 (Carry or combinational assignment)",
+          "R40C37_CIN5 -> R40C37_CIN4 (Carry or combinational assignment)",
+          "R40C37_CIN4 -> R40C37_CIN3 (Carry or combinational assignment)",
+          "R40C37_CIN3 -> R40C37_ALU2_P (Carry or combinational assignment)",
+          "R40C37_ALU2_P -> R41C32_F5 (R40C37_ALU_2_P)",
+          "R41C32_F5 -> R42C31_Q3 (R41C32_LUT4_5)",
+          "R42C31_Q3 -> R42C31_F3 (R42C31_DFFE_3)",
+          "R42C31_F3 -> R42C32_F7 (R42C31_LUT4_3)",
+          "R42C32_F7 -> R48C36_Q1 (R42C32_LUT4_7)",
+          "R48C36_Q1 -> R48C36_F1 (R48C36_DFFE_1)",
+          "R48C36_F1 -> R48C36_F3 (R48C36_ALU_1)",
+          "R48C36_F3 -> R49C34_F2 (R48C36_LUT4_3)",
+          "R49C34_F2 -> R49C34_F5 (R49C34_ALU_2)",
+          "R49C34_F5 -> R46C38_Q5 (R49C34_LUT4_5)",
+          "R46C38_Q5 -> BSRAM_41 (BSRAM output DO23)",
+          "BSRAM_41 -> R47C30_F7 (BSRAM_41 data in DIA0)",
+          "R47C30_F7 -> R52C30_Q0 (R47C30_LUT4_7)",
+          "R52C30_Q0 -> R52C30_F0 (R52C30_DFFE_0)",
+          "R52C30_F0 -> R50C29_Q1 (R52C30_LUT4_0)",
+          "R50C29_Q1 -> R50C29_F1 (R50C29_DFFE_1)",
+          "R50C29_F1 -> R41C26_F4 (R50C29_LUT4_1)",
+          "R41C26_F4 -> R42C26_F0 (R41C26_LUT4_4)",
+          "R42C26_F0 -> R42C27_F3 (R42C26_LUT4_0)",
+          "R42C27_F3 -> R42C27_F7 (R42C27_LUT4_3)",
+          "R42C27_F7 -> R41C29_F3 (R42C27_LUT4_7)",
+          "R41C29_F3 -> R41C29_F1 (R41C29_LUT4_3)",
+          "R41C29_F1 -> R51C41_Q5 (R41C29_LUT4_1)",
+          "R51C41_Q5 -> R51C41_F5 (R51C41_DFFE_5)",
+          "R51C41_F5 -> R51C41_Q4 (R51C41_LUT4_5)",
+          "R51C41_Q4 -> R51C41_F4 (R51C41_DFFE_4)",
+          "R51C41_F4 -> R52C44_Q2 (R51C41_LUT4_4)",
+          "R52C44_Q2 -> R52C44_F2 (R52C44_DFFE_2)",
+          "R52C44_F2 -> R52C39_Q4 (R52C44_LUT4_2)",
+          "R52C39_Q4 -> R52C39_F4 (R52C39_DFFE_4)",
+          "R52C39_F4 -> R52C39_Q3 (R52C39_LUT4_4)",
+          "R52C39_Q3 -> R52C39_F3 (R52C39_DFFE_3)",
+          "R52C39_F3 -> R52C39_Q0 (R52C39_LUT4_3)",
+          "R52C39_Q0 -> R52C39_F0 (R52C39_DFFE_0)",
+          "R52C39_F0 -> R52C42_F7 (R52C39_LUT4_0)",
+          "R52C42_F7 -> R52C42_Q2 (R52C42_LUT4_7)",
+          "R52C42_Q2 -> R52C42_F2 (R52C42_DFFE_2)",
+          "R52C42_F2 -> R52C46_Q1 (R52C42_LUT4_2)",
+          "R52C46_Q1 -> R52C46_F1 (R52C46_DFFE_1)",
+          "R52C46_F1 -> R55C2_F6 (R52C46_LUT4_1)",
+          "R55C2_F6 -> R55C2_IBUF_A (Package I/O buffer)"
+        ],
+        "BSRAM_42": [
+          "R48C46_Q2 -> R48C46_F2 (R48C46_DFFE_2)",
+          "R48C46_F2 -> R44C50_Q5 (R48C46_LUT4_2)",
+          "R44C50_Q5 -> R44C50_F5 (R44C50_DFFE_5)",
+          "R44C50_F5 -> R44C48_F5 (R44C50_LUT4_5)",
+          "R44C48_F5 -> R44C48_CIN5 (Carry or combinational assignment)",
+          "R44C48_CIN5 -> R44C48_CIN4 (R44C48_ALU_4)",
+          "R44C48_CIN4 -> R44C48_CIN3 (R44C48_ALU_3)",
+          "R44C48_CIN3 -> R44C48_CIN2 (R44C48_ALU_2)",
+          "R44C48_CIN2 -> R44C48_CIN1 (R44C48_ALU_1)",
+          "R44C48_CIN1 -> R44C48_CIN0 (R44C48_ALU_0)",
+          "R44C48_CIN0 -> R44C47_CIN5 (R44C47_ALU_5)",
+          "R44C47_CIN5 -> R44C47_CIN4 (R44C47_ALU_4)",
+          "R44C47_CIN4 -> R44C47_CIN3 (R44C47_ALU_3)",
+          "R44C47_CIN3 -> R44C47_CIN2 (R44C47_ALU_2)",
+          "R44C47_CIN2 -> R44C47_CIN1 (R44C47_ALU_1)",
+          "R44C47_CIN1 -> R44C47_CIN0 (R44C47_ALU_0)",
+          "R44C47_CIN0 -> R44C46_CIN5 (Carry or combinational assignment)",
+          "R44C46_CIN5 -> R44C46_CIN4 (Carry or combinational assignment)",
+          "R44C46_CIN4 -> R44C46_CIN3 (Carry or combinational assignment)",
+          "R44C46_CIN3 -> R44C46_CIN2 (Carry or combinational assignment)",
+          "R44C46_CIN2 -> R44C46_ALU1_P (Carry or combinational assignment)",
+          "R44C46_ALU1_P -> R44C40_Q5 (R44C46_ALU_1_P)",
+          "R44C40_Q5 -> R44C40_F5 (R44C40_DFFE_5)",
+          "R44C40_F5 -> R41C54_Q2 (R44C40_LUT4_5)",
+          "R41C54_Q2 -> R41C54_F2 (R41C54_DFFE_2)",
+          "R41C54_F2 -> R40C54_Q0 (R41C54_LUT4_2)",
+          "R40C54_Q0 -> R40C54_F0 (R40C54_DFFE_0)",
+          "R40C54_F0 -> R40C54_Q2 (R40C54_LUT4_0)",
+          "R40C54_Q2 -> R40C54_F2 (R40C54_DFFE_2)",
+          "R40C54_F2 -> R39C53_Q3 (R40C54_LUT4_2)",
+          "R39C53_Q3 -> R39C53_F3 (R39C53_DFFE_3)",
+          "R39C53_F3 -> R39C53_Q0 (R39C53_LUT4_3)",
+          "R39C53_Q0 -> R39C53_F0 (R39C53_DFFE_0)",
+          "R39C53_F0 -> R39C54_Q1 (R39C53_LUT4_0)",
+          "R39C54_Q1 -> R39C54_F1 (R39C54_DFFE_1)",
+          "R39C54_F1 -> R38C42_Q1 (R39C54_LUT4_1)",
+          "R38C42_Q1 -> R38C42_F1 (R38C42_DFFE_1)",
+          "R38C42_F1 -> R39C39_F3 (R38C42_LUT4_1)",
+          "R39C39_F3 -> R39C39_F0 (R39C39_LUT4_3)",
+          "R39C39_F0 -> R38C40_F2 (R39C39_LUT4_0)",
+          "R38C40_F2 -> R35C41_F5 (R38C40_LUT4_2)",
+          "R35C41_F5 -> R38C39_Q2 (R35C41_LUT4_5)",
+          "R38C39_Q2 -> R38C39_F2 (R38C39_DFFE_2)",
+          "R38C39_F2 -> R39C38_F5 (R38C39_LUT4_2)",
+          "R39C38_F5 -> R39C38_CIN5 (R39C38_ALU_5)",
+          "R39C38_CIN5 -> R39C38_CIN4 (R39C38_ALU_4)",
+          "R39C38_CIN4 -> R39C38_CIN3 (R39C38_ALU_3)",
+          "R39C38_CIN3 -> R39C38_CIN2 (R39C38_ALU_2)",
+          "R39C38_CIN2 -> R39C38_CIN1 (R39C38_ALU_1)",
+          "R39C38_CIN1 -> R39C38_CIN0 (R39C38_ALU_0)",
+          "R39C38_CIN0 -> R40C38_F1 (R39C37_ALU_5)",
+          "R40C38_F1 -> R40C38_CIN1 (Carry or combinational assignment)",
+          "R40C38_CIN1 -> R40C38_CIN0 (Carry or combinational assignment)",
+          "R40C38_CIN0 -> R40C37_CIN5 (Carry or combinational assignment)",
+          "R40C37_CIN5 -> R40C37_CIN4 (Carry or combinational assignment)",
+          "R40C37_CIN4 -> R40C37_CIN3 (Carry or combinational assignment)",
+          "R40C37_CIN3 -> R40C37_ALU2_P (Carry or combinational assignment)",
+          "R40C37_ALU2_P -> R41C32_F5 (R40C37_ALU_2_P)",
+          "R41C32_F5 -> R42C31_Q3 (R41C32_LUT4_5)",
+          "R42C31_Q3 -> R42C31_F3 (R42C31_DFFE_3)",
+          "R42C31_F3 -> R42C32_F7 (R42C31_LUT4_3)",
+          "R42C32_F7 -> R48C36_Q1 (R42C32_LUT4_7)",
+          "R48C36_Q1 -> R48C36_F1 (R48C36_DFFE_1)",
+          "R48C36_F1 -> R48C36_F3 (R48C36_ALU_1)",
+          "R48C36_F3 -> R49C34_F2 (R48C36_LUT4_3)",
+          "R49C34_F2 -> R49C34_F5 (R49C34_ALU_2)",
+          "R49C34_F5 -> R46C38_Q5 (R49C34_LUT4_5)",
+          "R46C38_Q5 -> BSRAM_41 (BSRAM output DO23)",
+          "BSRAM_41 -> R47C30_F7 (BSRAM_41 data in DIA0)",
+          "R47C30_F7 -> R52C30_Q0 (R47C30_LUT4_7)",
+          "R52C30_Q0 -> R52C30_F0 (R52C30_DFFE_0)",
+          "R52C30_F0 -> R46C41_Q0 (R52C30_LUT4_0)",
+          "R46C41_Q0 -> BSRAM_42 (BSRAM output DO18)"
+        ]
+      },
+      "unresolved_terminal_count": 1749
+    },
+    "lcd": {
+      "roots": [
+        "R48C44_Q3",
+        "R48C45_Q0",
+        "R48C44_Q4",
+        "R48C44_Q0",
+        "R49C47_Q4",
+        "R48C45_Q3",
+        "R44C41_Q0",
+        "R43C43_Q1",
+        "R50C40_Q0",
+        "R50C39_Q5",
+        "R48C44_Q1",
+        "R48C45_Q1",
+        "R45C44_Q3",
+        "R47C41_Q1",
+        "R45C44_Q2",
+        "R44C41_Q1",
+        "R47C44_Q2",
+        "R47C44_Q4",
+        "R50C39_Q4",
+        "R52C38_Q4",
+        "R52C38_Q2",
+        "R50C40_Q5",
+        "R52C38_Q1",
+        "R52C38_Q0"
+      ],
+      "signal_count": 13431,
+      "io": {
+        "R55C12_IBUF_A": "D2",
+        "R55C12_IBUF_B": "D1",
+        "R55C14_IBUF_A": "F4",
+        "R55C14_IBUF_B": "F3",
+        "R55C16_IBUF_A": "E3",
+        "R55C16_IBUF_B": "E1",
+        "R55C18_IBUF_A": "H6",
+        "R55C18_IBUF_B": "H5",
+        "R55C20_IBUF_A": "F2",
+        "R55C20_IBUF_B": "F1",
+        "R55C22_IBUF_A": "G3",
+        "R55C22_IBUF_B": "G1",
+        "R55C26_IBUF_A": "H4",
+        "R55C26_IBUF_B": "H3",
+        "R55C2_IBUF_A": "C2",
+        "R55C2_IBUF_B": "C1",
+        "R55C6_IBUF_A": "E4",
+        "R55C6_IBUF_B": "D3"
+      },
+      "blocks": [
+        "BSRAM_11",
+        "BSRAM_17",
+        "BSRAM_18",
+        "BSRAM_19",
+        "BSRAM_24",
+        "BSRAM_25",
+        "BSRAM_26",
+        "BSRAM_27",
+        "BSRAM_28",
+        "BSRAM_29",
+        "BSRAM_31",
+        "BSRAM_32",
+        "BSRAM_35",
+        "BSRAM_36",
+        "BSRAM_37",
+        "BSRAM_38",
+        "BSRAM_39",
+        "BSRAM_4",
+        "BSRAM_40",
+        "BSRAM_41",
+        "BSRAM_42"
+      ],
+      "paths": {
+        "R55C2_IBUF_A": [
+          "R48C44_Q3 -> R48C44_F3 (R48C44_DFFE_3)",
+          "R48C44_F3 -> R50C47_F1 (R48C44_LUT4_3)",
+          "R50C47_F1 -> R50C47_ALU1_P (Carry or combinational assignment)",
+          "R50C47_ALU1_P -> R44C41_Q5 (R50C47_ALU_1_P)",
+          "R44C41_Q5 -> R44C41_F5 (R44C41_DFFE_5)",
+          "R44C41_F5 -> R41C54_Q4 (R44C41_LUT4_5)",
+          "R41C54_Q4 -> R41C54_F4 (R41C54_DFFE_4)",
+          "R41C54_F4 -> R39C54_Q4 (R41C54_LUT4_4)",
+          "R39C54_Q4 -> R39C54_F4 (R39C54_DFFE_4)",
+          "R39C54_F4 -> R39C54_Q5 (R39C54_LUT4_4)",
+          "R39C54_Q5 -> R39C54_F5 (R39C54_DFFE_5)",
+          "R39C54_F5 -> R39C53_F6 (R39C54_LUT4_5)",
+          "R39C53_F6 -> R39C53_Q3 (R39C53_LUT4_6)",
+          "R39C53_Q3 -> R39C53_F3 (R39C53_DFFE_3)",
+          "R39C53_F3 -> R39C53_Q0 (R39C53_LUT4_3)",
+          "R39C53_Q0 -> R39C53_F0 (R39C53_DFFE_0)",
+          "R39C53_F0 -> R39C54_Q1 (R39C53_LUT4_0)",
+          "R39C54_Q1 -> R39C54_F1 (R39C54_DFFE_1)",
+          "R39C54_F1 -> R38C42_Q1 (R39C54_LUT4_1)",
+          "R38C42_Q1 -> R38C42_F1 (R38C42_DFFE_1)",
+          "R38C42_F1 -> R39C39_F3 (R38C42_LUT4_1)",
+          "R39C39_F3 -> R39C39_F0 (R39C39_LUT4_3)",
+          "R39C39_F0 -> R38C40_F2 (R39C39_LUT4_0)",
+          "R38C40_F2 -> R35C41_F5 (R38C40_LUT4_2)",
+          "R35C41_F5 -> R38C39_Q2 (R35C41_LUT4_5)",
+          "R38C39_Q2 -> R38C39_F2 (R38C39_DFFE_2)",
+          "R38C39_F2 -> R39C38_F5 (R38C39_LUT4_2)",
+          "R39C38_F5 -> R39C38_CIN5 (R39C38_ALU_5)",
+          "R39C38_CIN5 -> R39C38_CIN4 (R39C38_ALU_4)",
+          "R39C38_CIN4 -> R39C38_CIN3 (R39C38_ALU_3)",
+          "R39C38_CIN3 -> R39C38_CIN2 (R39C38_ALU_2)",
+          "R39C38_CIN2 -> R39C38_CIN1 (R39C38_ALU_1)",
+          "R39C38_CIN1 -> R39C38_CIN0 (R39C38_ALU_0)",
+          "R39C38_CIN0 -> R40C38_F1 (R39C37_ALU_5)",
+          "R40C38_F1 -> R40C38_CIN1 (Carry or combinational assignment)",
+          "R40C38_CIN1 -> R40C38_CIN0 (Carry or combinational assignment)",
+          "R40C38_CIN0 -> R40C37_CIN5 (Carry or combinational assignment)",
+          "R40C37_CIN5 -> R40C37_CIN4 (Carry or combinational assignment)",
+          "R40C37_CIN4 -> R40C37_CIN3 (Carry or combinational assignment)",
+          "R40C37_CIN3 -> R40C37_ALU2_P (Carry or combinational assignment)",
+          "R40C37_ALU2_P -> R41C32_F5 (R40C37_ALU_2_P)",
+          "R41C32_F5 -> R42C31_Q3 (R41C32_LUT4_5)",
+          "R42C31_Q3 -> R42C31_F3 (R42C31_DFFE_3)",
+          "R42C31_F3 -> R42C32_F7 (R42C31_LUT4_3)",
+          "R42C32_F7 -> R48C36_Q1 (R42C32_LUT4_7)",
+          "R48C36_Q1 -> R48C36_F1 (R48C36_DFFE_1)",
+          "R48C36_F1 -> R48C36_F3 (R48C36_ALU_1)",
+          "R48C36_F3 -> R49C34_F2 (R48C36_LUT4_3)",
+          "R49C34_F2 -> R49C34_F5 (R49C34_ALU_2)",
+          "R49C34_F5 -> R46C38_Q5 (R49C34_LUT4_5)",
+          "R46C38_Q5 -> BSRAM_41 (BSRAM output DO23)",
+          "BSRAM_41 -> R47C30_F7 (BSRAM_41 data in DIA0)",
+          "R47C30_F7 -> R52C30_Q0 (R47C30_LUT4_7)",
+          "R52C30_Q0 -> R52C30_F0 (R52C30_DFFE_0)",
+          "R52C30_F0 -> R50C29_Q1 (R52C30_LUT4_0)",
+          "R50C29_Q1 -> R50C29_F1 (R50C29_DFFE_1)",
+          "R50C29_F1 -> R41C26_F4 (R50C29_LUT4_1)",
+          "R41C26_F4 -> R42C26_F0 (R41C26_LUT4_4)",
+          "R42C26_F0 -> R42C27_F3 (R42C26_LUT4_0)",
+          "R42C27_F3 -> R42C27_F7 (R42C27_LUT4_3)",
+          "R42C27_F7 -> R41C29_F3 (R42C27_LUT4_7)",
+          "R41C29_F3 -> R41C29_F1 (R41C29_LUT4_3)",
+          "R41C29_F1 -> R51C41_Q5 (R41C29_LUT4_1)",
+          "R51C41_Q5 -> R51C41_F5 (R51C41_DFFE_5)",
+          "R51C41_F5 -> R51C41_Q4 (R51C41_LUT4_5)",
+          "R51C41_Q4 -> R51C41_F4 (R51C41_DFFE_4)",
+          "R51C41_F4 -> R52C44_Q2 (R51C41_LUT4_4)",
+          "R52C44_Q2 -> R52C44_F2 (R52C44_DFFE_2)",
+          "R52C44_F2 -> R52C39_Q4 (R52C44_LUT4_2)",
+          "R52C39_Q4 -> R52C39_F4 (R52C39_DFFE_4)",
+          "R52C39_F4 -> R52C39_Q3 (R52C39_LUT4_4)",
+          "R52C39_Q3 -> R52C39_F3 (R52C39_DFFE_3)",
+          "R52C39_F3 -> R52C39_Q0 (R52C39_LUT4_3)",
+          "R52C39_Q0 -> R52C39_F0 (R52C39_DFFE_0)",
+          "R52C39_F0 -> R52C42_F7 (R52C39_LUT4_0)",
+          "R52C42_F7 -> R52C42_Q2 (R52C42_LUT4_7)",
+          "R52C42_Q2 -> R52C42_F2 (R52C42_DFFE_2)",
+          "R52C42_F2 -> R52C46_Q1 (R52C42_LUT4_2)",
+          "R52C46_Q1 -> R52C46_F1 (R52C46_DFFE_1)",
+          "R52C46_F1 -> R55C2_F6 (R52C46_LUT4_1)",
+          "R55C2_F6 -> R55C2_IBUF_A (Package I/O buffer)"
+        ],
+        "BSRAM_42": [
+          "R48C44_Q3 -> R48C44_F3 (R48C44_DFFE_3)",
+          "R48C44_F3 -> R50C47_F1 (R48C44_LUT4_3)",
+          "R50C47_F1 -> R50C47_ALU1_P (Carry or combinational assignment)",
+          "R50C47_ALU1_P -> R44C41_Q5 (R50C47_ALU_1_P)",
+          "R44C41_Q5 -> R44C41_F5 (R44C41_DFFE_5)",
+          "R44C41_F5 -> R41C54_Q4 (R44C41_LUT4_5)",
+          "R41C54_Q4 -> R41C54_F4 (R41C54_DFFE_4)",
+          "R41C54_F4 -> R39C54_Q4 (R41C54_LUT4_4)",
+          "R39C54_Q4 -> R39C54_F4 (R39C54_DFFE_4)",
+          "R39C54_F4 -> R39C54_Q5 (R39C54_LUT4_4)",
+          "R39C54_Q5 -> R39C54_F5 (R39C54_DFFE_5)",
+          "R39C54_F5 -> R39C53_F6 (R39C54_LUT4_5)",
+          "R39C53_F6 -> R39C53_Q3 (R39C53_LUT4_6)",
+          "R39C53_Q3 -> R39C53_F3 (R39C53_DFFE_3)",
+          "R39C53_F3 -> R39C53_Q0 (R39C53_LUT4_3)",
+          "R39C53_Q0 -> R39C53_F0 (R39C53_DFFE_0)",
+          "R39C53_F0 -> R39C54_Q1 (R39C53_LUT4_0)",
+          "R39C54_Q1 -> R39C54_F1 (R39C54_DFFE_1)",
+          "R39C54_F1 -> R38C42_Q1 (R39C54_LUT4_1)",
+          "R38C42_Q1 -> R38C42_F1 (R38C42_DFFE_1)",
+          "R38C42_F1 -> R39C39_F3 (R38C42_LUT4_1)",
+          "R39C39_F3 -> R39C39_F0 (R39C39_LUT4_3)",
+          "R39C39_F0 -> R38C40_F2 (R39C39_LUT4_0)",
+          "R38C40_F2 -> R35C41_F5 (R38C40_LUT4_2)",
+          "R35C41_F5 -> R38C39_Q2 (R35C41_LUT4_5)",
+          "R38C39_Q2 -> R38C39_F2 (R38C39_DFFE_2)",
+          "R38C39_F2 -> R39C38_F5 (R38C39_LUT4_2)",
+          "R39C38_F5 -> R39C38_CIN5 (R39C38_ALU_5)",
+          "R39C38_CIN5 -> R39C38_CIN4 (R39C38_ALU_4)",
+          "R39C38_CIN4 -> R39C38_CIN3 (R39C38_ALU_3)",
+          "R39C38_CIN3 -> R39C38_CIN2 (R39C38_ALU_2)",
+          "R39C38_CIN2 -> R39C38_CIN1 (R39C38_ALU_1)",
+          "R39C38_CIN1 -> R39C38_CIN0 (R39C38_ALU_0)",
+          "R39C38_CIN0 -> R40C38_F1 (R39C37_ALU_5)",
+          "R40C38_F1 -> R40C38_CIN1 (Carry or combinational assignment)",
+          "R40C38_CIN1 -> R40C38_CIN0 (Carry or combinational assignment)",
+          "R40C38_CIN0 -> R40C37_CIN5 (Carry or combinational assignment)",
+          "R40C37_CIN5 -> R40C37_CIN4 (Carry or combinational assignment)",
+          "R40C37_CIN4 -> R40C37_CIN3 (Carry or combinational assignment)",
+          "R40C37_CIN3 -> R40C37_ALU2_P (Carry or combinational assignment)",
+          "R40C37_ALU2_P -> R41C32_F5 (R40C37_ALU_2_P)",
+          "R41C32_F5 -> R42C31_Q3 (R41C32_LUT4_5)",
+          "R42C31_Q3 -> R42C31_F3 (R42C31_DFFE_3)",
+          "R42C31_F3 -> R42C32_F7 (R42C31_LUT4_3)",
+          "R42C32_F7 -> R48C36_Q1 (R42C32_LUT4_7)",
+          "R48C36_Q1 -> R48C36_F1 (R48C36_DFFE_1)",
+          "R48C36_F1 -> R48C36_F3 (R48C36_ALU_1)",
+          "R48C36_F3 -> R49C34_F2 (R48C36_LUT4_3)",
+          "R49C34_F2 -> R49C34_F5 (R49C34_ALU_2)",
+          "R49C34_F5 -> R46C38_Q5 (R49C34_LUT4_5)",
+          "R46C38_Q5 -> BSRAM_41 (BSRAM output DO23)",
+          "BSRAM_41 -> R47C30_F7 (BSRAM_41 data in DIA0)",
+          "R47C30_F7 -> R52C30_Q0 (R47C30_LUT4_7)",
+          "R52C30_Q0 -> R52C30_F0 (R52C30_DFFE_0)",
+          "R52C30_F0 -> R46C41_Q0 (R52C30_LUT4_0)",
+          "R46C41_Q0 -> BSRAM_42 (BSRAM output DO18)"
+        ]
+      },
+      "unresolved_terminal_count": 1933
+    },
+    "high_after_mux_cut": {
+      "roots": [
+        "R48C47_Q0",
+        "R48C46_Q5",
+        "R43C52_Q2",
+        "R47C48_Q0",
+        "R48C46_Q2",
+        "R48C46_Q4",
+        "R48C46_Q0",
+        "R48C46_Q1",
+        "R47C48_Q4",
+        "R48C46_Q3",
+        "R52C47_Q5",
+        "R47C47_Q2",
+        "R52C47_Q1",
+        "R52C47_Q2",
+        "R48C47_Q2",
+        "R47C47_Q0",
+        "R51C46_Q2",
+        "R52C46_Q4"
+      ],
+      "signal_count": 11938,
+      "io": {},
+      "blocks": [
+        "BSRAM_11",
+        "BSRAM_17",
+        "BSRAM_18",
+        "BSRAM_19",
+        "BSRAM_24",
+        "BSRAM_25",
+        "BSRAM_26",
+        "BSRAM_27",
+        "BSRAM_28",
+        "BSRAM_29",
+        "BSRAM_31",
+        "BSRAM_32",
+        "BSRAM_35",
+        "BSRAM_36",
+        "BSRAM_37",
+        "BSRAM_38",
+        "BSRAM_39",
+        "BSRAM_4",
+        "BSRAM_40",
+        "BSRAM_41",
+        "BSRAM_42"
+      ],
+      "paths": {
+        "BSRAM_42": [
+          "R48C46_Q2 -> R48C46_F2 (R48C46_DFFE_2)",
+          "R48C46_F2 -> R44C50_Q5 (R48C46_LUT4_2)",
+          "R44C50_Q5 -> R44C50_F5 (R44C50_DFFE_5)",
+          "R44C50_F5 -> R44C48_F5 (R44C50_LUT4_5)",
+          "R44C48_F5 -> R44C48_CIN5 (Carry or combinational assignment)",
+          "R44C48_CIN5 -> R44C48_CIN4 (R44C48_ALU_4)",
+          "R44C48_CIN4 -> R44C48_CIN3 (R44C48_ALU_3)",
+          "R44C48_CIN3 -> R44C48_CIN2 (R44C48_ALU_2)",
+          "R44C48_CIN2 -> R44C48_CIN1 (R44C48_ALU_1)",
+          "R44C48_CIN1 -> R44C48_CIN0 (R44C48_ALU_0)",
+          "R44C48_CIN0 -> R44C47_CIN5 (R44C47_ALU_5)",
+          "R44C47_CIN5 -> R44C47_CIN4 (R44C47_ALU_4)",
+          "R44C47_CIN4 -> R44C47_CIN3 (R44C47_ALU_3)",
+          "R44C47_CIN3 -> R44C47_CIN2 (R44C47_ALU_2)",
+          "R44C47_CIN2 -> R44C47_CIN1 (R44C47_ALU_1)",
+          "R44C47_CIN1 -> R44C47_CIN0 (R44C47_ALU_0)",
+          "R44C47_CIN0 -> R44C46_CIN5 (Carry or combinational assignment)",
+          "R44C46_CIN5 -> R44C46_CIN4 (Carry or combinational assignment)",
+          "R44C46_CIN4 -> R44C46_CIN3 (Carry or combinational assignment)",
+          "R44C46_CIN3 -> R44C46_CIN2 (Carry or combinational assignment)",
+          "R44C46_CIN2 -> R44C46_ALU1_P (Carry or combinational assignment)",
+          "R44C46_ALU1_P -> R44C40_Q5 (R44C46_ALU_1_P)",
+          "R44C40_Q5 -> R44C40_F5 (R44C40_DFFE_5)",
+          "R44C40_F5 -> R41C54_Q2 (R44C40_LUT4_5)",
+          "R41C54_Q2 -> R41C54_F2 (R41C54_DFFE_2)",
+          "R41C54_F2 -> R40C54_Q0 (R41C54_LUT4_2)",
+          "R40C54_Q0 -> R40C54_F0 (R40C54_DFFE_0)",
+          "R40C54_F0 -> R40C54_Q2 (R40C54_LUT4_0)",
+          "R40C54_Q2 -> R40C54_F2 (R40C54_DFFE_2)",
+          "R40C54_F2 -> R39C53_Q3 (R40C54_LUT4_2)",
+          "R39C53_Q3 -> R39C53_F3 (R39C53_DFFE_3)",
+          "R39C53_F3 -> R39C53_Q0 (R39C53_LUT4_3)",
+          "R39C53_Q0 -> R39C53_F0 (R39C53_DFFE_0)",
+          "R39C53_F0 -> R39C54_Q1 (R39C53_LUT4_0)",
+          "R39C54_Q1 -> R39C54_F1 (R39C54_DFFE_1)",
+          "R39C54_F1 -> R38C42_Q1 (R39C54_LUT4_1)",
+          "R38C42_Q1 -> R38C42_F1 (R38C42_DFFE_1)",
+          "R38C42_F1 -> R39C39_F3 (R38C42_LUT4_1)",
+          "R39C39_F3 -> R39C39_F0 (R39C39_LUT4_3)",
+          "R39C39_F0 -> R38C40_F2 (R39C39_LUT4_0)",
+          "R38C40_F2 -> R35C41_F5 (R38C40_LUT4_2)",
+          "R35C41_F5 -> R38C39_Q2 (R35C41_LUT4_5)",
+          "R38C39_Q2 -> R38C39_F2 (R38C39_DFFE_2)",
+          "R38C39_F2 -> R39C38_F5 (R38C39_LUT4_2)",
+          "R39C38_F5 -> R39C38_CIN5 (R39C38_ALU_5)",
+          "R39C38_CIN5 -> R39C38_CIN4 (R39C38_ALU_4)",
+          "R39C38_CIN4 -> R39C38_CIN3 (R39C38_ALU_3)",
+          "R39C38_CIN3 -> R39C38_CIN2 (R39C38_ALU_2)",
+          "R39C38_CIN2 -> R39C38_CIN1 (R39C38_ALU_1)",
+          "R39C38_CIN1 -> R39C38_CIN0 (R39C38_ALU_0)",
+          "R39C38_CIN0 -> R40C38_F1 (R39C37_ALU_5)",
+          "R40C38_F1 -> R40C38_CIN1 (Carry or combinational assignment)",
+          "R40C38_CIN1 -> R40C38_CIN0 (Carry or combinational assignment)",
+          "R40C38_CIN0 -> R40C37_CIN5 (Carry or combinational assignment)",
+          "R40C37_CIN5 -> R40C37_CIN4 (Carry or combinational assignment)",
+          "R40C37_CIN4 -> R40C37_CIN3 (Carry or combinational assignment)",
+          "R40C37_CIN3 -> R40C37_ALU2_P (Carry or combinational assignment)",
+          "R40C37_ALU2_P -> R41C32_F5 (R40C37_ALU_2_P)",
+          "R41C32_F5 -> R42C31_Q3 (R41C32_LUT4_5)",
+          "R42C31_Q3 -> R42C31_F3 (R42C31_DFFE_3)",
+          "R42C31_F3 -> R42C32_F7 (R42C31_LUT4_3)",
+          "R42C32_F7 -> R48C36_Q1 (R42C32_LUT4_7)",
+          "R48C36_Q1 -> R48C36_F1 (R48C36_DFFE_1)",
+          "R48C36_F1 -> R48C36_F3 (R48C36_ALU_1)",
+          "R48C36_F3 -> R49C34_F2 (R48C36_LUT4_3)",
+          "R49C34_F2 -> R49C34_F5 (R49C34_ALU_2)",
+          "R49C34_F5 -> R46C38_Q5 (R49C34_LUT4_5)",
+          "R46C38_Q5 -> BSRAM_41 (BSRAM output DO23)",
+          "BSRAM_41 -> R47C30_F7 (BSRAM_41 data in DIA0)",
+          "R47C30_F7 -> R52C30_Q0 (R47C30_LUT4_7)",
+          "R52C30_Q0 -> R52C30_F0 (R52C30_DFFE_0)",
+          "R52C30_F0 -> R46C41_Q0 (R52C30_LUT4_0)",
+          "R46C41_Q0 -> BSRAM_42 (BSRAM output DO18)"
+        ]
+      },
+      "unresolved_terminal_count": 1749
+    },
+    "inputs": {
+      "netlist_sha256": "fc85340e54edd7a0b78b1a3f977b203d50763cbd98ac4a150c720525afecf0f3",
+      "constraints_sha256": "fae2518c48502b9c83080423a9f428e2462945bb36d7311ab784f7032132fba9"
+    },
+    "limits": "Structural data reachability only. RAM inputs and carry-chain pins are conservative edges. Clock and DFF control signals are outside this data-only trace. Unresolved wires and PCB connections can mask dependencies. No signal value, data format, or board endpoint is proven."
+  },
+  "fpga_bidirectional_io_configuration": {
+    "netlist_sha256": "fc85340e54edd7a0b78b1a3f977b203d50763cbd98ac4a150c720525afecf0f3",
+    "constraints_sha256": "fae2518c48502b9c83080423a9f428e2462945bb36d7311ab784f7032132fba9",
+    "stock_fs_sha256": "2b00a5270af4815588a07186497ddd732823a32dcfe644dece7023185570dfac",
+    "bidirectional_lane_count": 16,
+    "lanes": [
+      {
+        "site": "R1C14",
+        "package_ball": "E16",
+        "modes": {
+          "INMODE": "MIDDRX4",
+          "OUTMODE": "MODDRX4"
+        },
+        "receiver_parallel_outputs": [
+          "Q4",
+          "Q5",
+          "F0",
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ]
+      },
+      {
+        "site": "R1C16",
+        "package_ball": "K12",
+        "modes": {
+          "INMODE": "MIDDRX4",
+          "OUTMODE": "MODDRX4"
+        },
+        "receiver_parallel_outputs": [
+          "Q4",
+          "Q5",
+          "F0",
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ]
+      },
+      {
+        "site": "R1C18",
+        "package_ball": "F17",
+        "modes": {
+          "INMODE": "MIDDRX4",
+          "OUTMODE": "MODDRX4"
+        },
+        "receiver_parallel_outputs": [
+          "Q4",
+          "Q5",
+          "F0",
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ]
+      },
+      {
+        "site": "R1C20",
+        "package_ball": "H13",
+        "modes": {
+          "INMODE": "MIDDRX4",
+          "OUTMODE": "MODDRX4"
+        },
+        "receiver_parallel_outputs": [
+          "Q4",
+          "Q5",
+          "F0",
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ]
+      },
+      {
+        "site": "R1C22",
+        "package_ball": "G16",
+        "modes": {
+          "INMODE": "MIDDRX4",
+          "OUTMODE": "MODDRX4"
+        },
+        "receiver_parallel_outputs": [
+          "Q4",
+          "Q5",
+          "F0",
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ]
+      },
+      {
+        "site": "R1C24",
+        "package_ball": "J13",
+        "modes": {
+          "INMODE": "MIDDRX4",
+          "OUTMODE": "MODDRX4"
+        },
+        "receiver_parallel_outputs": [
+          "Q4",
+          "Q5",
+          "F0",
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ]
+      },
+      {
+        "site": "R1C26",
+        "package_ball": "L12",
+        "modes": {
+          "INMODE": "MIDDRX4",
+          "OUTMODE": "MODDRX4"
+        },
+        "receiver_parallel_outputs": [
+          "Q4",
+          "Q5",
+          "F0",
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ]
+      },
+      {
+        "site": "R1C27",
+        "package_ball": "K15",
+        "modes": {
+          "INMODE": "MIDDRX4",
+          "OUTMODE": "MODDRX4"
+        },
+        "receiver_parallel_outputs": [
+          "Q4",
+          "Q5",
+          "F0",
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ]
+      },
+      {
+        "site": "R11C1",
+        "package_ball": "B14",
+        "modes": {
+          "INMODE": "MIDDRX4",
+          "OUTMODE": "MODDRX4"
+        },
+        "receiver_parallel_outputs": [
+          "Q4",
+          "Q5",
+          "F0",
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ]
+      },
+      {
+        "site": "R14C1",
+        "package_ball": "D12",
+        "modes": {
+          "INMODE": "MIDDRX4",
+          "OUTMODE": "MODDRX4"
+        },
+        "receiver_parallel_outputs": [
+          "Q4",
+          "Q5",
+          "F0",
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ]
+      },
+      {
+        "site": "R15C1",
+        "package_ball": "B12",
+        "modes": {
+          "INMODE": "MIDDRX4",
+          "OUTMODE": "MODDRX4"
+        },
+        "receiver_parallel_outputs": [
+          "Q4",
+          "Q5",
+          "F0",
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ]
+      },
+      {
+        "site": "R17C1",
+        "package_ball": "B11",
+        "modes": {
+          "INMODE": "MIDDRX4",
+          "OUTMODE": "MODDRX4"
+        },
+        "receiver_parallel_outputs": [
+          "Q4",
+          "Q5",
+          "F0",
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ]
+      },
+      {
+        "site": "R24C1",
+        "package_ball": "C10",
+        "modes": {
+          "INMODE": "MIDDRX4",
+          "OUTMODE": "MODDRX4"
+        },
+        "receiver_parallel_outputs": [
+          "Q4",
+          "Q5",
+          "F0",
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ]
+      },
+      {
+        "site": "R25C1",
+        "package_ball": "F11",
+        "modes": {
+          "INMODE": "MIDDRX4",
+          "OUTMODE": "MODDRX4"
+        },
+        "receiver_parallel_outputs": [
+          "Q4",
+          "Q5",
+          "F0",
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ]
+      },
+      {
+        "site": "R26C1",
+        "package_ball": "D11",
+        "modes": {
+          "INMODE": "MIDDRX4",
+          "OUTMODE": "MODDRX4"
+        },
+        "receiver_parallel_outputs": [
+          "Q4",
+          "Q5",
+          "F0",
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ]
+      },
+      {
+        "site": "R27C1",
+        "package_ball": "B9",
+        "modes": {
+          "INMODE": "MIDDRX4",
+          "OUTMODE": "MODDRX4"
+        },
+        "receiver_parallel_outputs": [
+          "Q4",
+          "Q5",
+          "F0",
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ]
+      }
+    ],
+    "shared_tristate_phases": [
+      "R9C8_F7",
+      "R9C8_F7",
+      "R9C8_F7",
+      "R8C7_F6"
+    ],
+    "clock_like_oser8_constant_pattern": {
+      "package_ball": "D9",
+      "serializer_data_sources": [
+        "VSS",
+        "VCC",
+        "VSS",
+        "VCC",
+        "VSS",
+        "VCC",
+        "VSS",
+        "VCC"
+      ],
+      "tristate_sources": [
+        "R29C1_F3",
+        "R29C1_F3",
+        "R29C1_F1",
+        "R29C1_F1"
+      ]
+    },
+    "two_common_strobe_patterns": [
+      {
+        "package_ball": "H15",
+        "serializer_data_sources": [
+          "VSS",
+          "R12C9_F6",
+          "VSS",
+          "R12C9_F6",
+          "VSS",
+          "R12C9_F6",
+          "VSS",
+          "R12C9_F6"
+        ],
+        "tristate_sources": [
+          "R7C6_F5",
+          "R9C8_F4",
+          "R9C8_F4",
+          "R8C6_F7"
+        ]
+      },
+      {
+        "package_ball": "G11",
+        "serializer_data_sources": [
+          "VSS",
+          "R12C9_F6",
+          "VSS",
+          "R12C9_F6",
+          "VSS",
+          "R12C9_F6",
+          "VSS",
+          "R12C9_F6"
+        ],
+        "tristate_sources": [
+          "R7C6_F5",
+          "R9C8_F4",
+          "R9C8_F4",
+          "R8C6_F7"
+        ]
+      }
+    ],
+    "other_oser8_sites": 26,
+    "interpretation": "The sixteen mutually bidirectional IOLOGIC lanes share a four-phase output enable. An alternating clock pattern and two matching strobe patterns fit a memory PHY. The ESMT package is a likely counterpart. The board nets are inferred."
+  },
+  "fpga_boundary_scan_mapping": {
+    "source": "https://cdn.gowinsemi.com.cn/BSDL-20261028.7z",
+    "archive_path": "BSDL/GW2A_18C/gw2a_18_ug324.bsdl",
+    "bsdl_sha256": "3beedb1d11fcac450f978857e3617e2f78a7927456f434e95884865a1e765f2f",
+    "instruction_register_bits": 8,
+    "sample_instruction": "0x01",
+    "boundary_register_bits": 760,
+    "selector_inputs": {
+      "C1": {
+        "port": "iob2b",
+        "bit_from_tdo_first": 475
+      },
+      "C2": {
+        "port": "iob2a",
+        "bit_from_tdo_first": 473
+      },
+      "D1": {
+        "port": "iob12b",
+        "bit_from_tdo_first": 507
+      },
+      "D2": {
+        "port": "iob12a",
+        "bit_from_tdo_first": 505
+      },
+      "D3": {
+        "port": "iob6b",
+        "bit_from_tdo_first": 491
+      },
+      "E1": {
+        "port": "iob16b",
+        "bit_from_tdo_first": 523
+      },
+      "E3": {
+        "port": "iob16a",
+        "bit_from_tdo_first": 521
+      },
+      "E4": {
+        "port": "iob6a",
+        "bit_from_tdo_first": 489
+      },
+      "F1": {
+        "port": "iob20b",
+        "bit_from_tdo_first": 539
+      },
+      "F2": {
+        "port": "iob20a",
+        "bit_from_tdo_first": 537
+      },
+      "F3": {
+        "port": "iob14b",
+        "bit_from_tdo_first": 515
+      },
+      "F4": {
+        "port": "iob14a",
+        "bit_from_tdo_first": 513
+      },
+      "G1": {
+        "port": "iob22b",
+        "bit_from_tdo_first": 547
+      },
+      "G3": {
+        "port": "iob22a",
+        "bit_from_tdo_first": 545
+      },
+      "H3": {
+        "port": "iob26b",
+        "bit_from_tdo_first": 563
+      },
+      "H4": {
+        "port": "iob26a",
+        "bit_from_tdo_first": 561
+      },
+      "H5": {
+        "port": "iob18b",
+        "bit_from_tdo_first": 531
+      },
+      "H6": {
+        "port": "iob18a",
+        "bit_from_tdo_first": 529
+      }
+    },
+    "jtag_package_pins": {
+      "tdi": "D15",
+      "tms": "B18",
+      "tck": "A17",
+      "tdo": "D16"
+    },
+    "scope": "Offline comparison only. This map is for passive SAMPLE with the FPGA configured. No powered scan has been made."
+  },
+  "vendor_component_comparison": {
+    "monitor_reference": "https://github.com/hd-zero/monitor/releases/tag/v1.2.1",
+    "commercial_vrx_reference": "https://www.hd-zero.com/document",
+    "v1.2.1_download_sha256": "09386ecaaa940ca7a3f6175f2854147a9c35026bc531e40a04ed54d922d1ffa2",
+    "monitor_components": {
+      "5680": {
+        "v1.2.0_sha256": "f82038899d76f4690cdd409d4330b12cd8886ac5ae9771e38de06e5c1fef3366",
+        "v1.2.1_sha256": "8c2e4d4e407aff240db25d9a776b828ac026c74ac53099584deb3e4f8a0efed6",
+        "identical": false
+      },
+      "fpga": {
+        "v1.2.0_sha256": "8a2e602f9f922af7dd293dcc37e1e20e8eece36bb010badef072603acabcdbdb",
+        "v1.2.1_sha256": "8a2e602f9f922af7dd293dcc37e1e20e8eece36bb010badef072603acabcdbdb",
+        "identical": true
+      },
+      "8339": {
+        "v1.2.0_sha256": "ccae315a799a3f9ebc46ef0516585361a9b3daea7c0b6331eaba151220db80b9",
+        "v1.2.1_sha256": "ccae315a799a3f9ebc46ef0516585361a9b3daea7c0b6331eaba151220db80b9",
+        "identical": true
+      }
+    },
+    "receiver_route_comparison": {
+      "v1.2.0": {
+        "receiver_decoded_sha256": "846fb02167e2eee5e960000ed00ab3fa6fc1910e7b3a848b9e1da2854e20c9eb",
+        "i2c_writer": "0x7cb6",
+        "direct_immediate_writes_to_7bit_0x64": {
+          "0x8d": [
+            {
+              "setup_offset": "0x6270",
+              "value": "0x10"
+            },
+            {
+              "setup_offset": "0x66e1",
+              "value": "0x2"
+            },
+            {
+              "setup_offset": "0x6707",
+              "value": "0x0"
+            }
+          ],
+          "0x20": [
+            {
+              "setup_offset": "0x63ba",
+              "value": "0x32"
+            },
+            {
+              "setup_offset": "0x63e0",
+              "value": "0x2"
+            },
+            {
+              "setup_offset": "0x651a",
+              "value": "0x11"
+            },
+            {
+              "setup_offset": "0x6540",
+              "value": "0x21"
+            },
+            {
+              "setup_offset": "0x65a7",
+              "value": "0x30"
+            },
+            {
+              "setup_offset": "0x7728",
+              "value": "0x11"
+            },
+            {
+              "setup_offset": "0x774e",
+              "value": "0x21"
+            },
+            {
+              "setup_offset": "0x799b",
+              "value": "0x11"
+            },
+            {
+              "setup_offset": "0x79c1",
+              "value": "0x21"
+            }
+          ]
+        }
+      },
+      "v1.2.1": {
+        "receiver_decoded_sha256": "8a88c21f4a45b6eda1f7a6bc2fb32cb5f09ff1a2bca18fcf1252efd49881a1fe",
+        "i2c_writer": "0x7cc0",
+        "direct_immediate_writes_to_7bit_0x64": {
+          "0x8d": [
+            {
+              "setup_offset": "0x6271",
+              "value": "0x10"
+            },
+            {
+              "setup_offset": "0x66eb",
+              "value": "0x2"
+            },
+            {
+              "setup_offset": "0x6711",
+              "value": "0x0"
+            }
+          ],
+          "0x20": [
+            {
+              "setup_offset": "0x63c4",
+              "value": "0x32"
+            },
+            {
+              "setup_offset": "0x63ea",
+              "value": "0x2"
+            },
+            {
+              "setup_offset": "0x6524",
+              "value": "0x11"
+            },
+            {
+              "setup_offset": "0x654a",
+              "value": "0x21"
+            },
+            {
+              "setup_offset": "0x65b1",
+              "value": "0x30"
+            },
+            {
+              "setup_offset": "0x7732",
+              "value": "0x11"
+            },
+            {
+              "setup_offset": "0x7758",
+              "value": "0x21"
+            },
+            {
+              "setup_offset": "0x79a5",
+              "value": "0x11"
+            },
+            {
+              "setup_offset": "0x79cb",
+              "value": "0x21"
+            }
+          ]
+        }
+      }
+    },
+    "monitor_selector_pad_projections": {
+      "stock": {
+        "fpga_sha256": "8a2e602f9f922af7dd293dcc37e1e20e8eece36bb010badef072603acabcdbdb",
+        "constraint_sha256": "fae2518c48502b9c83080423a9f428e2462945bb36d7311ab784f7032132fba9",
+        "verilog_sha256": "fc85340e54edd7a0b78b1a3f977b203d50763cbd98ac4a150c720525afecf0f3",
+        "pads": {
+          "C1": {
+            "site": "IOB2B",
+            "direction": "input"
+          },
+          "C2": {
+            "site": "IOB2A",
+            "direction": "input"
+          },
+          "D1": {
+            "site": "IOB12B",
+            "direction": "input"
+          },
+          "D2": {
+            "site": "IOB12A",
+            "direction": "input"
+          },
+          "D3": {
+            "site": "IOB6B",
+            "direction": "input"
+          },
+          "E1": {
+            "site": "IOB16B",
+            "direction": "input"
+          },
+          "E3": {
+            "site": "IOB16A",
+            "direction": "input"
+          },
+          "E4": {
+            "site": "IOB6A",
+            "direction": "input"
+          },
+          "F1": {
+            "site": "IOB20B",
+            "direction": "input"
+          },
+          "F2": {
+            "site": "IOB20A",
+            "direction": "input"
+          },
+          "F3": {
+            "site": "IOB14B",
+            "direction": "input"
+          },
+          "F4": {
+            "site": "IOB14A",
+            "direction": "input"
+          },
+          "G1": {
+            "site": "IOB22B",
+            "direction": "input"
+          },
+          "G3": {
+            "site": "IOB22A",
+            "direction": "input"
+          },
+          "H3": {
+            "site": "IOB26B",
+            "direction": "input"
+          },
+          "H4": {
+            "site": "IOB26A",
+            "direction": "input"
+          },
+          "H5": {
+            "site": "IOB18B",
+            "direction": "input"
+          },
+          "H6": {
+            "site": "IOB18A",
+            "direction": "input"
+          }
+        }
+      },
+      "emax-hd": {
+        "fpga_sha256": "1e172eba7a267a0815d2bdf7cfcd827c9b4a2eeb8b6552a3effb9bae7d0d50cf",
+        "constraint_sha256": "d8f6effe2c0fd9c10be41418c26207a20c20279eac9ace567b475a5f9bf09140",
+        "verilog_sha256": "487b6b1a049eea9a4989253c9bd940a5790dcdcc0d9001d9b12c3051c6f28fe1",
+        "pads": {
+          "C1": {
+            "site": "IOB2B",
+            "direction": "input"
+          },
+          "C2": {
+            "site": "IOB2A",
+            "direction": "input"
+          },
+          "D1": {
+            "site": "IOB12B",
+            "direction": "input"
+          },
+          "D2": {
+            "site": "IOB12A",
+            "direction": "input"
+          },
+          "D3": {
+            "site": "IOB6B",
+            "direction": "input"
+          },
+          "E1": {
+            "site": "IOB16B",
+            "direction": "input"
+          },
+          "E3": {
+            "site": "IOB16A",
+            "direction": "input"
+          },
+          "E4": {
+            "site": "IOB6A",
+            "direction": "input"
+          },
+          "F1": {
+            "site": "IOB20B",
+            "direction": "input"
+          },
+          "F2": {
+            "site": "IOB20A",
+            "direction": "input"
+          },
+          "F3": {
+            "site": "IOB14B",
+            "direction": "input"
+          },
+          "F4": {
+            "site": "IOB14A",
+            "direction": "input"
+          },
+          "G1": {
+            "site": "IOB22B",
+            "direction": "input"
+          },
+          "G3": {
+            "site": "IOB22A",
+            "direction": "input"
+          },
+          "H3": {
+            "site": "IOB26B",
+            "direction": "input"
+          },
+          "H4": {
+            "site": "IOB26A",
+            "direction": "input"
+          },
+          "H5": {
+            "site": "IOB18B",
+            "direction": "input"
+          },
+          "H6": {
+            "site": "IOB18A",
+            "direction": "input"
+          }
+        }
+      },
+      "frsky": {
+        "fpga_sha256": "b1bc5880ebc4f28bcf23ccb0eb6a77e8e6b810f7877454f87e06db3faa62a902",
+        "constraint_sha256": "afd0f48520703c77de954227d14c35b2c0c3b3c5a3136e55ad6319531f031541",
+        "verilog_sha256": "049efb34e3721595555b831a4935b462ad476045f5452f3922647c4bb31488fa",
+        "pads": {
+          "C1": {
+            "site": "IOB2B",
+            "direction": "input"
+          },
+          "C2": {
+            "site": "IOB2A",
+            "direction": "output"
+          },
+          "D1": {
+            "site": "IOB12B",
+            "direction": "input"
+          },
+          "D2": {
+            "site": "IOB12A",
+            "direction": "output"
+          },
+          "D3": {
+            "site": "IOB6B",
+            "direction": "input"
+          },
+          "E1": {
+            "site": "IOB16B",
+            "direction": "input"
+          },
+          "E3": {
+            "site": "IOB16A",
+            "direction": "output"
+          },
+          "E4": {
+            "site": "IOB6A",
+            "direction": "output"
+          },
+          "F1": {
+            "site": "IOB20B",
+            "direction": "input"
+          },
+          "F2": {
+            "site": "IOB20A",
+            "direction": "output"
+          },
+          "F3": {
+            "site": "IOB14B",
+            "direction": "input"
+          },
+          "F4": {
+            "site": "IOB14A",
+            "direction": "output"
+          },
+          "G1": {
+            "site": "IOB22B",
+            "direction": "input"
+          },
+          "G3": {
+            "site": "IOB22A",
+            "direction": "output"
+          },
+          "H3": {
+            "site": "IOB26B",
+            "direction": "input"
+          },
+          "H4": {
+            "site": "IOB26A",
+            "direction": "output"
+          },
+          "H5": {
+            "site": "IOB18B",
+            "direction": "input"
+          },
+          "H6": {
+            "site": "IOB18A",
+            "direction": "output"
+          }
+        }
+      }
+    },
+    "event_vrx_reference": {
+      "combined_firmware_sha256": "3bfbf7760107229ee295274b70fe2be73c3da24e96f300e58425bdc9e9f31bdc",
+      "fpga_header_offset": "0xf219",
+      "fpga_device_command": "060000000000281b"
+    },
+    "limits": "FrSky and EMAX I/O are projected onto the HDZero die/package coordinates. This compares bitstream data directions, not off-chip connections or the exact package on those boards. Receiver analysis matches a direct write sequence and does not enumerate indirect commands."
+  },
+  "startup_display_route": {
+    "stock_fpga_sha256": "8a2e602f9f922af7dd293dcc37e1e20e8eece36bb010badef072603acabcdbdb",
+    "stock_netlist_sha256": "bcb5a31e40e9cdea5e99c0206d9390d73db0b8be6e1c4589983e117077a1fc31",
+    "panel_pixel_gate": "R54C41_Q2",
+    "normal_pixel_bits_masked_with_gate_high": 24,
+    "shared_color_dependencies": {
+      "roots": [
+        "R53C44_F5",
+        "R53C45_F6",
+        "R53C45_F7"
+      ],
+      "signal_count": 272,
+      "io": {},
+      "blocks": [
+        "BSRAM_43",
+        "BSRAM_44",
+        "BSRAM_45"
+      ],
+      "terminals": [
+        "R24C56_F0",
+        "R41C40_LB61"
+      ],
+      "paths": {
+        "BSRAM_43": [
+          [
+            "R53C44_F5",
+            "R53C44_LUT4_5",
+            "R54C38_Q5"
+          ],
+          [
+            "R54C38_Q5",
+            "R54C38_DFFE_5",
+            "R54C38_F5"
+          ],
+          [
+            "R54C38_F5",
+            "R54C38_LUT4_5",
+            "R54C40_F0"
+          ],
+          [
+            "R54C40_F0",
+            "R54C40_LUT4_0",
+            "R54C40_Q1"
+          ],
+          [
+            "R54C40_Q1",
+            "R54C40_DFFE_1",
+            "R54C40_F1"
+          ],
+          [
+            "R54C40_F1",
+            "R54C40_LUT4_1",
+            "R46C44_Q2"
+          ],
+          [
+            "R46C44_Q2",
+            "BSRAM output DO20",
+            "BSRAM_43"
+          ]
+        ],
+        "BSRAM_44": [
+          [
+            "R53C44_F5",
+            "R53C44_LUT4_5",
+            "R54C38_Q5"
+          ],
+          [
+            "R54C38_Q5",
+            "R54C38_DFFE_5",
+            "R54C38_F5"
+          ],
+          [
+            "R54C38_F5",
+            "R54C38_LUT4_5",
+            "R53C38_F0"
+          ],
+          [
+            "R53C38_F0",
+            "R53C38_LUT4_0",
+            "R53C38_Q4"
+          ],
+          [
+            "R53C38_Q4",
+            "R53C38_DFFE_4",
+            "R53C38_F4"
+          ],
+          [
+            "R53C38_F4",
+            "R53C38_LUT4_4",
+            "R46C47_Q2"
+          ],
+          [
+            "R46C47_Q2",
+            "BSRAM output DO20",
+            "BSRAM_44"
+          ]
+        ],
+        "BSRAM_45": [
+          [
+            "R53C44_F5",
+            "R53C44_LUT4_5",
+            "R46C50_Q0"
+          ],
+          [
+            "R46C50_Q0",
+            "BSRAM output DO18",
+            "BSRAM_45"
+          ]
+        ]
+      }
+    },
+    "memory_tiles": {
+      "BSRAM_43": "R46C44",
+      "BSRAM_44": "R46C47",
+      "BSRAM_45": "R46C50"
+    },
+    "receiver_decoded_sha256": "a327a2d9a678a488490a53554db1382adcfa28517a4cc9067a9b80f0bfd0c41b",
+    "receiver_writes_address_7bit_0x64_register_0x8d": [
+      {
+        "offset": "0x5e0a",
+        "value": "0x10",
+        "code": "90 08 58 74 8d f0 e4 a3 f0 90 08 5a 74 10 f0 e4 a3 f0 a3 f0 a3 f0 90 08 5e f0 90 08 5f f0 75 82 64 12 78 46"
+      },
+      {
+        "offset": "0x627b",
+        "value": "0x2",
+        "code": "90 08 58 74 8d f0 e4 a3 f0 90 08 5a 74 02 f0 e4 a3 f0 a3 f0 a3 f0 90 08 5e f0 90 08 5f f0 75 82 64 12 78 46"
+      },
+      {
+        "offset": "0x62a1",
+        "value": "0x0",
+        "code": "90 08 58 74 8d f0 e4 a3 f0 90 08 5a f0 a3 f0 a3 f0 a3 f0 90 08 5e f0 90 08 5f f0 75 82 64 12 78 46"
+      }
+    ],
+    "interpretation": "The stock FPGA has an alternate panel color path fed by initialized internal memory. The receiver asserts bit 4 early and clears it in both later branches. With the video observation this is consistent with an FPGA-generated startup splash.",
+    "limits": "This is static dependency and command evidence. Two control nets remain unresolved. The exact stored splash raster and the PCB connection for recorder pixels are unverified."
+  }
+}

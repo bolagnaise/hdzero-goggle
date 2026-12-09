@@ -1,0 +1,876 @@
+{
+  "pin_map": [
+    {
+      "pin": "C1",
+      "register": "0xc0",
+      "stock_ram_a_ports": [
+        "DIA0"
+      ],
+      "stock_input_cell": "R55C2_IBUF_B"
+    },
+    {
+      "pin": "D2",
+      "register": "0xc1",
+      "stock_ram_a_ports": [
+        "DIA1"
+      ],
+      "stock_input_cell": "R55C12_IBUF_A"
+    },
+    {
+      "pin": "D1",
+      "register": "0xc2",
+      "stock_ram_a_ports": [
+        "DIA2"
+      ],
+      "stock_input_cell": "R55C12_IBUF_B"
+    },
+    {
+      "pin": "E1",
+      "register": "0xc3",
+      "stock_ram_a_ports": [
+        "DIA3"
+      ],
+      "stock_input_cell": "R55C16_IBUF_B"
+    },
+    {
+      "pin": "F2",
+      "register": "0xc4",
+      "stock_ram_a_ports": [
+        "DIA4"
+      ],
+      "stock_input_cell": "R55C20_IBUF_A"
+    },
+    {
+      "pin": "F1",
+      "register": "0xc5",
+      "stock_ram_a_ports": [
+        "DIA5"
+      ],
+      "stock_input_cell": "R55C20_IBUF_B"
+    },
+    {
+      "pin": "G1",
+      "register": "0xc6",
+      "stock_ram_a_ports": [
+        "DIA6"
+      ],
+      "stock_input_cell": "R55C22_IBUF_B"
+    },
+    {
+      "pin": "E4",
+      "register": "0xc7",
+      "stock_ram_a_ports": [
+        "DIA7"
+      ],
+      "stock_input_cell": "R55C6_IBUF_A"
+    },
+    {
+      "pin": "E3",
+      "register": "0xc8",
+      "stock_ram_a_ports": [
+        "DIA9"
+      ],
+      "stock_input_cell": "R55C16_IBUF_A"
+    },
+    {
+      "pin": "F4",
+      "register": "0xc9",
+      "stock_ram_a_ports": [
+        "DIA10"
+      ],
+      "stock_input_cell": "R55C14_IBUF_A"
+    },
+    {
+      "pin": "F3",
+      "register": "0xca",
+      "stock_ram_a_ports": [
+        "DIA11"
+      ],
+      "stock_input_cell": "R55C14_IBUF_B"
+    },
+    {
+      "pin": "G3",
+      "register": "0xcb",
+      "stock_ram_a_ports": [
+        "DIA12"
+      ],
+      "stock_input_cell": "R55C22_IBUF_A"
+    },
+    {
+      "pin": "H4",
+      "register": "0xcc",
+      "stock_ram_a_ports": [
+        "DIA13"
+      ],
+      "stock_input_cell": "R55C26_IBUF_A"
+    },
+    {
+      "pin": "H3",
+      "register": "0xcd",
+      "stock_ram_a_ports": [
+        "DIA14"
+      ],
+      "stock_input_cell": "R55C26_IBUF_B"
+    },
+    {
+      "pin": "H5",
+      "register": "0xce",
+      "stock_ram_a_ports": [
+        "DIA15"
+      ],
+      "stock_input_cell": "R55C18_IBUF_B"
+    },
+    {
+      "pin": "H6",
+      "register": "0xcf",
+      "stock_ram_a_ports": [
+        "DIA16"
+      ],
+      "stock_input_cell": "R55C18_IBUF_A"
+    },
+    {
+      "pin": "C2",
+      "register": "0xd0",
+      "stock_ram_a_ports": [
+        "CEA"
+      ],
+      "stock_input_cell": "R55C2_IBUF_A"
+    },
+    {
+      "pin": "D3",
+      "register": "0xd1",
+      "stock_ram_a_ports": [],
+      "stock_input_cell": "R55C6_IBUF_B"
+    }
+  ],
+  "runs": {
+    "timing-clip": {
+      "display_condition": "native timing clip auto-play test",
+      "rounds": 7003,
+      "last_marker_seconds": 44.999344,
+      "per_pin_reply_counts": {
+        "C1": {
+          "0x00": 6995,
+          "0x80": 8
+        },
+        "D2": {
+          "0x00": 6992,
+          "0x80": 11
+        },
+        "D1": {
+          "0x00": 6990,
+          "0x80": 13
+        },
+        "E1": {
+          "0x00": 6995,
+          "0x80": 8
+        },
+        "F2": {
+          "0x00": 6994,
+          "0x80": 9
+        },
+        "F1": {
+          "0x00": 6987,
+          "0x80": 16
+        },
+        "G1": {
+          "0x00": 6990,
+          "0x80": 13
+        },
+        "E4": {
+          "0x00": 500,
+          "0x80": 6503
+        },
+        "E3": {
+          "0x00": 6982,
+          "0x80": 21
+        },
+        "F4": {
+          "0x00": 6998,
+          "0x80": 5
+        },
+        "F3": {
+          "0x00": 6997,
+          "0x80": 6
+        },
+        "G3": {
+          "0x00": 6992,
+          "0x80": 11
+        },
+        "H4": {
+          "0x00": 507,
+          "0x80": 6496
+        },
+        "H3": {
+          "0x00": 6994,
+          "0x80": 9
+        },
+        "H5": {
+          "0x00": 6996,
+          "0x80": 7
+        },
+        "H6": {
+          "0x00": 6988,
+          "0x80": 15
+        },
+        "C2": {
+          "0x00": 3306,
+          "0x80": 3697
+        },
+        "D3": {
+          "0x00": 6975,
+          "0x80": 28
+        },
+        "marker": {
+          "0x80": 6998,
+          "0x88": 5
+        }
+      },
+      "post_boot_settings": {
+        "brightness": 136,
+        "contrast": 86,
+        "saturation": 143,
+        "backlight": 20,
+        "cell_count": 1,
+        "warning_cell_voltage": 28,
+        "osd": 1,
+        "fpga_version": 44
+      },
+      "initial_settings_all_zero_except_version": true,
+      "fpga_version": 44,
+      "fpga_version_confirmed": true
+    },
+    "no-clip": {
+      "display_condition": "RF AUTO with SD present and no recording in Movie",
+      "rounds": 6917,
+      "last_marker_seconds": 45.00284,
+      "per_pin_reply_counts": {
+        "C1": {
+          "0x00": 6909,
+          "0x80": 8
+        },
+        "D2": {
+          "0x00": 6909,
+          "0x80": 8
+        },
+        "D1": {
+          "0x00": 6907,
+          "0x80": 10
+        },
+        "E1": {
+          "0x00": 6908,
+          "0x80": 9
+        },
+        "F2": {
+          "0x00": 6907,
+          "0x80": 10
+        },
+        "F1": {
+          "0x00": 6912,
+          "0x80": 5
+        },
+        "G1": {
+          "0x00": 6907,
+          "0x80": 10
+        },
+        "E4": {
+          "0x00": 494,
+          "0x80": 6423
+        },
+        "E3": {
+          "0x00": 6904,
+          "0x80": 13
+        },
+        "F4": {
+          "0x00": 6910,
+          "0x80": 7
+        },
+        "F3": {
+          "0x00": 6909,
+          "0x80": 8
+        },
+        "G3": {
+          "0x00": 6913,
+          "0x80": 4
+        },
+        "H4": {
+          "0x00": 505,
+          "0x80": 6412
+        },
+        "H3": {
+          "0x00": 6909,
+          "0x80": 8
+        },
+        "H5": {
+          "0x00": 6911,
+          "0x80": 6
+        },
+        "H6": {
+          "0x00": 6903,
+          "0x80": 14
+        },
+        "C2": {
+          "0x00": 3255,
+          "0x80": 3662
+        },
+        "D3": {
+          "0x00": 6862,
+          "0x80": 55
+        },
+        "marker": {
+          "0x80": 6915,
+          "0x88": 2
+        }
+      },
+      "post_boot_settings": {
+        "brightness": 136,
+        "contrast": 86,
+        "saturation": 143,
+        "backlight": 20,
+        "cell_count": 1,
+        "warning_cell_voltage": 28,
+        "osd": 1,
+        "fpga_version": 44
+      },
+      "initial_settings_all_zero_except_version": true,
+      "fpga_version": 44,
+      "fpga_version_confirmed": true
+    },
+    "rf-sd-in": {
+      "display_condition": "RF AUTO, SD present with no recording in Movie, operator saw no camera image",
+      "rounds": 7024,
+      "last_marker_seconds": 45.000283,
+      "per_pin_reply_counts": {
+        "C1": {
+          "0x00": 7012,
+          "0x80": 12
+        },
+        "D2": {
+          "0x00": 7013,
+          "0x80": 11
+        },
+        "D1": {
+          "0x00": 7017,
+          "0x80": 7
+        },
+        "E1": {
+          "0x00": 7019,
+          "0x80": 5
+        },
+        "F2": {
+          "0x00": 7018,
+          "0x80": 6
+        },
+        "F1": {
+          "0x00": 7023,
+          "0x80": 1
+        },
+        "G1": {
+          "0x00": 7017,
+          "0x80": 7
+        },
+        "E4": {
+          "0x00": 506,
+          "0x80": 6518
+        },
+        "E3": {
+          "0x00": 7015,
+          "0x80": 9
+        },
+        "F4": {
+          "0x00": 7019,
+          "0x80": 5
+        },
+        "F3": {
+          "0x00": 7018,
+          "0x80": 6
+        },
+        "G3": {
+          "0x00": 7015,
+          "0x80": 9
+        },
+        "H4": {
+          "0x00": 502,
+          "0x80": 6522
+        },
+        "H3": {
+          "0x00": 7016,
+          "0x80": 8
+        },
+        "H5": {
+          "0x00": 7019,
+          "0x80": 5
+        },
+        "H6": {
+          "0x00": 7008,
+          "0x80": 16
+        },
+        "C2": {
+          "0x00": 3458,
+          "0x80": 3566
+        },
+        "D3": {
+          "0x00": 6980,
+          "0x80": 44
+        },
+        "marker": {
+          "0x80": 7017,
+          "0x88": 7
+        }
+      },
+      "post_boot_settings": {
+        "brightness": 136,
+        "contrast": 86,
+        "saturation": 143,
+        "backlight": 20,
+        "cell_count": 1,
+        "warning_cell_voltage": 28,
+        "osd": 1,
+        "fpga_version": 44
+      },
+      "initial_settings_all_zero_except_version": true,
+      "fpga_version": 44,
+      "fpga_version_confirmed": true
+    },
+    "rf-visible": {
+      "display_condition": "RF AUTO, SD absent, operator confirmed live camera image visible",
+      "rounds": 7016,
+      "last_marker_seconds": 45.004008,
+      "per_pin_reply_counts": {
+        "C1": {
+          "0x00": 5991,
+          "0x80": 1025
+        },
+        "D2": {
+          "0x00": 6022,
+          "0x80": 994
+        },
+        "D1": {
+          "0x00": 6048,
+          "0x80": 968
+        },
+        "E1": {
+          "0x00": 5848,
+          "0x80": 1168
+        },
+        "F2": {
+          "0x00": 5961,
+          "0x80": 1055
+        },
+        "F1": {
+          "0x00": 5890,
+          "0x80": 1126
+        },
+        "G1": {
+          "0x00": 5936,
+          "0x80": 1080
+        },
+        "E4": {
+          "0x00": 1227,
+          "0x80": 5789
+        },
+        "E3": {
+          "0x00": 5982,
+          "0x80": 1034
+        },
+        "F4": {
+          "0x00": 5982,
+          "0x80": 1034
+        },
+        "F3": {
+          "0x00": 6035,
+          "0x80": 981
+        },
+        "G3": {
+          "0x00": 6017,
+          "0x80": 999
+        },
+        "H4": {
+          "0x00": 1377,
+          "0x80": 5639
+        },
+        "H3": {
+          "0x00": 6099,
+          "0x80": 917
+        },
+        "H5": {
+          "0x00": 6123,
+          "0x80": 893
+        },
+        "H6": {
+          "0x00": 6020,
+          "0x80": 996
+        },
+        "C2": {
+          "0x00": 3767,
+          "0x80": 3249
+        },
+        "D3": {
+          "0x00": 6969,
+          "0x80": 47
+        },
+        "marker": {
+          "0x80": 6083,
+          "0x88": 933
+        }
+      },
+      "post_boot_settings": {
+        "brightness": 136,
+        "contrast": 86,
+        "saturation": 143,
+        "backlight": 20,
+        "cell_count": 1,
+        "warning_cell_voltage": 28,
+        "osd": 1,
+        "fpga_version": 44
+      },
+      "initial_settings_all_zero_except_version": true,
+      "fpga_version": 44,
+      "fpga_version_confirmed": true
+    },
+    "rf-transmitter-off": {
+      "display_condition": "RF AUTO, SD absent, same monitor boot after the operator powered off the transmitter",
+      "rounds": 7017,
+      "last_marker_seconds": 45.000509,
+      "per_pin_reply_counts": {
+        "C1": {
+          "0x00": 7010,
+          "0x80": 7
+        },
+        "D2": {
+          "0x00": 7007,
+          "0x80": 10
+        },
+        "D1": {
+          "0x00": 7009,
+          "0x80": 8
+        },
+        "E1": {
+          "0x00": 7009,
+          "0x80": 8
+        },
+        "F2": {
+          "0x00": 7004,
+          "0x80": 13
+        },
+        "F1": {
+          "0x00": 7008,
+          "0x80": 9
+        },
+        "G1": {
+          "0x00": 7005,
+          "0x80": 12
+        },
+        "E4": {
+          "0x80": 6992,
+          "0x00": 25
+        },
+        "E3": {
+          "0x00": 7009,
+          "0x80": 8
+        },
+        "F4": {
+          "0x00": 7005,
+          "0x80": 12
+        },
+        "F3": {
+          "0x00": 7009,
+          "0x80": 8
+        },
+        "G3": {
+          "0x00": 7010,
+          "0x80": 7
+        },
+        "H4": {
+          "0x80": 6999,
+          "0x00": 18
+        },
+        "H3": {
+          "0x00": 7013,
+          "0x80": 4
+        },
+        "H5": {
+          "0x00": 7011,
+          "0x80": 6
+        },
+        "H6": {
+          "0x00": 6999,
+          "0x80": 18
+        },
+        "C2": {
+          "0x80": 3918,
+          "0x00": 3099
+        },
+        "D3": {
+          "0x00": 6966,
+          "0x80": 51
+        },
+        "marker": {
+          "0x80": 7010,
+          "0x88": 7
+        }
+      },
+      "post_boot_settings": {
+        "brightness": 136,
+        "contrast": 86,
+        "saturation": 143,
+        "backlight": 20,
+        "cell_count": 1,
+        "warning_cell_voltage": 28,
+        "osd": 1,
+        "fpga_version": 44
+      },
+      "initial_settings_all_zero_except_version": false,
+      "fpga_version": 44,
+      "fpga_version_confirmed": true
+    }
+  },
+  "timing_clip": {
+    "sha256": "f3e19cd6288b8b1891a7d36626d6dcdfa206f81c2231d3706a97c3cc0bee8a1d",
+    "frame_seconds": 0.016677777777777777,
+    "runs": [
+      {
+        "kind": "scene",
+        "start_frame": 30,
+        "end_frame_exclusive": 90,
+        "modeled_bit1_high_fraction": [
+          0.36211635561342603,
+          0.3563693033854165
+        ]
+      },
+      {
+        "kind": "opening",
+        "start_frame": 90,
+        "end_frame_exclusive": 135,
+        "modeled_bit1_high_fraction": [
+          0.9568494646990743,
+          0.0
+        ]
+      },
+      {
+        "kind": "scene",
+        "start_frame": 135,
+        "end_frame_exclusive": 210,
+        "modeled_bit1_high_fraction": [
+          0.3625962818287037,
+          0.35663404224537043
+        ]
+      },
+      {
+        "kind": "opening",
+        "start_frame": 210,
+        "end_frame_exclusive": 300,
+        "modeled_bit1_high_fraction": [
+          0.9568494646990738,
+          0.0
+        ]
+      },
+      {
+        "kind": "scene",
+        "start_frame": 300,
+        "end_frame_exclusive": 345,
+        "modeled_bit1_high_fraction": [
+          0.36214045621141977,
+          0.35570071373456774
+        ]
+      },
+      {
+        "kind": "opening",
+        "start_frame": 345,
+        "end_frame_exclusive": 375,
+        "modeled_bit1_high_fraction": [
+          0.9568494646990743,
+          0.0
+        ]
+      },
+      {
+        "kind": "scene",
+        "start_frame": 375,
+        "end_frame_exclusive": 435,
+        "modeled_bit1_high_fraction": [
+          0.3609926757812498,
+          0.3557794958043982
+        ]
+      },
+      {
+        "kind": "opening",
+        "start_frame": 435,
+        "end_frame_exclusive": 495,
+        "modeled_bit1_high_fraction": [
+          0.9568494646990742,
+          0.0
+        ]
+      }
+    ],
+    "recorder_sessions": [
+      {
+        "file": "SD:\\Movie\\VID_0001.TS",
+        "opened": 1,
+        "exact_samples": 34,
+        "exact_prefix_last_claim": 241,
+        "runs_verified": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          false
+        ],
+        "complete_fingerprint": false,
+        "total_samples": 64
+      }
+    ],
+    "recorder_parser_errors": [],
+    "provisional_lanes": [
+      "C2"
+    ],
+    "confirmed_lanes": [],
+    "c2_prefix_fit": {
+      "observed_qualified_fit": true,
+      "observed_fit": {
+        "offset": 28.93,
+        "duration_scale": 0.94,
+        "score": 0.3922911268341377,
+        "rates": [
+          0.5241935483870968,
+          0.7159090909090909,
+          0.4691358024691358,
+          0.6785714285714286
+        ],
+        "edges": [
+          0.1917155425219942,
+          0.24677328843995516,
+          0.20943562610229283
+        ]
+      },
+      "candidate_windows_tested": 18603,
+      "startup_held_fixed_seconds": 3.123,
+      "null_checks": [
+        {
+          "block_seconds_nominal": 0.25,
+          "exceedances": 330,
+          "permutations": 999,
+          "empirical_p_value": 0.331
+        },
+        {
+          "block_seconds_nominal": 0.5,
+          "exceedances": 343,
+          "permutations": 999,
+          "empirical_p_value": 0.344
+        },
+        {
+          "block_seconds_nominal": 1.0,
+          "exceedances": 350,
+          "permutations": 999,
+          "empirical_p_value": 0.351
+        }
+      ],
+      "significance_threshold_per_comparison": 0.001388888888888889,
+      "survives_all_null_checks": false
+    }
+  },
+  "no_clip": {
+    "recorder_startup_records": [
+      [
+        128,
+        1
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        128,
+        1
+      ]
+    ],
+    "filename_lookup_count": 0,
+    "recorder_valid_frame_records": 0,
+    "c2_timing_screen": {
+      "status": "timing fingerprint matched",
+      "best_fit": {
+        "clip_start_seconds_since_fpga_ready": 1.67,
+        "duration_scale": 0.94,
+        "run_d2_high_fractions": [
+          0.0,
+          0.5934065934065934,
+          0.5679012345679012,
+          0.625
+        ],
+        "samples_per_run": [
+          126,
+          91,
+          162,
+          56
+        ],
+        "opening_minus_scene_high_fraction": 0.32525267941934616,
+        "weakest_edge": 0.025505358838692205,
+        "score": 0.35075803825803836
+      },
+      "strong_fit_start_interval_seconds": [
+        1.59,
+        37.71
+      ],
+      "d2_high_samples": 3662
+    }
+  },
+  "rf_live_controls": {
+    "sd_in": {
+      "recorder_startup_records": [
+        [
+          128,
+          1
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          128,
+          1
+        ]
+      ],
+      "recorder_filename_lookup_count": 0,
+      "recorder_valid_frame_records": 0,
+      "recording_restored_and_hash_verified": true
+    },
+    "sd_out": {
+      "operator_confirmed_camera_image_visible": true,
+      "monitor_mode": "RF AUTO",
+      "sd_present": false,
+      "rf_protocol_reported": null
+    },
+    "transmitter_off_same_usb_session": true,
+    "transmitter_off_settings_stable": true
+  },
+  "fpga_flash_readback": {
+    "candidate_bytes": 907418,
+    "candidate_sha256": "53e077eb20a86fd7061ad68d0eac4b2f621409d392136713980b50ab1a1171dd",
+    "live_fpga_payload_sha256": "53e077eb20a86fd7061ad68d0eac4b2f621409d392136713980b50ab1a1171dd",
+    "mismatching_pages": [],
+    "flash_writes": 0,
+    "byte_for_byte_match": true
+  },
+  "fpga_replay": {
+    "candidate_verilog_sha256": "a5453954dab91a9cc5c4ba8369de40733b2607303846ec1f41e4d96867b46035",
+    "cold_pointer_sweeps": 2,
+    "walking_bit_reads": 324,
+    "mixed_read_rates": [
+      6,
+      8,
+      16
+    ],
+    "stock_version_reply": "0x2c",
+    "retained_d2_marker_replies": [
+      "0x80",
+      "0x88"
+    ],
+    "new_lane_replies_low_high": [
+      "0x00",
+      "0x80"
+    ],
+    "limits": "Logic replay uses the monitor's inferred USB receive connection and abstract clock ticks. The stable modeled input levels prove data selection and reply mapping offline."
+  }
+}

@@ -1,0 +1,762 @@
+{
+  "timing-clip": {
+    "analysis_starts_at_seconds": 20.0,
+    "marker_samples": 7003,
+    "marker_with_d2_high": 5,
+    "invalid_marker_bytes": 0,
+    "pins": {
+      "C1": {
+        "samples": 7003,
+        "sample_rate_hz": 155.62129245105825,
+        "first_high_seconds": 3.530813,
+        "samples_in_analysis_window": 3887,
+        "high_fraction_in_analysis_window": 0.0007718034473887317,
+        "invalid_bytes": 0
+      },
+      "D2": {
+        "samples": 7003,
+        "sample_rate_hz": 155.62136854302727,
+        "first_high_seconds": 13.684866,
+        "samples_in_analysis_window": 3887,
+        "high_fraction_in_analysis_window": 0.0020581425263699513,
+        "invalid_bytes": 0
+      },
+      "D1": {
+        "samples": 7003,
+        "sample_rate_hz": 155.62144809380172,
+        "first_high_seconds": 3.826101,
+        "samples_in_analysis_window": 3887,
+        "high_fraction_in_analysis_window": 0.0012863390789812194,
+        "invalid_bytes": 0
+      },
+      "E1": {
+        "samples": 7003,
+        "sample_rate_hz": 155.62157260822067,
+        "first_high_seconds": 9.552961,
+        "samples_in_analysis_window": 3887,
+        "high_fraction_in_analysis_window": 0.0007718034473887317,
+        "invalid_bytes": 0
+      },
+      "F2": {
+        "samples": 7003,
+        "sample_rate_hz": 155.62167982913,
+        "first_high_seconds": 3.56268,
+        "samples_in_analysis_window": 3887,
+        "high_fraction_in_analysis_window": 0.0012863390789812194,
+        "invalid_bytes": 0
+      },
+      "F1": {
+        "samples": 7003,
+        "sample_rate_hz": 155.62166599416562,
+        "first_high_seconds": 3.429302,
+        "samples_in_analysis_window": 3887,
+        "high_fraction_in_analysis_window": 0.002572678157962439,
+        "invalid_bytes": 0
+      },
+      "G1": {
+        "samples": 7003,
+        "sample_rate_hz": 155.62174554524418,
+        "first_high_seconds": 9.11461,
+        "samples_in_analysis_window": 3887,
+        "high_fraction_in_analysis_window": 0.002572678157962439,
+        "invalid_bytes": 0
+      },
+      "E4": {
+        "samples": 7003,
+        "sample_rate_hz": 155.6218493076428,
+        "first_high_seconds": 3.124476,
+        "samples_in_analysis_window": 3887,
+        "high_fraction_in_analysis_window": 0.9971700540262414,
+        "invalid_bytes": 0
+      },
+      "E3": {
+        "samples": 7003,
+        "sample_rate_hz": 155.62195998768718,
+        "first_high_seconds": 3.261666,
+        "samples_in_analysis_window": 3887,
+        "high_fraction_in_analysis_window": 0.002572678157962439,
+        "invalid_bytes": 0
+      },
+      "F4": {
+        "samples": 7003,
+        "sample_rate_hz": 155.62211909052672,
+        "first_high_seconds": 3.602634,
+        "samples_in_analysis_window": 3887,
+        "high_fraction_in_analysis_window": 0.0005145356315924878,
+        "invalid_bytes": 0
+      },
+      "F3": {
+        "samples": 7003,
+        "sample_rate_hz": 155.6222885699963,
+        "first_high_seconds": 8.464327,
+        "samples_in_analysis_window": 3887,
+        "high_fraction_in_analysis_window": 0.0005145356315924878,
+        "invalid_bytes": 0
+      },
+      "G3": {
+        "samples": 7003,
+        "sample_rate_hz": 155.62245113228335,
+        "first_high_seconds": 8.44007,
+        "samples_in_analysis_window": 3887,
+        "high_fraction_in_analysis_window": 0.0018008747105737071,
+        "invalid_bytes": 0
+      },
+      "H4": {
+        "samples": 7003,
+        "sample_rate_hz": 155.6225099314921,
+        "first_high_seconds": 3.125892,
+        "samples_in_analysis_window": 3887,
+        "high_fraction_in_analysis_window": 0.9966555183946488,
+        "invalid_bytes": 0
+      },
+      "H3": {
+        "samples": 7003,
+        "sample_rate_hz": 155.62266211788574,
+        "first_high_seconds": 7.593475,
+        "samples_in_analysis_window": 3887,
+        "high_fraction_in_analysis_window": 0.0007718034473887317,
+        "invalid_bytes": 0
+      },
+      "H5": {
+        "samples": 7003,
+        "sample_rate_hz": 155.6230079971601,
+        "first_high_seconds": 5.096966,
+        "samples_in_analysis_window": 3887,
+        "high_fraction_in_analysis_window": 0.0010290712631849757,
+        "invalid_bytes": 0
+      },
+      "H6": {
+        "samples": 7003,
+        "sample_rate_hz": 155.6232743252491,
+        "first_high_seconds": 10.316019,
+        "samples_in_analysis_window": 3887,
+        "high_fraction_in_analysis_window": 0.0036017494211474143,
+        "invalid_bytes": 0
+      },
+      "C2": {
+        "samples": 7003,
+        "sample_rate_hz": 155.6234126778629,
+        "first_high_seconds": 3.126987,
+        "samples_in_analysis_window": 3887,
+        "high_fraction_in_analysis_window": 0.5647028556727554,
+        "invalid_bytes": 0
+      },
+      "D3": {
+        "samples": 7003,
+        "sample_rate_hz": 155.62351990130773,
+        "first_high_seconds": 5.624939,
+        "samples_in_analysis_window": 3887,
+        "high_fraction_in_analysis_window": 0.004888088500128634,
+        "invalid_bytes": 0
+      }
+    }
+  },
+  "no-clip": {
+    "analysis_starts_at_seconds": 20.0,
+    "marker_samples": 6917,
+    "marker_with_d2_high": 2,
+    "invalid_marker_bytes": 0,
+    "pins": {
+      "C1": {
+        "samples": 6917,
+        "sample_rate_hz": 153.6976633177125,
+        "first_high_seconds": 3.304692,
+        "samples_in_analysis_window": 3794,
+        "high_fraction_in_analysis_window": 0.0015814443858724301,
+        "invalid_bytes": 0
+      },
+      "D2": {
+        "samples": 6917,
+        "sample_rate_hz": 153.6977760358499,
+        "first_high_seconds": 6.870038,
+        "samples_in_analysis_window": 3794,
+        "high_fraction_in_analysis_window": 0.0010542962572482868,
+        "invalid_bytes": 0
+      },
+      "D1": {
+        "samples": 6917,
+        "sample_rate_hz": 153.69795023693285,
+        "first_high_seconds": 10.091859,
+        "samples_in_analysis_window": 3794,
+        "high_fraction_in_analysis_window": 0.0015814443858724301,
+        "invalid_bytes": 0
+      },
+      "E1": {
+        "samples": 6917,
+        "sample_rate_hz": 153.69804587691104,
+        "first_high_seconds": 6.718208,
+        "samples_in_analysis_window": 3794,
+        "high_fraction_in_analysis_window": 0.0010542962572482868,
+        "invalid_bytes": 0
+      },
+      "F2": {
+        "samples": 6917,
+        "sample_rate_hz": 153.69818592137952,
+        "first_high_seconds": 3.707408,
+        "samples_in_analysis_window": 3794,
+        "high_fraction_in_analysis_window": 0.0013178703215603585,
+        "invalid_bytes": 0
+      },
+      "F1": {
+        "samples": 6917,
+        "sample_rate_hz": 153.69832255037522,
+        "first_high_seconds": 7.054923,
+        "samples_in_analysis_window": 3794,
+        "high_fraction_in_analysis_window": 0.0007907221929362151,
+        "invalid_bytes": 0
+      },
+      "G1": {
+        "samples": 6917,
+        "sample_rate_hz": 153.69844893241248,
+        "first_high_seconds": 5.854092,
+        "samples_in_analysis_window": 3795,
+        "high_fraction_in_analysis_window": 0.001054018445322793,
+        "invalid_bytes": 0
+      },
+      "E4": {
+        "samples": 6917,
+        "sample_rate_hz": 153.69858556187577,
+        "first_high_seconds": 3.126001,
+        "samples_in_analysis_window": 3795,
+        "high_fraction_in_analysis_window": 0.9984189723320158,
+        "invalid_bytes": 0
+      },
+      "E3": {
+        "samples": 6917,
+        "sample_rate_hz": 153.69868120264462,
+        "first_high_seconds": 4.077784,
+        "samples_in_analysis_window": 3795,
+        "high_fraction_in_analysis_window": 0.0007905138339920949,
+        "invalid_bytes": 0
+      },
+      "F4": {
+        "samples": 6917,
+        "sample_rate_hz": 153.6987665962888,
+        "first_high_seconds": 11.256844,
+        "samples_in_analysis_window": 3795,
+        "high_fraction_in_analysis_window": 0.0013175230566534915,
+        "invalid_bytes": 0
+      },
+      "F3": {
+        "samples": 6917,
+        "sample_rate_hz": 153.69889297905635,
+        "first_high_seconds": 6.213331,
+        "samples_in_analysis_window": 3795,
+        "high_fraction_in_analysis_window": 0.0013175230566534915,
+        "invalid_bytes": 0
+      },
+      "G3": {
+        "samples": 6917,
+        "sample_rate_hz": 153.6989852044503,
+        "first_high_seconds": 4.225786,
+        "samples_in_analysis_window": 3795,
+        "high_fraction_in_analysis_window": 0.00026350461133069827,
+        "invalid_bytes": 0
+      },
+      "H4": {
+        "samples": 6917,
+        "sample_rate_hz": 153.6990945087643,
+        "first_high_seconds": 3.12739,
+        "samples_in_analysis_window": 3795,
+        "high_fraction_in_analysis_window": 0.9965744400527009,
+        "invalid_bytes": 0
+      },
+      "H3": {
+        "samples": 6917,
+        "sample_rate_hz": 153.69917990286774,
+        "first_high_seconds": 7.270712,
+        "samples_in_analysis_window": 3795,
+        "high_fraction_in_analysis_window": 0.001054018445322793,
+        "invalid_bytes": 0
+      },
+      "H5": {
+        "samples": 6917,
+        "sample_rate_hz": 153.69927212860603,
+        "first_high_seconds": 19.480352,
+        "samples_in_analysis_window": 3795,
+        "high_fraction_in_analysis_window": 0.001054018445322793,
+        "invalid_bytes": 0
+      },
+      "H6": {
+        "samples": 6917,
+        "sample_rate_hz": 153.69935069135929,
+        "first_high_seconds": 5.2082,
+        "samples_in_analysis_window": 3795,
+        "high_fraction_in_analysis_window": 0.002108036890645586,
+        "invalid_bytes": 0
+      },
+      "C2": {
+        "samples": 6917,
+        "sample_rate_hz": 153.69930287054336,
+        "first_high_seconds": 3.128526,
+        "samples_in_analysis_window": 3795,
+        "high_fraction_in_analysis_window": 0.5725955204216073,
+        "invalid_bytes": 0
+      },
+      "D3": {
+        "samples": 6917,
+        "sample_rate_hz": 153.69944291730255,
+        "first_high_seconds": 3.409244,
+        "samples_in_analysis_window": 3795,
+        "high_fraction_in_analysis_window": 0.009486166007905139,
+        "invalid_bytes": 0
+      }
+    }
+  },
+  "rf-sd-in": {
+    "analysis_starts_at_seconds": 20.0,
+    "marker_samples": 7024,
+    "marker_with_d2_high": 7,
+    "invalid_marker_bytes": 0,
+    "pins": {
+      "C1": {
+        "samples": 7024,
+        "sample_rate_hz": 156.085004920467,
+        "first_high_seconds": 11.85118,
+        "samples_in_analysis_window": 3899,
+        "high_fraction_in_analysis_window": 0.0023082841754295974,
+        "invalid_bytes": 0
+      },
+      "D2": {
+        "samples": 7024,
+        "sample_rate_hz": 156.08519571367782,
+        "first_high_seconds": 5.11744,
+        "samples_in_analysis_window": 3899,
+        "high_fraction_in_analysis_window": 0.001538856116953065,
+        "invalid_bytes": 0
+      },
+      "D1": {
+        "samples": 7024,
+        "sample_rate_hz": 156.0853067208515,
+        "first_high_seconds": 6.091414,
+        "samples_in_analysis_window": 3899,
+        "high_fraction_in_analysis_window": 0.00025647601949217746,
+        "invalid_bytes": 0
+      },
+      "E1": {
+        "samples": 7024,
+        "sample_rate_hz": 156.08540038327712,
+        "first_high_seconds": 5.294532,
+        "samples_in_analysis_window": 3899,
+        "high_fraction_in_analysis_window": 0.0005129520389843549,
+        "invalid_bytes": 0
+      },
+      "F2": {
+        "samples": 7024,
+        "sample_rate_hz": 156.08550792175626,
+        "first_high_seconds": 5.572906,
+        "samples_in_analysis_window": 3900,
+        "high_fraction_in_analysis_window": 0.0002564102564102564,
+        "invalid_bytes": 0
+      },
+      "F1": {
+        "samples": 7024,
+        "sample_rate_hz": 156.08575075112518,
+        "first_high_seconds": 11.960904,
+        "samples_in_analysis_window": 3900,
+        "high_fraction_in_analysis_window": 0.0,
+        "invalid_bytes": 0
+      },
+      "G1": {
+        "samples": 7024,
+        "sample_rate_hz": 156.08588951110377,
+        "first_high_seconds": 4.46731,
+        "samples_in_analysis_window": 3900,
+        "high_fraction_in_analysis_window": 0.0010256410256410256,
+        "invalid_bytes": 0
+      },
+      "E4": {
+        "samples": 7024,
+        "sample_rate_hz": 156.08602480232048,
+        "first_high_seconds": 3.141706,
+        "samples_in_analysis_window": 3900,
+        "high_fraction_in_analysis_window": 0.9969230769230769,
+        "invalid_bytes": 0
+      },
+      "E3": {
+        "samples": 7024,
+        "sample_rate_hz": 156.0862711023171,
+        "first_high_seconds": 7.454008,
+        "samples_in_analysis_window": 3900,
+        "high_fraction_in_analysis_window": 0.0010256410256410256,
+        "invalid_bytes": 0
+      },
+      "F4": {
+        "samples": 7024,
+        "sample_rate_hz": 156.08639251809444,
+        "first_high_seconds": 10.748961,
+        "samples_in_analysis_window": 3900,
+        "high_fraction_in_analysis_window": 0.0007692307692307692,
+        "invalid_bytes": 0
+      },
+      "F3": {
+        "samples": 7024,
+        "sample_rate_hz": 156.08648618182318,
+        "first_high_seconds": 11.561729,
+        "samples_in_analysis_window": 3900,
+        "high_fraction_in_analysis_window": 0.0007692307692307692,
+        "invalid_bytes": 0
+      },
+      "G3": {
+        "samples": 7024,
+        "sample_rate_hz": 156.08680880219364,
+        "first_high_seconds": 3.246624,
+        "samples_in_analysis_window": 3900,
+        "high_fraction_in_analysis_window": 0.001282051282051282,
+        "invalid_bytes": 0
+      },
+      "H4": {
+        "samples": 7024,
+        "sample_rate_hz": 156.08689205927996,
+        "first_high_seconds": 3.143127,
+        "samples_in_analysis_window": 3900,
+        "high_fraction_in_analysis_window": 0.9982051282051282,
+        "invalid_bytes": 0
+      },
+      "H3": {
+        "samples": 7024,
+        "sample_rate_hz": 156.08702041412866,
+        "first_high_seconds": 3.901772,
+        "samples_in_analysis_window": 3900,
+        "high_fraction_in_analysis_window": 0.0015384615384615385,
+        "invalid_bytes": 0
+      },
+      "H5": {
+        "samples": 7024,
+        "sample_rate_hz": 156.0872181503898,
+        "first_high_seconds": 5.14081,
+        "samples_in_analysis_window": 3900,
+        "high_fraction_in_analysis_window": 0.0005128205128205128,
+        "invalid_bytes": 0
+      },
+      "H6": {
+        "samples": 7024,
+        "sample_rate_hz": 156.08734997484223,
+        "first_high_seconds": 7.709366,
+        "samples_in_analysis_window": 3900,
+        "high_fraction_in_analysis_window": 0.002564102564102564,
+        "invalid_bytes": 0
+      },
+      "C2": {
+        "samples": 7024,
+        "sample_rate_hz": 156.08758934086453,
+        "first_high_seconds": 3.157581,
+        "samples_in_analysis_window": 3900,
+        "high_fraction_in_analysis_window": 0.5471794871794872,
+        "invalid_bytes": 0
+      },
+      "D3": {
+        "samples": 7024,
+        "sample_rate_hz": 156.08769688235998,
+        "first_high_seconds": 4.138506,
+        "samples_in_analysis_window": 3900,
+        "high_fraction_in_analysis_window": 0.006153846153846154,
+        "invalid_bytes": 0
+      }
+    }
+  },
+  "rf-visible": {
+    "analysis_starts_at_seconds": 20.0,
+    "marker_samples": 7016,
+    "marker_with_d2_high": 933,
+    "invalid_marker_bytes": 0,
+    "pins": {
+      "C1": {
+        "samples": 7016,
+        "sample_rate_hz": 155.89388442180748,
+        "first_high_seconds": 4.761112,
+        "samples_in_analysis_window": 3904,
+        "high_fraction_in_analysis_window": 0.24205942622950818,
+        "invalid_bytes": 0
+      },
+      "D2": {
+        "samples": 7016,
+        "sample_rate_hz": 155.89397796119167,
+        "first_high_seconds": 4.628044,
+        "samples_in_analysis_window": 3904,
+        "high_fraction_in_analysis_window": 0.2382172131147541,
+        "invalid_bytes": 0
+      },
+      "D1": {
+        "samples": 7016,
+        "sample_rate_hz": 155.89422393566358,
+        "first_high_seconds": 3.865149,
+        "samples_in_analysis_window": 3904,
+        "high_fraction_in_analysis_window": 0.2333504098360656,
+        "invalid_bytes": 0
+      },
+      "E1": {
+        "samples": 7016,
+        "sample_rate_hz": 155.89427936663765,
+        "first_high_seconds": 3.783621,
+        "samples_in_analysis_window": 3904,
+        "high_fraction_in_analysis_window": 0.2822745901639344,
+        "invalid_bytes": 0
+      },
+      "F2": {
+        "samples": 7016,
+        "sample_rate_hz": 155.89437983537863,
+        "first_high_seconds": 6.335027,
+        "samples_in_analysis_window": 3904,
+        "high_fraction_in_analysis_window": 0.2492315573770492,
+        "invalid_bytes": 0
+      },
+      "F1": {
+        "samples": 7016,
+        "sample_rate_hz": 155.89445258868574,
+        "first_high_seconds": 3.44962,
+        "samples_in_analysis_window": 3904,
+        "high_fraction_in_analysis_window": 0.2699795081967213,
+        "invalid_bytes": 0
+      },
+      "G1": {
+        "samples": 7016,
+        "sample_rate_hz": 155.89452880650882,
+        "first_high_seconds": 3.388277,
+        "samples_in_analysis_window": 3904,
+        "high_fraction_in_analysis_window": 0.25947745901639346,
+        "invalid_bytes": 0
+      },
+      "E4": {
+        "samples": 7016,
+        "sample_rate_hz": 155.89458423769972,
+        "first_high_seconds": 3.117295,
+        "samples_in_analysis_window": 3904,
+        "high_fraction_in_analysis_window": 0.8227459016393442,
+        "invalid_bytes": 0
+      },
+      "E3": {
+        "samples": 7016,
+        "sample_rate_hz": 155.8946154177619,
+        "first_high_seconds": 3.899203,
+        "samples_in_analysis_window": 3904,
+        "high_fraction_in_analysis_window": 0.2464139344262295,
+        "invalid_bytes": 0
+      },
+      "F4": {
+        "samples": 7016,
+        "sample_rate_hz": 155.89453227095711,
+        "first_high_seconds": 6.405574,
+        "samples_in_analysis_window": 3904,
+        "high_fraction_in_analysis_window": 0.24769467213114754,
+        "invalid_bytes": 0
+      },
+      "F3": {
+        "samples": 7016,
+        "sample_rate_hz": 155.8945842376997,
+        "first_high_seconds": 11.209644,
+        "samples_in_analysis_window": 3904,
+        "high_fraction_in_analysis_window": 0.23181352459016394,
+        "invalid_bytes": 0
+      },
+      "G3": {
+        "samples": 7016,
+        "sample_rate_hz": 155.8946916357442,
+        "first_high_seconds": 4.094658,
+        "samples_in_analysis_window": 3904,
+        "high_fraction_in_analysis_window": 0.23744877049180327,
+        "invalid_bytes": 0
+      },
+      "H4": {
+        "samples": 7016,
+        "sample_rate_hz": 155.894774782719,
+        "first_high_seconds": 3.118742,
+        "samples_in_analysis_window": 3904,
+        "high_fraction_in_analysis_window": 0.7894467213114754,
+        "invalid_bytes": 0
+      },
+      "H3": {
+        "samples": 7016,
+        "sample_rate_hz": 155.89485792978252,
+        "first_high_seconds": 3.87463,
+        "samples_in_analysis_window": 3905,
+        "high_fraction_in_analysis_window": 0.21946222791293213,
+        "invalid_bytes": 0
+      },
+      "H5": {
+        "samples": 7016,
+        "sample_rate_hz": 155.8949618637366,
+        "first_high_seconds": 12.149424,
+        "samples_in_analysis_window": 3905,
+        "high_fraction_in_analysis_window": 0.21510883482714468,
+        "invalid_bytes": 0
+      },
+      "H6": {
+        "samples": 7016,
+        "sample_rate_hz": 155.89521477027046,
+        "first_high_seconds": 6.823024,
+        "samples_in_analysis_window": 3905,
+        "high_fraction_in_analysis_window": 0.23610755441741357,
+        "invalid_bytes": 0
+      },
+      "C2": {
+        "samples": 7016,
+        "sample_rate_hz": 155.89529791780328,
+        "first_high_seconds": 3.127149,
+        "samples_in_analysis_window": 3905,
+        "high_fraction_in_analysis_window": 0.47784891165172855,
+        "invalid_bytes": 0
+      },
+      "D3": {
+        "samples": 7016,
+        "sample_rate_hz": 155.89535334954112,
+        "first_high_seconds": 3.200575,
+        "samples_in_analysis_window": 3905,
+        "high_fraction_in_analysis_window": 0.0076824583866837385,
+        "invalid_bytes": 0
+      }
+    }
+  },
+  "rf-transmitter-off": {
+    "analysis_starts_at_seconds": 20.0,
+    "marker_samples": 7017,
+    "marker_with_d2_high": 7,
+    "invalid_marker_bytes": 0,
+    "pins": {
+      "C1": {
+        "samples": 7017,
+        "sample_rate_hz": 155.9283810455807,
+        "first_high_seconds": 7.806503,
+        "samples_in_analysis_window": 3893,
+        "high_fraction_in_analysis_window": 0.0010274852298998202,
+        "invalid_bytes": 0
+      },
+      "D2": {
+        "samples": 7017,
+        "sample_rate_hz": 155.92843302748233,
+        "first_high_seconds": 6.241717,
+        "samples_in_analysis_window": 3893,
+        "high_fraction_in_analysis_window": 0.0015412278448497304,
+        "invalid_bytes": 0
+      },
+      "D1": {
+        "samples": 7017,
+        "sample_rate_hz": 155.92847461302858,
+        "first_high_seconds": 6.070297,
+        "samples_in_analysis_window": 3893,
+        "high_fraction_in_analysis_window": 0.0012843565373747753,
+        "invalid_bytes": 0
+      },
+      "E1": {
+        "samples": 7017,
+        "sample_rate_hz": 155.92851966406204,
+        "first_high_seconds": 5.181014,
+        "samples_in_analysis_window": 3893,
+        "high_fraction_in_analysis_window": 0.0010274852298998202,
+        "invalid_bytes": 0
+      },
+      "F2": {
+        "samples": 7017,
+        "sample_rate_hz": 155.92856818058874,
+        "first_high_seconds": 14.574085,
+        "samples_in_analysis_window": 3893,
+        "high_fraction_in_analysis_window": 0.0028255843822245054,
+        "invalid_bytes": 0
+      },
+      "F1": {
+        "samples": 7017,
+        "sample_rate_hz": 155.928637489965,
+        "first_high_seconds": 7.419755,
+        "samples_in_analysis_window": 3894,
+        "high_fraction_in_analysis_window": 0.0007704160246533128,
+        "invalid_bytes": 0
+      },
+      "G1": {
+        "samples": 7017,
+        "sample_rate_hz": 155.92871719582382,
+        "first_high_seconds": 1.732992,
+        "samples_in_analysis_window": 3894,
+        "high_fraction_in_analysis_window": 0.0017976373908577298,
+        "invalid_bytes": 0
+      },
+      "E4": {
+        "samples": 7017,
+        "sample_rate_hz": 155.92881422915326,
+        "first_high_seconds": 0.002477,
+        "samples_in_analysis_window": 3894,
+        "high_fraction_in_analysis_window": 0.9971751412429378,
+        "invalid_bytes": 0
+      },
+      "E3": {
+        "samples": 7017,
+        "sample_rate_hz": 155.9290429510505,
+        "first_high_seconds": 0.779367,
+        "samples_in_analysis_window": 3894,
+        "high_fraction_in_analysis_window": 0.0007704160246533128,
+        "invalid_bytes": 0
+      },
+      "F4": {
+        "samples": 7017,
+        "sample_rate_hz": 155.92912265732383,
+        "first_high_seconds": 0.090424,
+        "samples_in_analysis_window": 3894,
+        "high_fraction_in_analysis_window": 0.002054442732408834,
+        "invalid_bytes": 0
+      },
+      "F3": {
+        "samples": 7017,
+        "sample_rate_hz": 155.9291954326881,
+        "first_high_seconds": 5.73727,
+        "samples_in_analysis_window": 3894,
+        "high_fraction_in_analysis_window": 0.0012840267077555213,
+        "invalid_bytes": 0
+      },
+      "G3": {
+        "samples": 7017,
+        "sample_rate_hz": 155.92927167361873,
+        "first_high_seconds": 2.051416,
+        "samples_in_analysis_window": 3894,
+        "high_fraction_in_analysis_window": 0.0007704160246533128,
+        "invalid_bytes": 0
+      },
+      "H4": {
+        "samples": 7017,
+        "sample_rate_hz": 155.92930632861183,
+        "first_high_seconds": 0.004056,
+        "samples_in_analysis_window": 3894,
+        "high_fraction_in_analysis_window": 0.99768875192604,
+        "invalid_bytes": 0
+      },
+      "H3": {
+        "samples": 7017,
+        "sample_rate_hz": 155.92924048413806,
+        "first_high_seconds": 2.266199,
+        "samples_in_analysis_window": 3894,
+        "high_fraction_in_analysis_window": 0.0007704160246533128,
+        "invalid_bytes": 0
+      },
+      "H5": {
+        "samples": 7017,
+        "sample_rate_hz": 155.92933058711614,
+        "first_high_seconds": 8.003554,
+        "samples_in_analysis_window": 3894,
+        "high_fraction_in_analysis_window": 0.0007704160246533128,
+        "invalid_bytes": 0
+      },
+      "H6": {
+        "samples": 7017,
+        "sample_rate_hz": 155.9294449487383,
+        "first_high_seconds": 4.427533,
+        "samples_in_analysis_window": 3894,
+        "high_fraction_in_analysis_window": 0.002054442732408834,
+        "invalid_bytes": 0
+      },
+      "C2": {
+        "samples": 7017,
+        "sample_rate_hz": 155.92955237950585,
+        "first_high_seconds": 0.005282,
+        "samples_in_analysis_window": 3894,
+        "high_fraction_in_analysis_window": 0.5526450950179764,
+        "invalid_bytes": 0
+      },
+      "D3": {
+        "samples": 7017,
+        "sample_rate_hz": 155.9296979311045,
+        "first_high_seconds": 0.972661,
+        "samples_in_analysis_window": 3894,
+        "high_fraction_in_analysis_window": 0.00667693888032871,
+        "invalid_bytes": 0
+      }
+    }
+  }
+}
