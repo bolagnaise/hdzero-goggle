@@ -1,0 +1,23 @@
+{
+  "image_sha256": "b95a3ec864e0a716dab227ec00326935ac09e8781bf5cc3717be347a1d3660d7",
+  "cases": {
+    "playback_full_window": {
+      "frame_switches": 30,
+      "first_after_delays": 20,
+      "last_after_delays": 49,
+      "restore": [
+        "0x21adc000",
+        "0x21bbd000",
+        "0x1",
+        "0x0"
+      ]
+    },
+    "exit_inside_window": {
+      "frame_switches": 10,
+      "restore_after_delays": 30
+    },
+    "exit_before_window": "no MVOP call",
+    "invalid_frame_object": "no frame switch; un-mute at 44, mute and saved base written back at 14"
+  },
+  "limits": "MVOP, PIP1 and the scheduler are not modelled; SetBaseAdd is intercepted."
+}

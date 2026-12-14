@@ -1,0 +1,17 @@
+ENTRY(hold)
+logger = 0x2007e288;
+delay = 0x2022c378;
+MODE = 0x20429efd;
+REC = 0x20434dad;
+BLACK_BG = 0x1f2c1e48;
+MVOP_Y = 0x1f2c1e84;
+SETBASE = 0x201eb7bc;
+BUF = 0x2064c528;
+FI = 0x2064c5f0;
+SECTIONS {
+.hold 0x2007e348 : { *(.hold) }
+ASSERT(SIZEOF(.hold)<=52, "hold > 52")
+.diag 0x2007e37c : { *(.diag) }
+ASSERT(SIZEOF(.diag)<=0x174, "diag > cave")
+/DISCARD/ : { *(.ARM.attributes) *(.comment*) }
+}

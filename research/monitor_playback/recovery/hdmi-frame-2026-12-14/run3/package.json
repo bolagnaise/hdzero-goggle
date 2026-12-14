@@ -1,0 +1,18 @@
+{
+  "candidate_raw_sha256": "65dc49855589f3b09fc1811f9223e949d5ffded1e0ec98b12db69b887fbae21a",
+  "observer_raw_sha256": "b22681338a18fdfc89ced1dcf3e4289e494d1b5203c9f24544b3a28d3eb9e725",
+  "changed_sectors": {
+    "0x0": {
+      "observer": "6f86e58a81f8c64445ea024df57b81248c81dbfc09ba8463fcf7831411ae03d6",
+      "candidate": "b0e9062c8f5c33bceef2f906aa8dc6536fd40c776be6707d689c4fa27155459d"
+    },
+    "0x70000": {
+      "observer": "e24296c1f5c3480fb0cf3d7195269e19ad403b909349ae87217916c53823c4fa",
+      "candidate": "ccafdd52c20081ba85a101896820461cda3beecd5f48ab6a7560379ab151c79f"
+    },
+    "0x80000": {
+      "observer": "bedb48ae288cb402f812dc2133559c53db5a2fa3fb045065432432fdcd04ab77",
+      "candidate": "df1c773ebc1438a01497cb9e00a38426bc5e2dbbea490a895c27c7bc8ae42852"
+    }
+  }
+}
