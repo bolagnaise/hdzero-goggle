@@ -3,6 +3,8 @@ import design
 import model
 import sim
 
+FULL = design.VARIANT == "A"
+
 
 def frames(video, n0, n1):
     """Return {frame index: words} for C2-qualified words between D3 starts."""
@@ -37,14 +39,21 @@ def check_all(cells, *, pointer_bits=design.POINTER, inject=None, l5=13.468):
         sim.run(logic, l5_period=l5, ref_period=ref, cycles=cycles, video=video,
                 stock_names=model.STOCK)
         bank = [inject(logic, p) for p in range(256)]
-        assert all(b == (1 if p == 0xFF else 0) for p, b in enumerate(bank) if not 0xE0 <= p <= 0xEF), label
+        version_bits = design.VERSION ^ design.STOCK_VERSION
+        assert all(b == (version_bits if p == 0xFF else 0) for p, b in enumerate(bank)
+                   if not 0xE0 <= p <= 0xEF), label
         got = model.decode_bank(bank[0xE0:0xF0])
         frame = ht * vt
         expected_l5 = window / l5
-        assert abs(got["l5_per_window"] - expected_l5) <= 1.5, (label, got, expected_l5)
+        if FULL:
+            assert abs(got["l5_per_window"] - expected_l5) <= 1.5, (label, got, expected_l5)
+            assert got["c2_active"] == ha, (label, got)
+            assert got["c2_runs"] == va, (label, got)
+        else:
+            # Variant B leaves these registers out; they read zero.
+            assert all(bank[p] == 0 for p in (0xE1, 0xE2, 0xE3, 0xEA, 0xEB, 0xEC, 0xED)), (label, bank)
+            assert got["l5_per_window"] is None and got["c2_active"] is None, (label, got)
         assert got["d3_period"] == frame, (label, got)
-        assert got["c2_active"] == ha, (label, got)
-        assert got["c2_runs"] == va, (label, got)
         last_complete = cycles // frame - 1
         # The latched signature covers the last frame that ended before the run stopped.
         fr = frames(video, 0, cycles)
@@ -78,6 +87,9 @@ def check_all(cells, *, pointer_bits=design.POINTER, inject=None, l5=13.468):
             video=lambda n: (0, 0, 0), stock_names=model.STOCK)
     got = model.decode_bank([inject(logic, p) for p in range(0xE0, 0xF0)])
     assert got["frame_sequence"] == 0 and got["d3_period"] is None and got["c2_active"] is None, got
-    assert abs(got["l5_per_window"] - 4095 * 1.37) <= 1.5, got
+    if FULL:
+        assert abs(got["l5_per_window"] - 4095 * 1.37) <= 1.5, got
+    else:
+        assert got["window_sequence"] >= 2, got
     report["l5_without_video"] = got
     return report

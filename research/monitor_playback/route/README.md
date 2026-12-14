@@ -80,11 +80,11 @@ The USB comparison uses host reply timestamps in the interval [4, 45) seconds. F
 
 ## Capture the timing probe
 
-Only with FPGA version `0x2D` ([timing probe](../timing_probe/README.md)) installed. The capture refuses any other version.
+Only with FPGA version `0x2D`, or reduced `0x2E` ([timing probe](../timing_probe/README.md)), installed. The capture refuses any other version.
 
 ```sh
 python3 capture_usb_video_lanes.py --timing-probe --duration 60 > timing.json
 ```
 
-Each round adds two back-to-back reads of `0xE0`–`0xEF`. Both fall within one frozen snapshot, so `coherent_snapshots` must be true. `timing_probe.summary` counts the decoded values. `windows_per_host_second` gives the reference clock (× 4,095) and, with the median `l5_per_window`, an L5 frequency estimate. Everything is read-only, as for the lane capture.
+Each round adds two back-to-back reads of `0xE0`–`0xEF`. Both fall within one frozen snapshot, so `coherent_snapshots` must be true. `timing_probe.summary` counts the decoded values. `windows_per_host_second` gives the reference clock (× 4,095) and, with the median `l5_per_window`, an L5 frequency estimate. `l5_hz_from_frames` gives a second estimate, frames per host second times the median `d3_period`; it is the only one with `0x2E`. Everything is read-only, as for the lane capture.
 

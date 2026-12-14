@@ -227,11 +227,12 @@ def _counter_state(width, count):
 
 
 class FakeProbePort(FakePort):
-    """Version 0x2D image whose bank advances whenever a non-bank pointer is read."""
+    """Version 0x2D (or reduced 0x2E) image whose bank advances whenever 0xFE is read."""
 
-    def __init__(self, frozen=True):
+    def __init__(self, frozen=True, version=0x2D):
         super().__init__()
         self.frozen = frozen
+        self.version = version
         self.snapshot = 0
         self.bank_reads = 0
 
@@ -247,7 +248,10 @@ class FakeProbePort(FakePort):
             state = _counter_state(width, count)
             if inverted:
                 state ^= (1 << width) - 1
-            raw += list(state.to_bytes((width + 7) // 8, "little"))
+            data = list(state.to_bytes((width + 7) // 8, "little"))
+            if self.version == 0x2E and name in ("l5_per_window", "c2_active", "c2_runs"):
+                data = [0] * len(data)
+            raw += data
         return raw + list((0xBEEF ^ 0xFFFF).to_bytes(2, "little"))
 
     def read(self, length):
@@ -258,7 +262,7 @@ class FakeProbePort(FakePort):
                 self.snapshot += 1
             return bytes([self.bank()[register - 0xE0]])
         self.snapshot += 1 if register == 0xFE else 0
-        return bytes([{0xff: 0x2d, 0xfe: 0x88, 0x8d: 0x52}.get(register, 0)])
+        return bytes([{0xff: self.version, 0xfe: 0x88, 0x8d: 0x52}.get(register, 0)])
 
 
 class TimingProbeTest(unittest.TestCase):
@@ -279,6 +283,23 @@ class TimingProbeTest(unittest.TestCase):
                                    "c2_active": 1280, "c2_runs": 720, "signature": 0xBEEF})
         self.assertEqual(probe["summary"]["d3_period"]["counts"], {"1237500": 3})
         self.assertGreater(probe["windows_per_host_second"], 0)
+
+    def test_reduced_variant(self):
+        port = FakeProbePort(version=0x2E)
+        now = iter(i * 0.01 for i in range(1000))
+        data = capture(port, 4, timing_probe=True, clock=lambda: next(now))
+        self.assertTrue(data["valid_capture"])
+        self.assertEqual(data["fpga_version_expected"], 0x2E)
+        probe = data["timing_probe"]
+        decoded = probe["rounds"][0]["decoded"]
+        self.assertEqual(decoded, {"frame_sequence": 8, "l5_per_window": None,
+                                   "window_sequence": 1025, "d3_period": 1_237_500,
+                                   "c2_active": None, "c2_runs": None, "signature": 0xBEEF})
+        self.assertNotIn("c2_active", probe["summary"])
+        self.assertIsNone(probe["l5_hz_estimate"])
+        self.assertGreater(probe["frames_per_host_second"], 0)
+        self.assertAlmostEqual(probe["l5_hz_from_frames"],
+                               probe["frames_per_host_second"] * 1_237_500)
 
     def test_incoherent_snapshot_is_rejected(self):
         data = capture(FakeProbePort(frozen=False), 2, timing_probe=True)

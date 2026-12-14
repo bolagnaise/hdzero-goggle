@@ -265,7 +265,7 @@ The two visible boots show strong 90 Hz alignment on D3 highs. Their complete D3
 
 ## Timing and signature diagnostic (built, not flashed)
 
-**An FPGA image for the measurement above is built and verified offline. It has not been installed.** It reports version `0x2D` and keeps every existing register. Sixteen new read-only registers at `0xE0`–`0xEF` give L5 edges per window of an independent clock, D3 period, last C2 high length and C2 runs per frame in L5 cycles, and a 16-bit signature of the captured data per frame. Reading the bank freezes it, so each read is one snapshot.
+**An FPGA image for the measurement above is built and verified offline. It has not been installed.** It reports version `0x2D` and keeps every existing register. A reduced variant B (version `0x2E`) is also built and verified; it keeps the frame period, frame signature and reference window count and leaves out the L5-per-window count and the C2 timers. Sixteen new read-only registers at `0xE0`–`0xEF` give L5 edges per window of an independent clock, D3 period, last C2 high length and C2 runs per frame in L5 cycles, and a 16-bit signature of the captured data per frame. Reading the bank freezes it, so each read is one snapshot.
 
 [Design, build and verification](timing_probe/README.md) · [Build summary and image digest](timing_probe/build-summary.json) · [Capture with `--timing-probe`](route/README.md#capture-the-timing-probe)
 

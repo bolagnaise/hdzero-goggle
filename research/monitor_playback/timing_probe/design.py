@@ -5,6 +5,7 @@ output drives the flip-flop's D input. Nets named ``stock:<wire>`` are
 existing signals in the installed FPGA image. All counters are Fibonacci
 LFSRs that start from zero, so the Mac decodes them with a discrete log.
 """
+import os
 from dataclasses import dataclass, field
 
 # Existing L5-domain capture registers (see ../route/README.md).
@@ -30,7 +31,15 @@ INJECT = {
     7: ("R12C51_LUT4_1", 1, 0),
 }
 BANK = 0xE0
-VERSION = 0x2D
+STOCK_VERSION = 0x2C  # version reply of the installed 18-input image
+# Variant A: every register. Variant B: frame period, signature and window and
+# frame sequence only (the reduced first step); its other registers read zero.
+VARIANT = os.environ.get("TIMING_PROBE_VARIANT", "A")
+if VARIANT not in ("A", "B"):
+    raise ValueError("TIMING_PROBE_VARIANT must be A or B")
+VERSION = {"A": 0x2D, "B": 0x2E}[VARIANT]
+if VERSION & STOCK_VERSION != STOCK_VERSION:
+    raise ValueError("the version can only gain bits")
 
 # Maximal-length tap sets, bit numbers 1..n (Xilinx XAPP052).
 from lfsr import TAPS
@@ -127,23 +136,28 @@ def build():
     d.add("frz1", list(POINTER[4:]), lambda b4, b5, b6, b7: int(b7 and b6 and b5 and not b4),
           "L5", group="ctl")
     d.add("frz2", ["frz1"], lambda x: x, "L5", group="ctl")
-    d.add("c2d", [C2Q], lambda x: x, "L5", group="ctl")
-    d.add("c2r", [C2Q, "c2d"], lambda c, p: c & (1 - p), "L5", group="ctl")
-    d.add("c2f", [C2Q, "c2d"], lambda c, p: (1 - c) & p, "L5", group="ctl")
+    full = VARIANT == "A"
+    if full:
+        d.add("c2d", [C2Q], lambda x: x, "L5", group="ctl")
+        d.add("c2r", [C2Q, "c2d"], lambda c, p: c & (1 - p), "L5", group="ctl")
+        d.add("c2f", [C2Q, "c2d"], lambda c, p: (1 - c) & p, "L5", group="ctl")
     d.add("d3d", [D3Q], lambda x: x, "L5", group="ctl")
     d.add("d3r", [D3Q, "d3d"], lambda c, p: c & (1 - p), "L5", group="ctl")
     upd_w = d.add("upd_w", ["we", "frz2"], lambda w, f: w & (1 - f), group="ce")
     upd_f = d.add("upd_f", ["d3r", "frz2"], lambda r, f: r & (1 - f), group="ce")
-    upd_c = d.add("upd_c", ["c2f", "frz2"], lambda r, f: r & (1 - f), group="ce")
-    c2n_ce = d.add("c2n_ce", ["c2r", "d3r"], lambda a, b: a | b, group="ce")
+    if full:
+        upd_c = d.add("upd_c", ["c2f", "frz2"], lambda r, f: r & (1 - f), group="ce")
+        c2n_ce = d.add("c2n_ce", ["c2r", "d3r"], lambda a, b: a | b, group="ce")
     sig_ce = d.add("sig_ce", [C2Q, "d3r"], lambda a, b: a | b, group="ce")
 
     # Counters and their readout latches.
-    d.latch("l5w_r", d.lfsr("l5w", 24, "L5", clear="we"), "L5", upd_w, True)
+    if full:
+        d.latch("l5w_r", d.lfsr("l5w", 24, "L5", clear="we"), "L5", upd_w, True)
     d.latch("wseq_r", d.lfsr("wseq", 24, "L5", ce="we"), "L5", upd_w)
     d.latch("d3p_r", d.lfsr("d3p", 24, "L5", clear="d3r"), "L5", upd_f, True)
-    d.latch("c2l_r", d.lfsr("c2l", 16, "L5", clear="c2r"), "L5", upd_c, True)
-    d.latch("c2n_r", d.lfsr("c2n", 12, "L5", clear="d3r", ce=c2n_ce), "L5", upd_f, True)
+    if full:
+        d.latch("c2l_r", d.lfsr("c2l", 16, "L5", clear="c2r"), "L5", upd_c, True)
+        d.latch("c2n_r", d.lfsr("c2n", 12, "L5", clear="d3r", ce=c2n_ce), "L5", upd_f, True)
     d.lfsr("fseq", 8, "L5", ce=upd_f)
 
     # Frame signature: 16-bit MISR over captured words while C2 is high,
@@ -159,6 +173,8 @@ def build():
     d.latch("sig_r", sig, "L5", upd_f, True)
 
     # Readout bytes 0xE0-0xEF; unused bits read zero.
+    for name in ("l5w_r", "c2l_r", "c2n_r"):
+        d.registers.setdefault(name, [None] * 24)
     regs = {
         0x0: d.registers["fseq"],
         0x1: d.registers["l5w_r"][0:8], 0x2: d.registers["l5w_r"][8:16], 0x3: d.registers["l5w_r"][16:24],
@@ -168,6 +184,7 @@ def build():
         0xC: d.registers["c2n_r"][0:8], 0xD: d.registers["c2n_r"][8:12],
         0xE: d.registers["sig_r"][0:8], 0xF: d.registers["sig_r"][8:16],
     }
+    regs = {k: [x for x in v if x] for k, v in regs.items()}
     d.readout = regs
     en = d.add("bank_en", list(POINTER[4:]), lambda b4, b5, b6, b7: int(b7 and b6 and b5 and not b4),
                group="mux")
@@ -200,12 +217,17 @@ def build():
         ins = [x for x in (a, c) if x]
         fa = (lambda s, e, x, y: e & (y if s else x)) if a and c else \
             ((lambda s, e, x: e & (0 if s else x)) if a else (lambda s, e, y: e & (y if s else 0)))
-        name = f"inj{b}" if b else "bank0"
+        name = f"bank{b}" if (VERSION ^ STOCK_VERSION) >> b & 1 else f"inj{b}"
         d.add(name, [p[3], en, *ins], fa, group=f"mux{b}")
-    # The version register 0xFF reads 0x2C in the installed image; setting bit 0 gives 0x2D.
-    vlo = d.add("ver_lo", list(p[:4]), lambda *b: int(all(b)), group="mux0")
-    vhi = d.add("ver_hi", list(p[4:]), lambda *b: int(all(b)), group="mux0")
-    d.add("inj0", ["bank0", vlo, vhi], lambda a, b, c: a | (b & c), group="mux0")
+    # Register 0xFF reads 0x2C in the installed image; OR in the version bits.
+    # (Added after the mux trees, and named without a suffix for bit 0, so that
+    # variant A builds exactly as before.)
+    for b in range(8):
+        if (VERSION ^ STOCK_VERSION) >> b & 1:
+            tag = b or ""
+            vlo = d.add(f"ver_lo{tag}", list(p[:4]), lambda *x: int(all(x)), group=f"mux{b}")
+            vhi = d.add(f"ver_hi{tag}", list(p[4:]), lambda *x: int(all(x)), group=f"mux{b}")
+            d.add(f"inj{b}", [f"bank{b}", vlo, vhi], lambda a, x, y: a | (x & y), group=f"mux{b}")
     return d
 
 

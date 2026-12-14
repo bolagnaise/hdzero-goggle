@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import design
 from pathlib import Path
 
 SECTOR = 0x10000  # the FPGA image starts at offset 0 of its 16 MiB flash chip
@@ -29,7 +30,7 @@ def main():
         "source_image_sha256": hashlib.sha256(src).hexdigest(),
         "candidate_image_sha256": sha,
         "candidate_image_bytes": len(cand),
-        "fpga_version": "0x2d",
+        "fpga_version": f"{design.VERSION:#04x}", "variant": design.VARIANT,
         "changed_bytes": sum(x != y for x, y in zip(src, cand)),
         "changed_fpga_flash_sectors_vs_installed_image": [f"{s:#08x}" for s in changed],
         "fuses_changed": plan["fuses_changed"],

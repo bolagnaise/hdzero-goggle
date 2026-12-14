@@ -1,4 +1,4 @@
-"""Decode the timing and frame-signature registers 0xE0-0xEF (FPGA version 0x2D).
+"""Decode the timing and frame-signature registers 0xE0-0xEF (FPGA version 0x2D, or 0x2E for the reduced variant).
 
 Self-contained so the USB capture tool can import it. The counters are
 Fibonacci LFSRs: bit i of a state is s[i], each count s[i] <= s[i-1] and
@@ -10,6 +10,13 @@ from __future__ import annotations
 BANK_FIRST = 0xE0
 BANK_LAST = 0xEF
 TIMING_PROBE_VERSION = 0x2D
+# Version reply -> registers that image fills. Variant B (0x2E) leaves out the
+# L5-per-window count and the C2 timers; those bytes read zero (decoded None).
+TIMING_PROBE_VERSIONS = {
+    0x2D: ("frame_sequence", "l5_per_window", "window_sequence", "d3_period",
+           "c2_active", "c2_runs", "signature"),
+    0x2E: ("frame_sequence", "window_sequence", "d3_period", "signature"),
+}
 # Maximal-length tap sets (Xilinx XAPP052).
 TAPS = {8: (8, 6, 5, 4), 12: (12, 6, 4, 1), 16: (16, 15, 13, 4), 24: (24, 23, 22, 17)}
 # name: (offset from 0xE0, bytes, LFSR width, value added after decode or None

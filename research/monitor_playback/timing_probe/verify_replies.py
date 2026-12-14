@@ -2,7 +2,7 @@
 
 Uses the same single-clock replay of the monitor's I2C slave as the 18-input
 image's checks. It confirms that every register outside 0xE0-0xEF still gives
-its source reply (0xFF now 0x2D, lanes still follow the video inputs), and that
+its source reply (0xFF now 0x2D or 0x2E, lanes still follow the video inputs), and that
 0xE0-0xEF return the bits held in the diagnostic's readout flip-flops.
 """
 import argparse
@@ -22,7 +22,7 @@ from replay_usb_settings import SettingsBus, load_model, netlist  # noqa: E402
 import verify_lane_replies as lanes  # noqa: E402
 
 DEVICE = 0x65
-VERSION = 0x2D
+VERSION = design.VERSION
 
 
 def readout_nets(plan):

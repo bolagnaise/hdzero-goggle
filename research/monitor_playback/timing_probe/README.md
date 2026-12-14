@@ -1,4 +1,4 @@
-# L5 timing and frame-signature diagnostic (FPGA version 0x2D)
+# L5 timing and frame-signature diagnostic (FPGA version 0x2D, reduced 0x2E)
 
 **Built and verified offline only. It has not been flashed or run on the monitor.**
 This image adds the measurement named at the end of
@@ -11,8 +11,32 @@ frame. The USB slave at `0x65` serves the results at `0xE0`–`0xEF`.
 | --- | --- |
 | Source image | installed 18-input diagnostic, SHA-256 `53e077eb…1171dd` |
 | Candidate image | `fpga-timing-probe.img`, 907,418 bytes, SHA-256 `df66aeeb3e5e135a9a8dfa6554e57110f8f31d74d7440cd37861747c52d10a3f`; kept with the local research files, not in this branch |
+| Candidate image B | `fpga-timing-probe-b.img`, 907,418 bytes, SHA-256 `1ed4f4fa410fae762c4d80ec83ad41e1057ce28ec92dc0e85ee5e1080904200f`; also kept locally |
 | Version register `0xFF` | `0x2D` (was `0x2C`) |
 | Unchanged registers | `0xC0`–`0xD1` lanes, `0xFE` marker, `0x8D` route byte, all stock settings |
+
+## Reduced variant B (version 0x2E)
+
+`TIMING_PROBE_VARIANT=B` builds the reduced first step: frame period, frame
+signature, frame sequence and the reference window count. It leaves out
+`l5_per_window`, `c2_active` and `c2_runs`. Those registers read `0x00`, which
+decodes as `None`. Version `0x2E` sets bit 1 instead of bit 0, so the capture
+tool can tell the two images apart.
+
+| Item | A (`0x2D`) | B (`0x2E`) |
+| --- | ---: | ---: |
+| Flip-flops (L5 + reference) | 251 + 16 | 144 + 16 |
+| Lookup tables | 238 | 155 |
+| Routed connections | 999 | 658 |
+| Fuses changed | 22,382 | 15,356 |
+| SHA-256 | `df66aeeb…2d10a3f` | `1ed4f4fa…0904200f` |
+
+Without `l5_per_window`, B gets the L5 frequency from the frame rate instead:
+the capture tool unwraps `frame_sequence` against host time and multiplies by
+the median `d3_period` (`l5_hz_from_frames`). That assumes D3 marks one frame,
+which A can check independently. `window_sequence` still measures the
+reference clock. B's full digest and results are in
+[build-summary-b.json](build-summary-b.json).
 
 ## Registers
 
@@ -93,6 +117,7 @@ not in this branch. With them, in a fixed hash seed (`PYTHONHASHSEED=0`):
 
 ```sh
 python3 build.py SOURCE.img SOURCE.v fpga-timing-probe.img --plan plan.json
+# variant B: TIMING_PROBE_VARIANT=B for every step, writing fpga-timing-probe-b.img and plan-b.json
 python3 unpack_image.py fpga-timing-probe.img candidate
 python3 verify_fabric.py SOURCE.v candidate.v plan.json
 python3 verify_logic.py candidate.v plan.json
@@ -140,7 +165,8 @@ design. Results are in [build-summary.json](build-summary.json).
 
 The FPGA image starts at offset 0 of the FPGA's own flash chip. Compared with
 the installed 18-input image, nine 64 KiB sectors differ, `0x000000` to
-`0x080000` ([build-summary.json](build-summary.json)). The 18-input install
+`0x080000` ([build-summary.json](build-summary.json)); image B differs in the
+same nine. The 18-input install
 changed `0x010000`–`0x080000`; this one also rewrites sector 0, which holds the
 image header, so an interrupted write there would leave no loadable image
 until restored. Installing would erase and program only those FPGA sectors
