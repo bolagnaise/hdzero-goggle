@@ -105,7 +105,7 @@ class Builder:
                 pts = [p for p in (where(i) for i in cell.inputs) if p]
                 pts += [p for p in (where(s) for s in sinks[cell.name]) if p]
                 if cell.name.startswith("inj"):
-                    pts.append(fabric.rc(design.INJECT[int(cell.name[3:])][0]))
+                    pts.append(fabric.rc(design.INJECT_HINT[int(cell.name[3:])][0]))
                 if not pts:
                     left.append(cell)
                     continue
@@ -214,6 +214,22 @@ class Builder:
         return failures
 
 
+def logic_scope(fab, raw):
+    """Logic-tile types changed by the 18-input image, outside flash sector 0."""
+    import tile_scope
+    db = fab.db
+    stock = tile_scope.stock_image(len(raw))
+    changed = tile_scope.allowed_types(imagepatch.image_tiles(stock), fab.tiles)
+    types = sorted(t for t in changed
+                   if any(int(db.grid[r][c]) == t and "LUT0" in db[r, c].bels
+                          for r in range(db.rows) for c in range(db.cols)))
+    last_frame = (tile_scope.SECTOR - imagepatch.native.HEADER_BYTES) // imagepatch.native.FRAME_BYTES
+    first_row = next(r for r in range(db.rows)
+                     if imagepatch.native.tile_origin(db, r, 1)[1] > last_frame)
+    ok = lambda r, c: r >= first_row and int(db.grid[r][c]) in types  # noqa: E731
+    return {"types": types, "first_row": first_row, "ok": ok}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("image", type=Path, help="installed 18-input diagnostic image")
@@ -221,8 +237,17 @@ def main():
     ap.add_argument("output", type=Path)
     ap.add_argument("--fabric-cache", type=Path)
     ap.add_argument("--plan", type=Path, required=True)
+    ap.add_argument("--scope", choices=("all", "logic"), default="all",
+                    help="logic: new fuses only in logic-tile types the 18-input image "
+                         "already changed, and none in FPGA flash sector 0")
+    ap.add_argument("--clock-branches", action="store_true",
+                    help="switch on the L5 row branch (GT->GBO) for every L5 flip-flop's GB30")
+    ap.add_argument("--balance", choices=("all", "unused", "none"), default="all",
+                    help="unused: balance only with LUTs whose output nothing uses")
     args = ap.parse_args()
     import fuses as fusemod
+    fusemod.Fuses.dead_only = args.balance == "unused"
+    fusemod.Fuses.enable_branches = args.clock_branches
 
     raw = args.image.read_bytes()
     if hashlib.sha256(raw).hexdigest() != SOURCE_SHA256:
@@ -234,6 +259,12 @@ def main():
         fab.build_graph()
         if args.fabric_cache:
             args.fabric_cache.write_bytes(pickle.dumps(fab))
+    scope = None
+    if args.scope == "logic":
+        scope = logic_scope(fab, raw)
+        fab.restrict(scope["ok"])
+        print("scope: tile types", scope["types"], "tile rows >=", scope["first_row"] + 1,
+              ";", len(fab.free), "free slices", flush=True)
     d = design.build()
     weights = [1.0] * 16
     for attempt in range(6):
@@ -250,6 +281,8 @@ def main():
         plan = json.loads(json.dumps(plan))
         fz = fusemod.Fuses(fab, d, plan)
         fz.build()
+        if args.balance == "none":
+            break
         net = fz.imbalance(fz.changes)
         supply = Counter()
         for key, bit, value, _, _ in fz.spare_rows():
@@ -270,11 +303,11 @@ def main():
         weights = [w * min(2.0, max(0.5, load.get(k, 0.5) / 0.75)) for k, w in enumerate(weights)]
     else:
         raise ValueError("Could not balance the frame-data histogram")
-    balance = fz.balance()
+    balance = [] if args.balance == "none" else fz.balance()
     out, records = imagepatch.apply(raw, fz.changes)
     native = imagepatch.native
     frames = native.validate_geometry(raw)
-    for rows in (fusemod.SPLIT_FRAME, frames):
+    for rows in (() if args.balance == "none" else (fusemod.SPLIT_FRAME, frames)):
         for order in ("big", "little"):
             if native.fabric_histogram(out, rows, order) != native.fabric_histogram(raw, rows, order):
                 raise ValueError(f"Frame-data histogram changed for {rows} rows, {order} words")
@@ -286,6 +319,10 @@ def main():
         "inject": fz.notes,
         "balance_rows": balance,
         "fuses_changed": len(records),
+        "balance": args.balance,
+        "clock_branches": sorted(f"R{r + 1}C{c + 1} GBO{i}" for r, c, i in fz.branches),
+        "scope": args.scope if scope is None else
+        {"tile_types": scope["types"], "first_tile_row": scope["first_row"] + 1},
     })
     args.plan.write_text(json.dumps(plan, indent=1))
     print("wrote", args.output, plan["candidate_sha256"], len(records), "fuses,",

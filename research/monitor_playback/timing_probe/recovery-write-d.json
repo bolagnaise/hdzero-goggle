@@ -1,0 +1,23 @@
+{
+  "controller_status": [
+    "0x00",
+    "0x00"
+  ],
+  "controller_sectors_not_matching_backup": [],
+  "shared_status": [
+    "0x00",
+    "0x02"
+  ],
+  "fpga_selection_sectors": {
+    "0x000000": "18-input",
+    "0x010000": "probe B",
+    "0x020000": "probe B",
+    "0x030000": "probe B",
+    "0x040000": "probe B",
+    "0x050000": "probe B",
+    "0x060000": "probe B",
+    "0x070000": "probe B",
+    "0x080000": "probe B"
+  },
+  "result": "18-input image written to the FPGA flash; controller flash equals the backup"
+}

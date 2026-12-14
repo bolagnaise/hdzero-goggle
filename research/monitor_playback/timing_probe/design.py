@@ -34,10 +34,24 @@ BANK = 0xE0
 STOCK_VERSION = 0x2C  # version reply of the installed 18-input image
 # Variant A: every register. Variant B: frame period, signature and window and
 # frame sequence only (the reduced first step); its other registers read zero.
+# Variant C: B's logic, placed and routed only in logic tiles outside flash
+# sector 0 (build.py --scope logic), after image B did not configure.
+# Variant D: C's logic and scope, but the eight reply LUTs are left as they are
+# (nothing drives the bank or version onto I2C; 0xFF still reads 0x2C).
+# Variant E: C again, built with --balance unused (C's balancing broke configuration).
+# Variant T: bisection control, one toggling flip-flop on L5 and its LUT, no
+# reply injection (the version stays 0x2C); build with --scope logic.
 VARIANT = os.environ.get("TIMING_PROBE_VARIANT", "A")
-if VARIANT not in ("A", "B"):
-    raise ValueError("TIMING_PROBE_VARIANT must be A or B")
-VERSION = {"A": 0x2D, "B": 0x2E}[VARIANT]
+# Variant F: E with the L5 row branches switched on (build.py --clock-branches);
+# version 0x3C because a version can only gain bits over 0x2C.
+if VARIANT not in ("A", "B", "C", "D", "E", "F", "T"):
+    raise ValueError("TIMING_PROBE_VARIANT must be A, B, C, D, E, F or T")
+VERSION = {"A": 0x2D, "B": 0x2E, "C": 0x2F, "D": 0x2F, "E": 0x2F, "F": 0x3C,
+           "T": STOCK_VERSION}[VARIANT]
+INJECT_HINT = INJECT  # placement anchor for the inj cells
+if VARIANT in ("D", "T"):
+    INJECT = {}
+REPLY_VERSION = VERSION if INJECT else STOCK_VERSION
 if VERSION & STOCK_VERSION != STOCK_VERSION:
     raise ValueError("the version can only gain bits")
 
@@ -122,6 +136,9 @@ class Design:
 
 def build():
     d = Design()
+    if VARIANT == "T":
+        d.add("tiny", ["tiny"], lambda q: 1 - q, "L5", group="tiny")
+        return d
     # Reference domain: 12-bit LFSR prescaler; the gate toggles once per 4,095 cycles.
     ref = d.lfsr("rp", 12, "REF")
     z = [d.add(f"rz{k}", ref[4 * k:4 * k + 4], lambda *b: int(not any(b)), "REF", group="rp")

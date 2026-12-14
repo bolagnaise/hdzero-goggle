@@ -1,0 +1,303 @@
+{
+ "allowed_types": {
+  "5": 1,
+  "12": 208,
+  "15": 4,
+  "16": 13,
+  "17": 39,
+  "20": 1,
+  "23": 2,
+  "24": 1,
+  "25": 2,
+  "26": 1,
+  "27": 1,
+  "39": 1,
+  "40": 1,
+  "52": 10,
+  "63": 5,
+  "73": 1,
+  "85": 1
+ },
+ "allowed_type_bels": {
+  "5": [
+   "BSRAM_AUX",
+   "IOLOGICA",
+   "IOLOGICB"
+  ],
+  "12": [
+   "ALU0",
+   "ALU1",
+   "ALU2",
+   "ALU3",
+   "ALU4",
+   "ALU5",
+   "DFF0",
+   "DFF1",
+   "DFF2",
+   "DFF3",
+   "DFF4",
+   "DFF5",
+   "LUT0",
+   "LUT1",
+   "LUT2",
+   "LUT3",
+   "LUT4",
+   "LUT5",
+   "LUT6",
+   "LUT7"
+  ],
+  "15": [
+   "ALU0",
+   "ALU1",
+   "ALU2",
+   "ALU3",
+   "ALU4",
+   "ALU5",
+   "DFF0",
+   "DFF1",
+   "DFF2",
+   "DFF3",
+   "DFF4",
+   "DFF5",
+   "LUT0",
+   "LUT1",
+   "LUT2",
+   "LUT3",
+   "LUT4",
+   "LUT5",
+   "LUT6",
+   "LUT7"
+  ],
+  "16": [
+   "ALU0",
+   "ALU1",
+   "ALU2",
+   "ALU3",
+   "ALU4",
+   "ALU5",
+   "DFF0",
+   "DFF1",
+   "DFF2",
+   "DFF3",
+   "DFF4",
+   "DFF5",
+   "LUT0",
+   "LUT1",
+   "LUT2",
+   "LUT3",
+   "LUT4",
+   "LUT5",
+   "LUT6",
+   "LUT7"
+  ],
+  "17": [
+   "ALU0",
+   "ALU1",
+   "ALU2",
+   "ALU3",
+   "ALU4",
+   "ALU5",
+   "DFF0",
+   "DFF1",
+   "DFF2",
+   "DFF3",
+   "DFF4",
+   "DFF5",
+   "LUT0",
+   "LUT1",
+   "LUT2",
+   "LUT3",
+   "LUT4",
+   "LUT5",
+   "LUT6",
+   "LUT7",
+   "RAM16"
+  ],
+  "20": [
+   "ALU54D0",
+   "ALU54D1",
+   "DSP",
+   "DSP0",
+   "DSP1",
+   "MULT18X1800",
+   "MULT18X1801",
+   "MULT18X1810",
+   "MULT18X1811",
+   "MULT36X36",
+   "MULT9X900",
+   "MULT9X901",
+   "MULT9X902",
+   "MULT9X903",
+   "MULT9X910",
+   "MULT9X911",
+   "MULT9X912",
+   "MULT9X913",
+   "MULTADDALU18X180",
+   "MULTADDALU18X181",
+   "MULTALU18X180",
+   "MULTALU18X181",
+   "MULTALU36X180",
+   "MULTALU36X181",
+   "PADD1800",
+   "PADD1801",
+   "PADD1810",
+   "PADD1811",
+   "PADD900",
+   "PADD901",
+   "PADD902",
+   "PADD903",
+   "PADD910",
+   "PADD911",
+   "PADD912",
+   "PADD913"
+  ],
+  "23": [
+   "DSP_AUX0",
+   "DSP_AUX1"
+  ],
+  "24": [
+   "DSP_AUX0",
+   "DSP_AUX1"
+  ],
+  "25": [
+   "DSP_AUX0",
+   "DSP_AUX1"
+  ],
+  "26": [
+   "DSP_AUX0",
+   "DSP_AUX1"
+  ],
+  "27": [
+   "DSP_AUX0",
+   "DSP_AUX1"
+  ],
+  "39": [
+   "BSRAM"
+  ],
+  "40": [
+   "BSRAM_AUX"
+  ],
+  "52": [
+   "IOBA",
+   "IOBB",
+   "IOLOGICA",
+   "IOLOGICB"
+  ],
+  "63": [
+   "IOBA",
+   "IOBB",
+   "IOLOGICA",
+   "IOLOGICB"
+  ],
+  "73": [],
+  "85": [
+   "BSRAM_AUX"
+  ]
+ },
+ "source_sectors_vs_stock": [
+  "0x010000",
+  "0x020000",
+  "0x030000",
+  "0x040000",
+  "0x050000",
+  "0x060000",
+  "0x070000",
+  "0x080000"
+ ],
+ "candidate_sectors_vs_source": [
+  "0x010000",
+  "0x060000"
+ ],
+ "candidate_tile_types": {
+  "12": 3
+ },
+ "tiles_touched": 3,
+ "tiles_outside_allowed_types": [],
+ "lowest_tile_row_touched": 8,
+ "tiles": [
+  {
+   "tile": "R8C4",
+   "type": 12,
+   "bels": [
+    "ALU0",
+    "ALU1",
+    "ALU2",
+    "ALU3",
+    "ALU4",
+    "ALU5",
+    "DFF0",
+    "DFF1",
+    "DFF2",
+    "DFF3",
+    "DFF4",
+    "DFF5",
+    "LUT0",
+    "LUT1",
+    "LUT2",
+    "LUT3",
+    "LUT4",
+    "LUT5",
+    "LUT6",
+    "LUT7"
+   ],
+   "fuses": 11,
+   "type_in_18_input_changes": true
+  },
+  {
+   "tile": "R8C8",
+   "type": 12,
+   "bels": [
+    "ALU0",
+    "ALU1",
+    "ALU2",
+    "ALU3",
+    "ALU4",
+    "ALU5",
+    "DFF0",
+    "DFF1",
+    "DFF2",
+    "DFF3",
+    "DFF4",
+    "DFF5",
+    "LUT0",
+    "LUT1",
+    "LUT2",
+    "LUT3",
+    "LUT4",
+    "LUT5",
+    "LUT6",
+    "LUT7"
+   ],
+   "fuses": 6,
+   "type_in_18_input_changes": true
+  },
+  {
+   "tile": "R40C46",
+   "type": 12,
+   "bels": [
+    "ALU0",
+    "ALU1",
+    "ALU2",
+    "ALU3",
+    "ALU4",
+    "ALU5",
+    "DFF0",
+    "DFF1",
+    "DFF2",
+    "DFF3",
+    "DFF4",
+    "DFF5",
+    "LUT0",
+    "LUT1",
+    "LUT2",
+    "LUT3",
+    "LUT4",
+    "LUT5",
+    "LUT6",
+    "LUT7"
+   ],
+   "fuses": 17,
+   "type_in_18_input_changes": true
+  }
+ ]
+}

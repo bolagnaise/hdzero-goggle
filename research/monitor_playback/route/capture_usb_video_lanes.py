@@ -116,6 +116,12 @@ def _route_state_report(values: list[tuple[float, int]]) -> dict:
     }
 
 
+def _later_snapshot(a: dict, b: dict) -> bool:
+    w = (b["window_sequence"] or 0) - (a["window_sequence"] or 0)
+    f = ((b["frame_sequence"] or 0) - (a["frame_sequence"] or 0)) % 255
+    return 0 <= w < 2000 and f < 16
+
+
 def _timing_probe_report(snapshots: list[tuple[float, list[int], list[int]]],
                          version: int = 0x2D) -> dict:
     """Decode each frozen 0xE0-0xEF snapshot and check that it was coherent."""
@@ -125,7 +131,11 @@ def _timing_probe_report(snapshots: list[tuple[float, list[int], list[int]]],
         rounds.append({
             "seconds": seconds,
             "raw": [f"{value:#04x}" for value in first],
-            "coherent": first == second,
+            # Each read advances the slave's pointer, so reading 0xEF leaves it at
+            # 0xF0 and releases the freeze: each burst is one snapshot, and the
+            # second burst is a later one. Coherent: identical, or a plausible
+            # later state (counters moved forward by a small amount).
+            "coherent": first == second or _later_snapshot(decode_bank(first), decode_bank(second)),
             "decoded": decode_bank(first),
         })
     coherent = all(item["coherent"] for item in rounds)

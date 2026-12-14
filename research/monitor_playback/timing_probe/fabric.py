@@ -178,6 +178,14 @@ class Fabric:
                         self.forbidden_lut.add((r, c, int(m[2])))
 
     # --------------------------------------------------------------- routing
+    tile_ok = None  # optional filter (0-based row, col) -> bool for new fuses
+
+    def restrict(self, tile_ok):
+        """Use only tiles accepted by ``tile_ok`` for new slices and routing."""
+        self.tile_ok = tile_ok
+        self.free = [s for s in self.free if tile_ok(s[0] - 1, s[1] - 1)]
+        self.build_graph()
+
     def build_graph(self):
         r0, r1, c0, c1 = self.region
         db = self.db
@@ -196,6 +204,9 @@ class Fabric:
                     if any(tb[a][b] for a, b in bits) or dnode in self.roots:
                         self.occupied.add(dnode)
                     self.dest_of.setdefault(dnode, []).append((row, col, dest))
+                    # Occupancy is taken from every tile; edges only where fuses may change.
+                    if self.tile_ok and not self.tile_ok(row - 1, col - 1):
+                        continue
                     for src in srcs:
                         if src in ("VCC", "VSS") or src.startswith("GB") or src.startswith("LB"):
                             continue

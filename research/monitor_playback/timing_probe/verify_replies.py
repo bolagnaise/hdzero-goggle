@@ -22,14 +22,16 @@ from replay_usb_settings import SettingsBus, load_model, netlist  # noqa: E402
 import verify_lane_replies as lanes  # noqa: E402
 
 DEVICE = 0x65
-VERSION = design.VERSION
+VERSION = design.REPLY_VERSION
 
 
 def readout_nets(plan):
     """Q nets of the flip-flops each bank register bit reads, from the design."""
     d = design.build()
     out = {}
-    for reg, bits in d.readout.items():
+    if not design.INJECT:  # variants D and T: the bank is not wired to the replies
+        return out
+    for reg, bits in getattr(d, "readout", {}).items():  # variant T has no bank
         for b, net in enumerate(bits):
             r, c, i = plan["place"][net]
             out[(0xE0 + reg, b)] = f"R{r}C{c}_Q{i}"
@@ -91,7 +93,7 @@ def verify(candidate_v, stock_scan, plan):
                 reads += 1
     for net in set(nets.values()):
         model.saved[net] = 0
-    if not seen_ones:
+    if nets and not seen_ones:
         raise ValueError("No readout bit was ever 1")
     for ticks in (6, 8, 16):
         for restart in (False, True):

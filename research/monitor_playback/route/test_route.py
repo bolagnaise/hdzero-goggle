@@ -249,7 +249,7 @@ class FakeProbePort(FakePort):
             if inverted:
                 state ^= (1 << width) - 1
             data = list(state.to_bytes((width + 7) // 8, "little"))
-            if self.version == 0x2E and name in ("l5_per_window", "c2_active", "c2_runs"):
+            if self.version in (0x2E, 0x2F, 0x3C) and name in ("l5_per_window", "c2_active", "c2_runs"):
                 data = [0] * len(data)
             raw += data
         return raw + list((0xBEEF ^ 0xFFFF).to_bytes(2, "little"))
@@ -301,8 +301,26 @@ class TimingProbeTest(unittest.TestCase):
         self.assertAlmostEqual(probe["l5_hz_from_frames"],
                                probe["frames_per_host_second"] * 1_237_500)
 
-    def test_incoherent_snapshot_is_rejected(self):
+    def test_later_second_snapshot_is_accepted(self):
+        # The hardware releases the freeze when reading 0xEF moves the pointer to
+        # 0xF0, so the second burst is a later snapshot of the same counters.
         data = capture(FakeProbePort(frozen=False), 2, timing_probe=True)
+        self.assertTrue(data["timing_probe"]["coherent_snapshots"])
+
+    def test_inconsistent_snapshot_is_rejected(self):
+        port = FakeProbePort(frozen=False)
+        port.read_orig = port.read
+
+        def backwards(length, port=port):
+            register = port.commands[-1][4]
+            if 0xE0 <= register <= 0xEF and port.bank_reads % 32 >= 16:
+                port.snapshot -= 3
+                out = port.read_orig(length)
+                port.snapshot += 3
+                return out
+            return port.read_orig(length)
+        port.read = backwards
+        data = capture(port, 2, timing_probe=True)
         self.assertFalse(data["timing_probe"]["coherent_snapshots"])
         self.assertFalse(data["valid_capture"])
 

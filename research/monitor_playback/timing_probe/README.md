@@ -1,14 +1,71 @@
-# L5 timing and frame-signature diagnostic (FPGA version 0x2D, reduced 0x2E)
+# L5 timing and frame-signature diagnostic (working image F, FPGA version 0x3C)
 
-> **Do not install either image.** On 2026-12-14 image B was flashed with full
-> read-back, but the FPGA did not configure from it: settings read `0xFF`, no
-> display, and with the FPGA unconfigured the fpga and recorder flash
-> selections also selected the controller flash. The 18-input image was
-> restored with [recover_shared_select.py](recover_shared_select.py) (receipt
-> [recovery-write.json](recovery-write.json)); after a power cycle the display
-> returned, `0xFF` read `0x2C`, and an isolated check found all three chips as
-> before. Image A shares the cause under suspicion (first change to sector 0,
-> unmodelled configuration checks), so it is untested and unsafe.
+## Result (2026-12-14): image F measures, installed on the monitor
+
+Image F (`fpga-timing-probe-f.img`, SHA-256 `b2ac537d…6050f3`, version reply
+`0x3C`) boots and its counters run. It is variant B's reduced logic (frame
+period, frame signature, frame and window sequence) placed only in logic
+tiles outside FPGA flash sector 0, with no histogram balancing, and with the
+13 L5 row-branch fuses its flip-flops need. Installed with
+`install_timing_probe.py --variant F` (8 sectors 0x010000-0x080000, read back);
+`--variant F --undo` returns the 18-input image.
+
+| | Live RF, transmitter on | SD playback, transmitter off |
+| --- | ---: | ---: |
+| Reference clock (windows × 4,095) | 27.00 MHz | 27.00 MHz |
+| L5 edges per D3 period | ≈ 824,700 (824,688-827,076) | **1,237,500** (97 % of reads) |
+| D3 frames per host second | 35.9 | **23.9** |
+| L5 clock (frames/s × period) | 29.64 MHz | **29.60 MHz** |
+| Frame signature | different every frame | one value 98 % of reads |
+| Capture | [capture-f-live-rf-20261214.json](capture-f-live-rf-20261214.json) | [capture-f-playback-20261214.json](capture-f-playback-20261214.json) |
+
+Playback frames have exactly the 720p60 length the recorder firmware programs
+(1650 × 750 = 1,237,500 clocks), but L5 runs at ≈ 29.6 MHz instead of
+74.25 MHz, so playback leaves the recorder at 23.9 frames/s (×0.40). Live RF
+uses the same ≈ 29.6 MHz L5 with a shorter frame. A few short D3 periods
+(84k-620k) appear in bursts during playback, probably clip start or loop.
+Frame rates come from D3 counts against host time; the window count makes
+the reference 27.00 MHz in both captures to within 0.002 %.
+
+The capture tool's coherence check assumed the readout stays frozen between
+its two bursts; the slave's pointer auto-increments, so reading 0xEF leaves
+it at 0xF0 and releases the freeze. Each burst is one snapshot; the check now
+requires the second to be a consistent later state
+(`route/capture_usb_video_lanes.py`).
+
+### How the earlier images failed (all recovered with recover_shared_select.py)
+
+| Image | Content | Result |
+| --- | --- | --- |
+| B `0x2E` | reduced logic, all tile types, sector 0, balancing | blank |
+| C `0x2F` | B in logic tiles only, no sector 0 ([rebuild-c-20261214.md](rebuild-c-20261214.md)) | blank |
+| T `0x2C` | one L5 flip-flop + LUT, 17 balancing fuses (unused outputs) | boots |
+| D `0x2C` | C without the 8 reply-LUT edits | blank |
+| N `0x2C` | D's 8,176 balancing fuses + 8,176 offsets, no logic ([balance_only.py](balance_only.py)) | blank |
+| E `0x2F` | C's logic, no balancing (bit-count checksum changes) | boots, counters stay 0 |
+| F `0x3C` | E plus L5 row branches ([clock_trace.py](clock_trace.py)) | boots, measures |
+
+- Balancing with "unreachable" rows (stock LUT rows behind inputs Apicula
+  shows as VCC/VSS) stops the FPGA from configuring; those inputs are
+  probably zero-fuse default wires, not constants. The footer checksum is not
+  checked: E and F boot with a changed bit-column histogram. Use
+  `build.py --balance none`.
+- E's flip-flops had no clock: `fabric.py` took the L5 class from the chip
+  database's node names, but the GT→GBO row branch is fused on only where
+  stock L5 flip-flops sit ([probe-clock-fault-20261214.md](probe-clock-fault-20261214.md)).
+  `--clock-branches` turns it on; `clock_trace.py` follows every probe CLK
+  pin through the unpacked netlist to `R31C28_F1`.
+- New checks: [tile_scope.py](tile_scope.py) (tile types and sectors),
+  [image_checks.py](image_checks.py) (frame CRCs, header/footer, checksum,
+  multi-source muxes), [clock_trace.py](clock_trace.py).
+
+Build F: `PYTHONHASHSEED=0 TIMING_PROBE_VARIANT=F python3 build.py SOURCE.img
+SOURCE.v fpga-timing-probe-f.img --plan plan-f.json --scope logic --balance none
+--clock-branches`. Firmware images stay local, not in this branch.
+
+## Original design notes (A 0x2D, B 0x2E)
+
+> Images A and B did not configure (see above); do not install them.
 
 **Built and verified offline only. It has not been flashed or run on the monitor.**
 This image adds the measurement named at the end of

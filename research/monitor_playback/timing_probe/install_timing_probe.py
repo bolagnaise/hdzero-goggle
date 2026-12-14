@@ -3,8 +3,9 @@
 
 The monitor must be running the 18-input lane diagnostic (FPGA version 0x2C,
 installed 2026-12-09, `multilane/usb-install.json`). Only the FPGA's own flash
-is written, and only the nine 64 KiB sectors 0x000000-0x080000 where the probe
-image differs from the installed one.
+is written, and only the 64 KiB sectors where the probe image differs from the
+installed one: nine, 0x000000-0x080000, for A and B; eight, 0x010000-0x080000,
+for C, which leaves sector 0 alone.
 
 Modes
   (none)      Offline only: check the images, the backup and the sector plan.
@@ -57,8 +58,33 @@ IMAGES = {
           "1ed4f4fa410fae762c4d80ec83ad41e1057ce28ec92dc0e85ee5e1080904200f"),
     "A": (HERE / "fpga-timing-probe.img", 0x2D,
           "df66aeeb3e5e135a9a8dfa6554e57110f8f31d74d7440cd37861747c52d10a3f"),
+    # B's logic in logic tiles only, outside sector 0 (B did not configure).
+    "C": (HERE / "fpga-timing-probe-c.img", 0x2F,
+          "2f721d87416a84db1a6ddc25cf0e3b82001667f7be6f2ba138d7fc48f23aa176"),
+    # C without the eight reply-LUT edits; version stays 0x2C.
+    "D": (HERE / "fpga-timing-probe-d.img", 0x2C,
+          "f89c8b3180b61e48e0dd0e3d163faa411fdd5181995764d5a8febf277ad9ce59"),
+    # C's logic with no histogram balancing (tests whether the bit-count checksum matters).
+    "E": (HERE / "fpga-timing-probe-e.img", 0x2F,
+          "6801d93572132039dd000c735ddaa2d39d05bf9334fdeaa7a2ad2e5552c2435d"),
+    # E with the L5 row branches switched on (E's flip-flops were unclocked).
+    "F": (HERE / "fpga-timing-probe-f.img", 0x3C,
+          "b2ac537d1af392219f2d4f134f4898c1d23a168ff841039c4fb39d9d1e6050f3"),
+    # Balancing only: D's 8,176 spare-row fuses plus 8,176 offsets, no new logic.
+    "N": (HERE / "fpga-balance-only.img", 0x2C,
+          "b4e426c1620ac623f5945ef3a53d6d46c635aa7650c9933cbcd7ca86d0e60a76"),
+    # Bisection control: one toggling L5 flip-flop and its LUT, 34 fuses; version stays 0x2C.
+    "T": (HERE / "fpga-timing-probe-t.img", 0x2C,
+          "775e0db7a574f88a20e9e47dca8faa9ff6dbf080dc46fd836aac164089b7c0e8"),
 }
 EXPECTED_SECTORS = tuple(range(0, 0x90000, BLOCK_SIZE))
+VARIANT_SECTORS = {"A": EXPECTED_SECTORS, "B": EXPECTED_SECTORS,
+                   "C": tuple(range(0x10000, 0x90000, BLOCK_SIZE)),
+                   "D": tuple(range(0x10000, 0x90000, BLOCK_SIZE)),
+                   "E": tuple(range(0x10000, 0x90000, BLOCK_SIZE)),
+                   "F": tuple(range(0x10000, 0x90000, BLOCK_SIZE)),
+                   "N": tuple(range(0x10000, 0x70000, BLOCK_SIZE)),
+                   "T": (0x10000, 0x60000)}
 # Recorder sectors read back after the pulse-observer recorder install and
 # re-checked by the 18-input install (multilane/usb-install.json).
 RECORDER_SECTORS = {
@@ -93,7 +119,7 @@ def flash_states(variant: str, original: dict[str, bytes], multilane: bytes | No
         raise ValueError("Backup plus 18-input image does not give the installed FPGA flash")
     target_fpga = package_effect(original["fpga"], probe)
     sectors = tuple(changed_blocks(installed_fpga, target_fpga))
-    if sectors != EXPECTED_SECTORS:
+    if sectors != VARIANT_SECTORS[variant]:
         raise ValueError(f"Unexpected FPGA sector plan {[hex(s) for s in sectors]}")
     if target_fpga[:68] != original["fpga"][:68]:
         # program() identifies the FPGA chip by its unchanged 68-byte header.
@@ -129,11 +155,12 @@ def read_sector(spi, offset: int) -> bytes:
     return b"".join(spi.read(a, PAGE_SIZE) for a in range(offset, offset + BLOCK_SIZE, PAGE_SIZE))
 
 
-def sector_states(spi, installed: bytes, target: bytes) -> dict:
+def sector_states(spi, installed: bytes, target: bytes,
+                  sectors: tuple[int, ...] = EXPECTED_SECTORS) -> dict:
     """Read-only: name what each affected FPGA sector holds now."""
     spi.select("fpga")
     states = {}
-    for offset in EXPECTED_SECTORS:
+    for offset in sectors:
         end = offset + BLOCK_SIZE
         data = read_sector(spi, offset)
         states[f"{offset:#08x}"] = (
@@ -160,7 +187,8 @@ def run(spi, variant: str, operation: str, original: dict[str, bytes], *,
             spi.select(name)
             if spi.jedec_id().hex() != jedec:
                 raise ValueError(f"Unexpected {name} flash ID")
-        receipt["fpga_sectors"] = sector_states(spi, installed["fpga"], target["fpga"])
+        receipt["fpga_sectors"] = sector_states(spi, installed["fpga"], target["fpga"],
+                                                VARIANT_SECTORS[variant])
         return receipt
     goal = installed if operation == "undo" else target
     repaired = []
@@ -168,7 +196,7 @@ def run(spi, variant: str, operation: str, original: dict[str, bytes], *,
         # Finish sectors an interrupted run left blank or half-programmed. Any
         # other content still reaches program(), which refuses it before erase.
         spi.select("fpga")
-        for offset in EXPECTED_SECTORS:
+        for offset in VARIANT_SECTORS[variant]:
             end = offset + BLOCK_SIZE
             data = read_sector(spi, offset)
             if data in (installed["fpga"][offset:end], target["fpga"][offset:end]):
@@ -203,7 +231,7 @@ def main() -> None:
     if not (args.check or args.install or args.undo):
         print(json.dumps({"offline_check": "passed", "variant": args.variant,
                           "probe_image_sha256": IMAGES[args.variant][2],
-                          "fpga_sectors": [f"{s:#08x}" for s in EXPECTED_SECTORS],
+                          "fpga_sectors": [f"{s:#08x}" for s in VARIANT_SECTORS[args.variant]],
                           "target_fpga_flash_sha256": digest(target["fpga"])}, indent=1))
         return
     if args.resume and not (args.install or args.undo):

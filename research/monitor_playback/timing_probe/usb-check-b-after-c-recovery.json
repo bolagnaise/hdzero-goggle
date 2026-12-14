@@ -1,0 +1,24 @@
+{
+  "operation": "check",
+  "variant": "B",
+  "probe_image_sha256": "1ed4f4fa410fae762c4d80ec83ad41e1057ce28ec92dc0e85ee5e1080904200f",
+  "installed_image_sha256": "53e077eb20a86fd7061ad68d0eac4b2f621409d392136713980b50ab1a1171dd",
+  "recorder_sectors_checked": {
+    "0x000000": "6f86e58a81f8c64445ea024df57b81248c81dbfc09ba8463fcf7831411ae03d6",
+    "0x020000": "ddd3a5a0838fcabf348a55a200d85c87e4c66e614adc28aaf781e1cda369785b",
+    "0x080000": "bedb48ae288cb402f812dc2133559c53db5a2fa3fb045065432432fdcd04ab77"
+  },
+  "controller_write_attempted": false,
+  "recorder_write_attempted": false,
+  "fpga_sectors": {
+    "0x000000": "installed 18-input",
+    "0x010000": "installed 18-input",
+    "0x020000": "installed 18-input",
+    "0x030000": "installed 18-input",
+    "0x040000": "installed 18-input",
+    "0x050000": "installed 18-input",
+    "0x060000": "installed 18-input",
+    "0x070000": "installed 18-input",
+    "0x080000": "installed 18-input"
+  }
+}

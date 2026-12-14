@@ -1,0 +1,22 @@
+{
+ "stock": {
+  "frame_crcs_ok": true,
+  "checksum": "0x7FBE"
+ },
+ "18-input": {
+  "frame_crcs_ok": true,
+  "checksum": "0x7FBE"
+ },
+ "candidate": {
+  "frame_crcs_ok": true,
+  "checksum": "0xF409"
+ },
+ "header_footer_equal_18_input": true,
+ "multi_source_muxes": {
+  "stock": 612,
+  "18-input": 611,
+  "candidate": 611
+ },
+ "multi_source_new_vs_18_input": [],
+ "ok": false
+}

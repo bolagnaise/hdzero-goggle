@@ -49,8 +49,23 @@ class Fuses:
                 raise ValueError(f"R{row + 1}C{col + 1} {name} is already configured")
         self.owned[(row, col)] |= bits
 
+    enable_branches = False  # switch on the GT->GBO row branch feeding each L5 GB30
+
+    def branch_of(self, row, col):
+        """(row, col, index) of the branch buffer driving GB30 of a 0-based tile."""
+        if not hasattr(self.f, "_gbo"):
+            self.f._gbo = {}
+            for _, (_, members) in self.db.nodes.items():
+                gbo = [m for m in members if m[2].startswith("GBO")]
+                if len(gbo) == 1:
+                    for m in members:
+                        self.f._gbo[m] = gbo[0]
+        r, c, w = self.f._gbo[(row, col, "GB30")]
+        return r, c, int(w[3:])
+
     def build(self):
         d, plan, g = self.d, self.plan, self.gen
+        self.branches = set()
         place = {k: tuple(v) for k, v in plan["place"].items()}
         self.expect_clear = defaultdict(set)
         for name, (r, c, i) in place.items():
@@ -65,6 +80,12 @@ class Fuses:
                 src = "GB30" if cell.clock == "L5" else "LB01"
                 g.pip(c - 1, r - 1, src, f"CLK{k}")
                 self.own(r - 1, c - 1, "pip", f"CLK{k}")
+                if cell.clock == "L5" and self.enable_branches:
+                    br, bc, idx = self.branch_of(r - 1, c - 1)
+                    if (br, bc, idx) not in self.branches:
+                        self.branches.add((br, bc, idx))
+                        g.pip(bc, br, f"GT{idx}0", f"GBO{idx}")
+                        self.own(br, bc, "pip", f"GBO{idx}")
         inject_pins = set()
         for b, (lut, pin, _) in design.INJECT.items():
             r, c = fabric.rc(lut)
@@ -127,6 +148,24 @@ class Fuses:
                 net[self.classify(*key, lr, lc)] += value - tiles[key][lr][lc]
         return net
 
+    # Only LUTs whose output nothing uses, and none whose output is the
+    # zero-fuse default source of a routing mux in its tile (images B, C, D and
+    # the balancing-only image, which used VCC/VSS-tied "unreachable" rows, did
+    # not configure; the tiny probe, unused outputs only, did).
+    dead_only = False
+
+    def default_fed(self):
+        """(row, col, lut) whose F output an unfused mux in the tile selects by default."""
+        out = set()
+        for (r, c), tb in self.f.tiles.items():
+            for dest, srcs in self.db[r, c].pips.items():
+                if any(tb[a][b] for a, b in set().union(*srcs.values())):
+                    continue
+                for src, bits in srcs.items():
+                    if not bits and len(src) == 2 and src[0] == "F" and src[1].isdigit():
+                        out.add((r, c, int(src[1])))
+        return out
+
     def spare_rows(self):
         """Fuse bits whose value cannot affect the stock design.
 
@@ -137,6 +176,7 @@ class Fuses:
         """
         n, f, tiles = self.f.n, self.f, self.f.tiles
         live = live_nets(n)
+        fed = self.default_fed() if self.dead_only else set()
         out = []
         for name, (kind, pins) in n.cells.items():
             if kind != "LUT4" or "_ALU" in name:
@@ -145,6 +185,8 @@ class Fuses:
             if not m:
                 continue
             key = (m[0] - 1, m[1] - 1)
+            if f.tile_ok and not f.tile_ok(*key):
+                continue
             idx = int(name.rsplit("_", 1)[1])
             nets = [n.canon(pins[f"I{i}"]) for i in range(4)]
             out_net = n.canon(pins["F"])
@@ -153,6 +195,8 @@ class Fuses:
             low = [i for i in range(4) if nets[i] in ("VSS", "GND")]
             same = []
             if not (dead or fixed or low or same):
+                continue
+            if self.dead_only and (not dead or (key[0], key[1], idx) in fed):
                 continue
             flags = self.db[key].bels[f"LUT{idx}"].flags
             owned = self.owned.get(key, set())
