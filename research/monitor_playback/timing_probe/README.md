@@ -166,14 +166,47 @@ design. Results are in [build-summary.json](build-summary.json).
 The FPGA image starts at offset 0 of the FPGA's own flash chip. Compared with
 the installed 18-input image, nine 64 KiB sectors differ, `0x000000` to
 `0x080000` ([build-summary.json](build-summary.json)); image B differs in the
-same nine. The 18-input install
-changed `0x010000`–`0x080000`; this one also rewrites sector 0, which holds the
-image header, so an interrupted write there would leave no loadable image
-until restored. Installing would erase and program only those FPGA sectors
-from this image, read every written byte back, and keep the 18-input image and
-the double-read stock backup for undo. The controller and recorder chips would
-only be read. No install script has been written for this image yet. Then
-capture with:
+same nine. The 18-input install changed `0x010000`–`0x080000`. This one also
+rewrites sector 0, which holds the start of the image, so an interrupted write
+there leaves no loadable image until it is finished or undone.
+
+[install_timing_probe.py](install_timing_probe.py) does it, variant B by
+default (`--variant A` for the full image). It has not been run on the monitor.
+
+```sh
+python3 install_timing_probe.py                  # offline: images, backup, sector plan
+python3 install_timing_probe.py --check          # read-only USB: chips, recorder, sector states
+python3 install_timing_probe.py --install --confirm 1ed4f4fa410f
+python3 install_timing_probe.py --undo           # back to the 18-input image
+python3 install_timing_probe.py --install --resume --confirm 1ed4f4fa410f  # after a lost connection
+```
+
+Before any erase it:
+
+- checks both images' SHA-256, and that the stock backup plus the 18-input
+  image gives the installed FPGA flash recorded at its install (`7685e89f…`);
+- identifies all three flash chips by ID and unchanged content;
+- reads three recorder sectors and requires the recorder observer build;
+- reads all nine FPGA sectors, each of which must hold the installed or the
+  probe image. Anything else stops the run with nothing written.
+
+It then erases, programs and reads back every page, one sector at a time. The
+controller and recorder are only read. If a write fails, the sectors already
+written in that run are put back from what was read before. If the connection
+is lost so that this rollback fails too, `--check` shows the sectors as
+"interrupted write", and `--resume` with `--install` or `--undo` finishes them
+(it accepts a sector only if every page is blank or matches one of the two
+images). The last resort is the stock physical backup
+(`restore_flash_macos_direct.py`). Its write path has only been simulated, and
+it would also return the recorder to its October state.
+
+[test_install_timing_probe.py](test_install_timing_probe.py) runs all of this
+against a simulated flash holding the real images: install, retry, undo,
+failure mid-sector with rollback (install and undo), a lost connection with
+failed rollback then resume either way, unknown content, a wrong recorder and
+a wrong image. It needs the local research tree and skips without it.
+
+Then capture with:
 
 ```sh
 python3 ../route/capture_usb_video_lanes.py --timing-probe --duration 60
