@@ -88,3 +88,13 @@ recorder's timing change than by the recorder painting the HDMI picture. Making 
 visible therefore depends on the FPGA's video input selection
 ([selector-register](../selector-register-2026-12-09/README.md), register `0x8D` bit 0),
 not on the recorder's display engines.
+
+## Continuity check: the TW2865 encoder input is not wired to the recorder
+
+With the board unpowered, Ben probed the TW2865's left edge, between the silkscreen
+ticks 45 and 55. That covers the encoder data inputs ED[7:0] (pins 45–52) and ENCLK
+(pin 54), per the [TW2865 datasheet](https://www.renesas.com/en/document/dst/tw2865-datasheet).
+Each pin was checked against all four sides of the SSC8339D, and none beeped. The
+recorder therefore drives neither the HDMI transmitter nor the analog encoder input
+directly. The only remaining candidate destination for the recorder's parallel output is
+the FPGA (BGA), most likely its 18-input external video group.
