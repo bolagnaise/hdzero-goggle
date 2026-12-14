@@ -1,8 +1,10 @@
 #include "dvr.h"
 
+#include <fcntl.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 #include <unistd.h>
 
 #include <log/log.h>
@@ -24,6 +26,119 @@ bool record_pending = false;
 static time_t dvr_recording_start = 0;
 static pthread_mutex_t dvr_mutex;
 
+// Status values written by the record process to REC_dataFILE
+// (see RecordStatus_e in record/record.h).
+#define DVR_REC_STATUS_NONE 0xff  // file missing or unreadable
+#define DVR_REC_STATUS_IDLE 0
+#define DVR_REC_STATUS_RUN  1
+
+// How long after a start command the record process may still report
+// idle before it is treated as a failed start. Opening a new file on a
+// slow or nearly full SD card can take longer than the 2 s we sleep
+// after sending the start command.
+#define DVR_START_GRACE_MS 8000
+
+// Do not respawn the record process more often than this.
+#define DVR_RESPAWN_MIN_INTERVAL_MS 10000
+
+#define REC_RESPAWN "/bin/sh -c '. /mnt/app/app/record/record-env.sh >/dev/null 2>&1; " \
+                    "/mnt/app/app/record/record >/dev/null 2>&1 &'"
+
+static uint64_t dvr_start_tick_ms = 0;
+static uint64_t dvr_respawn_tick_ms = 0;
+
+static uint64_t dvr_tick_ms(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+
+static int dvr_read_record_status(void) {
+    int status = DVR_REC_STATUS_NONE;
+    FILE *fp = fopen(REC_dataFILE, "r");
+    if (fp) {
+        if (fscanf(fp, "%d", &status) != 1)
+            status = DVR_REC_STATUS_NONE;
+        fclose(fp);
+    }
+    return status;
+}
+
+// The record process holds a write lock on LOCKFILE for as long as it runs.
+// If nobody holds the lock, the process has exited or crashed.
+static bool dvr_record_process_alive(void) {
+    int fd = open(LOCKFILE, O_RDONLY);
+    if (fd < 0)
+        return false;
+
+    struct flock fl = {0};
+    fl.l_type = F_WRLCK;
+    fl.l_whence = SEEK_SET;
+    fl.l_start = 0;
+    fl.l_len = 0;
+
+    int ret = fcntl(fd, F_GETLK, &fl);
+    close(fd);
+
+    return (ret == 0) && (fl.l_type != F_UNLCK);
+}
+
+// Restart the record process if it is not running. Without this a crashed
+// record process (or one that failed to restart after an SD card check or
+// format) leaves the goggles sending start commands that nobody answers
+// until the next power cycle.
+static bool dvr_ensure_record_process(void) {
+    if (dvr_record_process_alive())
+        return true;
+
+    uint64_t now = dvr_tick_ms();
+    if (dvr_respawn_tick_ms != 0 && (now - dvr_respawn_tick_ms) < DVR_RESPAWN_MIN_INTERVAL_MS)
+        return false;
+    dvr_respawn_tick_ms = now;
+
+    LOGE("dvr: record process not running, restarting it");
+    system_exec(REC_RESPAWN);
+
+    // Wait for the new process to take its lock, then give it time to set up
+    // its message queue so the start command is not flushed away.
+    for (int i = 0; i < 30; i++) {
+        usleep(100 * 1000);
+        if (dvr_record_process_alive()) {
+            usleep(1500 * 1000);
+            LOGI("dvr: record process restarted");
+            return true;
+        }
+    }
+
+    LOGE("dvr: record process failed to restart");
+    return false;
+}
+
+static const char *dvr_status_name(int status) {
+    switch (status) {
+    case 0:
+        return "idle";
+    case 1:
+        return "recording";
+    case 2:
+        return "stopped";
+    case 3:
+        return "no sd card";
+    case 4:
+        return "record path error";
+    case 5:
+        return "sd card full";
+    case 6:
+        return "no video frames";
+    case 7:
+        return "open file failed";
+    case DVR_REC_STATUS_NONE:
+        return "no status file";
+    default:
+        return "unknown";
+    }
+}
+
 ///////////////////////////////////////////////////////////////////
 //-1=error;
 // 0=idle,1=recording,2=stopped,3=No SD card,4=recorf file path error,
@@ -31,17 +146,29 @@ static pthread_mutex_t dvr_mutex;
 void dvr_update_status() {
     pthread_mutex_lock(&dvr_mutex);
     if (dvr_is_recording) {
-        int ret = -1;
-        FILE *fp = fopen("/tmp/record.dat", "r");
-        if (fp) {
-            fscanf(fp, "%d", &ret);
-            fclose(fp);
-        }
-        if (ret != 1) {
-            dvr_is_recording = false;
-            system_script(REC_STOP);
-            record_pending = false;
-            sleep(2);                         // wait for record process
+        int status = dvr_read_record_status();
+        bool alive = dvr_record_process_alive();
+        // A crashed record process leaves its last status (possibly
+        // "recording") behind, so the status file alone is not enough.
+        if (status != DVR_REC_STATUS_RUN || !alive) {
+            bool starting = alive &&
+                            (status == DVR_REC_STATUS_IDLE || status == DVR_REC_STATUS_NONE) &&
+                            (dvr_tick_ms() - dvr_start_tick_ms) < DVR_START_GRACE_MS;
+
+            if (!starting) {
+                LOGE("dvr: recording ended, record status=%d (%s), record process %s",
+                     status, dvr_status_name(status), alive ? "running" : "not running");
+                dvr_is_recording = false;
+                record_pending = false;
+                if (alive) {
+                    system_script(REC_STOP);
+                    sleep(2); // wait for record process
+                } else {
+                    // Nobody is reading the command queue: do not queue a stop
+                    // command, bring the process back for the next start instead.
+                    dvr_ensure_record_process();
+                }
+            }
         }
     }
     pthread_mutex_unlock(&dvr_mutex);
@@ -341,11 +468,13 @@ void dvr_cmd(osd_dvr_cmd_t cmd) {
         if (!dvr_is_recording && !sdcard_is_full()) {
             dvr_update_record_conf();
             if (g_sdcard_ready) {
+                dvr_ensure_record_process();
                 dvr_is_recording = true;
                 record_pending = false;
                 usleep(100 * 1000);
                 system_script(REC_START);
                 dvr_recording_start = time(NULL);
+                dvr_start_tick_ms = dvr_tick_ms();
                 sleep(2); // wait for record process
             } else {
                 record_pending = true;
@@ -354,8 +483,12 @@ void dvr_cmd(osd_dvr_cmd_t cmd) {
     } else {
         if (dvr_is_recording) {
             dvr_is_recording = false;
-            system_script(REC_STOP);
-            sleep(2); // wait for record process
+            if (dvr_record_process_alive()) {
+                system_script(REC_STOP);
+                sleep(2); // wait for record process
+            } else {
+                LOGE("dvr: stop requested but record process is not running");
+            }
         }
     }
 
