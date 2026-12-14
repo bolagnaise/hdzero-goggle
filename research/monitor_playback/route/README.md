@@ -77,3 +77,14 @@ The ARM replay begins at `0x200877B0` with zero-filled peripheral memory. GPIO s
 The FPGA trace expands macros on both sides of assignments and resolves RAM aliases with the GW2A-18C device database. It checks the UBGA324 constraints, LUT truth tables, common input clock and six modeled bus writes per image. It cannot identify the chip driving a physical net.
 
 The USB comparison uses host reply timestamps in the interval [4, 45) seconds. For rate f the phase score is the magnitude of the mean of exp(2πift) at the sample times t. The report includes both D3 high samples and all D3 reads. Short gaps are consecutive high samples less than one second apart, counted as matches within 300 µs of an integer number of periods. The 90 Hz comparison was chosen after exploring the data. These descriptive checks are sensitive to missed pulses, jitter and harmonics. They cannot measure the pixel clock.
+
+## Capture the timing probe
+
+Only with FPGA version `0x2D` ([timing probe](../timing_probe/README.md)) installed. The capture refuses any other version.
+
+```sh
+python3 capture_usb_video_lanes.py --timing-probe --duration 60 > timing.json
+```
+
+Each round adds two back-to-back reads of `0xE0`–`0xEF`. Both fall within one frozen snapshot, so `coherent_snapshots` must be true. `timing_probe.summary` counts the decoded values. `windows_per_host_second` gives the reference clock (× 4,095) and, with the median `l5_per_window`, an L5 frequency estimate. Everything is read-only, as for the lane capture.
+

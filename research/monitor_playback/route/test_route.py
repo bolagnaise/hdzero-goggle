@@ -1,5 +1,6 @@
 """Offline regressions for the route capture. No USB hardware required."""
 
+import functools
 import json
 from pathlib import Path
 import unittest
@@ -210,3 +211,93 @@ class RouteTest(unittest.TestCase):
         for bad in ([(4, 1)], [(4, 0), (4, 128)], [(5, 0), (4, 0)]):
             with self.assertRaises(ValueError):
                 sync_summary([], bad)
+
+
+@functools.lru_cache(maxsize=None)
+def _counter_state(width, count):
+    """State of a probe counter after ``count`` steps from zero."""
+    from timing_probe_bank import TAPS
+    state = 0
+    for _ in range(count):
+        fb = 1
+        for tap in TAPS[width]:
+            fb ^= (state >> (tap - 1)) & 1
+        state = ((state << 1) | fb) & ((1 << width) - 1)
+    return state
+
+
+class FakeProbePort(FakePort):
+    """Version 0x2D image whose bank advances whenever a non-bank pointer is read."""
+
+    def __init__(self, frozen=True):
+        super().__init__()
+        self.frozen = frozen
+        self.snapshot = 0
+        self.bank_reads = 0
+
+    def bank(self):
+        values = {"frame_sequence": (8, 7 + self.snapshot, 0, False),
+                  "l5_per_window": (24, 4094, 1, True),
+                  "window_sequence": (24, 1000 + 25 * self.snapshot, 0, False),
+                  "d3_period": (24, 1_237_499, 1, True),
+                  "c2_active": (16, 1279, 1, True),
+                  "c2_runs": (12, 720, 0, True)}
+        raw = []
+        for name, (width, count, _, inverted) in values.items():
+            state = _counter_state(width, count)
+            if inverted:
+                state ^= (1 << width) - 1
+            raw += list(state.to_bytes((width + 7) // 8, "little"))
+        return raw + list((0xBEEF ^ 0xFFFF).to_bytes(2, "little"))
+
+    def read(self, length):
+        register = self.commands[-1][4]
+        if 0xE0 <= register <= 0xEF:
+            self.bank_reads += 1
+            if not self.frozen and self.bank_reads % 16 == 0:
+                self.snapshot += 1
+            return bytes([self.bank()[register - 0xE0]])
+        self.snapshot += 1 if register == 0xFE else 0
+        return bytes([{0xff: 0x2d, 0xfe: 0x88, 0x8d: 0x52}.get(register, 0)])
+
+
+class TimingProbeTest(unittest.TestCase):
+    def test_bank_framing_and_decode(self):
+        port = FakeProbePort()
+        now = iter(i * 0.01 for i in range(1000))
+        data = capture(port, 3, timing_probe=True, clock=lambda: next(now))
+        self.assertTrue(data["valid_capture"])
+        self.assertEqual(data["fpga_version_expected"], 0x2D)
+        registers = [command[4] for command in port.commands[2:]]
+        round_regs = [*range(0xc0, 0xd2), 0xfe, *range(0xe0, 0xf0), *range(0xe0, 0xf0)]
+        self.assertEqual(registers[8:8 + len(round_regs)], round_regs)
+        probe = data["timing_probe"]
+        self.assertTrue(probe["coherent_snapshots"])
+        decoded = probe["rounds"][0]["decoded"]
+        self.assertEqual(decoded, {"frame_sequence": 8, "l5_per_window": 4095,
+                                   "window_sequence": 1025, "d3_period": 1_237_500,
+                                   "c2_active": 1280, "c2_runs": 720, "signature": 0xBEEF})
+        self.assertEqual(probe["summary"]["d3_period"]["counts"], {"1237500": 3})
+        self.assertGreater(probe["windows_per_host_second"], 0)
+
+    def test_incoherent_snapshot_is_rejected(self):
+        data = capture(FakeProbePort(frozen=False), 2, timing_probe=True)
+        self.assertFalse(data["timing_probe"]["coherent_snapshots"])
+        self.assertFalse(data["valid_capture"])
+
+    def test_probe_is_opt_in_and_version_checked(self):
+        port = FakePort()
+        capture(port, 1)
+        self.assertFalse([c for c in port.commands[2:] if 0xE0 <= c[4] <= 0xEF])
+        with self.assertRaises(ValueError):
+            capture(FakePort(), 1, timing_probe=True)
+        with self.assertRaises(ValueError):
+            capture(FakeProbePort(), 1)
+
+    def test_decoder_round_trip(self):
+        from timing_probe_bank import Decoder
+        for width in (8, 12, 16, 24):
+            decoder = Decoder(width)
+            for count in (0, 1, 2, 777, 70_001 if width > 16 else (1 << width) - 2):
+                self.assertEqual(decoder(_counter_state(width, count)), count % ((1 << width) - 1))
+            self.assertIsNone(decoder((1 << width) - 1))

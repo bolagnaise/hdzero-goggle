@@ -33,9 +33,11 @@ from read_monitor_i2c_macos import (
     VIDEO_LANE_REPLY_BYTES,
     read_register,
     read_route_state,
+    read_timing_probe_bank,
     read_video_lane,
     read_video_sample,
 )
+from timing_probe_bank import TIMING_PROBE_VERSION, decode_bank
 
 
 MARKER_REGISTER = 0xFE
@@ -114,6 +116,45 @@ def _route_state_report(values: list[tuple[float, int]]) -> dict:
     }
 
 
+def _timing_probe_report(snapshots: list[tuple[float, list[int], list[int]]]) -> dict:
+    """Decode each frozen 0xE0-0xEF snapshot and check that it was coherent."""
+    rounds = []
+    for seconds, first, second in snapshots:
+        rounds.append({
+            "seconds": seconds,
+            "raw": [f"{value:#04x}" for value in first],
+            "coherent": first == second,
+            "decoded": decode_bank(first),
+        })
+    coherent = all(item["coherent"] for item in rounds)
+
+    def series(name):
+        return [item["decoded"][name] for item in rounds if item["decoded"][name] is not None]
+
+    summary = {}
+    for name in ("l5_per_window", "d3_period", "c2_active", "c2_runs", "signature"):
+        values = series(name)
+        summary[name] = {"counts": {str(v): c for v, c in sorted(Counter(values).items())},
+                         "missing": len(rounds) - len(values)}
+    windows = [(item["seconds"], item["decoded"]["window_sequence"]) for item in rounds
+               if item["decoded"]["window_sequence"] is not None]
+    window_rate = None
+    if len(windows) >= 2 and windows[-1][0] > windows[0][0]:
+        # Windows of 4,095 reference cycles per host second; the 24-bit count
+        # wraps after 16.7 million windows, far beyond one capture.
+        window_rate = (windows[-1][1] - windows[0][1]) / (windows[-1][0] - windows[0][0])
+    return {
+        "registers": "0xe0-0xef",
+        "rounds": rounds,
+        "coherent_snapshots": coherent,
+        "summary": summary,
+        "windows_per_host_second": window_rate,
+        "reference_hz_estimate": None if window_rate is None else window_rate * 4095,
+        "l5_hz_estimate": None if window_rate is None or not series("l5_per_window") else
+            window_rate * sorted(series("l5_per_window"))[len(series("l5_per_window")) // 2],
+    }
+
+
 def capture(
     port,
     rounds: int,
@@ -122,6 +163,7 @@ def capture(
     round_delay: float = 0.0,
     random_delay: float = 0.0,
     include_route_state: bool = False,
+    timing_probe: bool = False,
     clock: Callable[[], float] | None = None,
     sleeper: Callable[[float], None] | None = None,
     random_source=None,
@@ -133,7 +175,10 @@ def capture(
     delay from zero to the configured bound between complete rounds only; it
     never inserts a per-read delay.  ``include_route_state`` opt-in samples
     the native selector, data override and LCD gate byte once per round.
+    ``timing_probe`` requires FPGA version 0x2D and reads its 0xE0-0xEF bank
+    twice in a row each round; both reads fall in one frozen snapshot.
     """
+    expected_version = TIMING_PROBE_VERSION if timing_probe else EXPECTED_FPGA_VERSION
     _validate_capture_options(rounds, round_delay, random_delay)
     if duration is not None and not 0 < duration < float("inf"):
         raise ValueError("duration must be a positive finite number of seconds")
@@ -150,16 +195,17 @@ def capture(
         port.write(selector_packet(RELEASE))
         port.write(I2C_100_KHZ)
         settings_before = _read_settings(port)
-        if settings_before["fpga_version"] != EXPECTED_FPGA_VERSION:
+        if settings_before["fpga_version"] != expected_version:
             raise ValueError(
                 f"Unexpected FPGA version {settings_before['fpga_version']:#04x}; "
-                f"expected {EXPECTED_FPGA_VERSION:#04x}"
+                f"expected {expected_version:#04x}"
             )
 
         origin = clock()
         lane_values = {name: [] for name in VIDEO_LANE_NAMES}
         marker_values = []
         route_state_values = []
+        probe_values = []
         for round_index in range(limit):
             if round_index and duration is not None and clock() - origin >= duration:
                 break
@@ -173,6 +219,10 @@ def capture(
             if include_route_state:
                 route = read_route_state(port)
                 route_state_values.append((round(clock() - origin, 6), route))
+            if timing_probe:
+                seconds = round(clock() - origin, 6)
+                first = read_timing_probe_bank(port)
+                probe_values.append((seconds, first, read_timing_probe_bank(port)))
             if round_index + 1 < limit:
                 delay = round_delay
                 if random_delay:
@@ -190,9 +240,11 @@ def capture(
     lane_bytes_valid = all(item["valid_reply_bytes"] for item in lanes.values())
     route_state = _route_state_report(route_state_values) if include_route_state else None
     route_state_valid = route_state is None or route_state["valid_reply_bytes"]
+    probe = _timing_probe_report(probe_values) if timing_probe else None
+    probe_valid = probe is None or probe["coherent_snapshots"]
     version_stable = (
-        settings_before["fpga_version"] == EXPECTED_FPGA_VERSION
-        and settings_after["fpga_version"] == EXPECTED_FPGA_VERSION
+        settings_before["fpga_version"] == expected_version
+        and settings_after["fpga_version"] == expected_version
     )
     settings_unchanged = settings_before == settings_after
     report = {
@@ -203,12 +255,12 @@ def capture(
         "settings_before": settings_before,
         "settings_after": settings_after,
         "settings_unchanged": settings_unchanged,
-        "fpga_version_expected": EXPECTED_FPGA_VERSION,
+        "fpga_version_expected": expected_version,
         "fpga_version_confirmed": version_stable,
         "valid_reply_bytes": lane_bytes_valid and marker["valid_reply_bytes"],
         "valid_capture": (
             lane_bytes_valid and marker["valid_reply_bytes"]
-            and route_state_valid and version_stable and settings_unchanged
+            and route_state_valid and probe_valid and version_stable and settings_unchanged
         ),
         "read_only": True,
         "write_policy": "settings and flash writes are not permitted",
@@ -220,6 +272,8 @@ def capture(
             "random_delay_max_seconds": random_delay,
         },
     }
+    if probe is not None:
+        report["timing_probe"] = probe
     if route_state is not None:
         report["route_state"] = route_state
         report["valid_reply_bytes"] = (
@@ -241,6 +295,8 @@ def main() -> int:
                         help="optional random 0..N second delay between rounds")
     parser.add_argument("--include-route-state", action="store_true",
                         help="sample the native FPGA selector, data override and LCD gate byte at 0x8D")
+    parser.add_argument("--timing-probe", action="store_true",
+                        help="FPGA version 0x2D only: also read the 0xE0-0xEF timing/signature bank")
     args = parser.parse_args()
     if sys.platform != "darwin":
         parser.error("the CH341 transport requires macOS")
@@ -250,7 +306,8 @@ def main() -> int:
                              duration=args.duration,
                              round_delay=args.round_delay,
                              random_delay=args.random_delay,
-                             include_route_state=args.include_route_state)
+                             include_route_state=args.include_route_state,
+                             timing_probe=args.timing_probe)
     except (OSError, ValueError, RuntimeError, TimeoutError) as exc:
         parser.error(str(exc))
     print(json.dumps(report, indent=2))

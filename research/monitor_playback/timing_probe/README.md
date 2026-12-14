@@ -1,0 +1,154 @@
+# L5 timing and frame-signature diagnostic (FPGA version 0x2D)
+
+**Built and verified offline only. It has not been flashed or run on the monitor.**
+This image adds the measurement named at the end of
+[Recorder output and FPGA input clock](../README.md#recorder-output-and-fpga-input-clock).
+It counts L5 clock edges against an independent clock, times C2 and D3 in the
+L5 clock domain, and keeps a signature of the 16 captured data inputs for each
+frame. The USB slave at `0x65` serves the results at `0xE0`–`0xEF`.
+
+| Item | Value |
+| --- | --- |
+| Source image | installed 18-input diagnostic, SHA-256 `53e077eb…1171dd` |
+| Candidate image | `fpga-timing-probe.img`, 907,418 bytes, SHA-256 `df66aeeb3e5e135a9a8dfa6554e57110f8f31d74d7440cd37861747c52d10a3f`; kept with the local research files, not in this branch |
+| Version register `0xFF` | `0x2D` (was `0x2C`) |
+| Unchanged registers | `0xC0`–`0xD1` lanes, `0xFE` marker, `0x8D` route byte, all stock settings |
+
+## Registers
+
+Read the bank in one burst, `0xE0` to `0xEF`, with nothing else in between.
+While the register pointer is anywhere in `0xE0`–`0xEF` the readout latches stop
+updating, so a burst is one snapshot. Reading any other register releases them.
+The capture tool reads the bank twice per round and reports any difference.
+
+| Register | Name | Width | Meaning |
+| --- | --- | ---: | --- |
+| `0xE0` | frame_sequence | 8 | D3 rising edges, modulo 255 |
+| `0xE1`–`0xE3` | l5_per_window | 24 | L5 edges in the last window of 4,095 reference-clock cycles |
+| `0xE4`–`0xE6` | window_sequence | 24 | Windows completed since power-up |
+| `0xE7`–`0xE9` | d3_period | 24 | L5 edges between the last two D3 rising edges |
+| `0xEA`–`0xEB` | c2_active | 16 | L5 edges in the last complete C2 high run |
+| `0xEC`–`0xED` | c2_runs | 12 | C2 high runs that started in the last frame |
+| `0xEE`–`0xEF` | signature | 16 | MISR of the 16 data inputs on each L5 edge with C2 high, over the last frame |
+
+Values are least significant byte first. The counters are linear-feedback
+shift registers, which need no carry chains. [timing_probe_bank.py](../route/timing_probe_bank.py)
+turns them back into counts. A register that has never latched a value decodes
+as `None`.
+
+For 720p60 at 74.25 MHz, as the recorder firmware programs it, the expected
+values are `d3_period` 1,237,500, `c2_active` 1,280 and `c2_runs` 720. The
+reference clock is the I2C slave's own clock, long wire `LB01`. Its source and
+frequency are unknown. `window_sequence` against host time measures it:
+the capture tool reports windows per host second, the reference frequency
+(× 4,095) and the L5 frequency this implies. Over a one-minute capture,
+millisecond errors in host timestamps amount to less than 0.01%.
+
+The signature uses the same 16 inputs as port A of the capture RAM
+(DIA0–DIA7, DIA9–DIA16), clocked by L5 and qualified by the registered C2. A
+still picture gives the same signature on every frame, and so does a blank
+raster. A changing signature shows changing data; matching the clip needs the
+clip's frames, or a comparison against the no-clip and visible-RF controls.
+
+## How it was built
+
+There is no source design for the vendor image, so the logic is added by
+setting configuration fuses in otherwise unused fabric, as for the 18-input
+image. The steps:
+
+1. [design.py](design.py) is the logic: 238 lookup tables and 267 flip-flops.
+   A 12-bit counter on the reference clock toggles a gate every 4,095 cycles.
+   Everything else is clocked by L5, behind a two-stage synchroniser.
+2. [fabric.py](fabric.py) finds free slices in the installed image: 166 on the
+   L5 clock network (reached through existing global-clock taps, so the clock
+   tree is unchanged) and 18 on `LB01`. It excludes 141 free lookup-table
+   positions whose output is the default input of a used pin nearby: those
+   read as constant 1 today and must stay that way.
+3. [build.py](build.py) places the cells and routes 999 connections through
+   routing that nothing uses. Flip-flops that only copy a signal take it on
+   their SEL input, leaving their lookup table empty.
+4. Eight existing reply-path lookup tables each had an input whose value they
+   ignored. That input now carries one bit of the bank. The new truth table
+   equals the old one whenever that bit is 0. Bit 0 also sets the version to `0x2D`.
+5. [fuses.py](fuses.py) converts this to fuses. The image's footer holds a
+   checksum whose algorithm is unknown, so, as for earlier images, every bit
+   column keeps the same number of ones (first 1,342 frames and all frames,
+   both byte orders). The added logic sets more fuses than it clears; the
+   difference is taken from lookup-table rows that can never be selected
+   (an input wired to VCC or VSS) and from lookup tables whose output nothing
+   uses. Frame CRCs are recomputed; header and footer are unchanged.
+
+## Reproduce
+
+The model tests need only Python 3:
+
+```sh
+python3 -m unittest test_design
+```
+
+Building and verifying need Apicula 0.36, the unpacked netlist of the
+installed image, and the local research tree that holds
+`build_panel_marker.py` and `recovery/selector-register-2026-12-09`. These are
+not in this branch. With them, in a fixed hash seed (`PYTHONHASHSEED=0`):
+
+```sh
+python3 build.py SOURCE.img SOURCE.v fpga-timing-probe.img --plan plan.json
+python3 unpack_image.py fpga-timing-probe.img candidate
+python3 verify_fabric.py SOURCE.v candidate.v plan.json
+python3 verify_logic.py candidate.v plan.json
+python3 verify_replies.py candidate.v stock-register-scan.json plan.json
+```
+
+[plan.json](plan.json) records every placement, route, injection and
+neutrality change.
+
+## Verification
+
+All checks run on the candidate after unpacking it with Apicula, not on the
+design. Results are in [build-summary.json](build-summary.json).
+
+- [verify_fabric.py](verify_fabric.py): every placed cell has its planned truth
+  table, clock, enable and input drivers; the eight reply injections are wired
+  as planned; every neutrality change touches only unreachable rows or unused
+  outputs; and every other used cell of the source keeps its kind, parameters
+  and drivers.
+- [verify_logic.py](verify_logic.py) reads the added logic back from the
+  unpacked netlist and simulates it with two unrelated clocks: two rasters,
+  freeze and release, and L5 without video. Each decoded value matches.
+- [verify_replies.py](verify_replies.py) replays I2C reads through the USB slave
+  logic of the candidate (the same replay as the 18-input image). Every register
+  outside the bank matches the source, `0xFF` reads `0x2D`, the lanes follow
+  their inputs, and `0xE0`–`0xEF` return the bits held in the readout latches
+  for random contents.
+- `python3 -m unittest test_design` (model) and `../route/test_route.py`
+  (capture tool) pass.
+
+## Limits
+
+- No timing analysis exists for this device in the open tools. The longest new
+  connection uses 10 routing hops. 74.25 MHz leaves 13.5 ns per cycle; the
+  counters and the signature are one lookup table deep, but this is unverified.
+- The C2 and data inputs are the existing capture registers, so the probe sees
+  what the capture RAM would see, after the clock-polarity latch at `R14C45_Q0`.
+- Unpacking and replay use Apicula's model of the device. They cannot prove
+  that the device loads the image or that the footer checksum is not checked
+  some other way. The installed 18-input image was built the same way and runs.
+- The reference clock may not be independent of L5 if both derive from one
+  oscillator. Comparing against host time settles that.
+
+## Flash step (not done)
+
+The FPGA image starts at offset 0 of the FPGA's own flash chip. Compared with
+the installed 18-input image, nine 64 KiB sectors differ, `0x000000` to
+`0x080000` ([build-summary.json](build-summary.json)). The 18-input install
+changed `0x010000`–`0x080000`; this one also rewrites sector 0, which holds the
+image header, so an interrupted write there would leave no loadable image
+until restored. Installing would erase and program only those FPGA sectors
+from this image, read every written byte back, and keep the 18-input image and
+the double-read stock backup for undo. The controller and recorder chips would
+only be read. No install script has been written for this image yet. Then
+capture with:
+
+```sh
+python3 ../route/capture_usb_video_lanes.py --timing-probe --duration 60
+```

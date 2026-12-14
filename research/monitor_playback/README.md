@@ -263,6 +263,12 @@ The two visible boots show strong 90 Hz alignment on D3 highs. Their complete D3
 
 **The next measurement should test timing and content together.** Count L5 edges against an independent reference, measure C2 active lengths and D3 spacing in that clock domain, and latch a signature of the 16 data bits for each frame. Compare the known clip against no-clip and visible-RF controls. A clock alone could belong to another source. If the clip signature is absent at the FPGA, a simultaneous measurement at a verified recorder output is needed to distinguish missing output from a routing problem.
 
+## Timing and signature diagnostic (built, not flashed)
+
+**An FPGA image for the measurement above is built and verified offline. It has not been installed.** It reports version `0x2D` and keeps every existing register. Sixteen new read-only registers at `0xE0`–`0xEF` give L5 edges per window of an independent clock, D3 period, last C2 high length and C2 runs per frame in L5 cycles, and a 16-bit signature of the captured data per frame. Reading the bank freezes it, so each read is one snapshot.
+
+[Design, build and verification](timing_probe/README.md) · [Build summary and image digest](timing_probe/build-summary.json) · [Capture with `--timing-probe`](route/README.md#capture-the-timing-probe)
+
 ## Inspect the evidence
 
 Each CSV row gives elapsed seconds from the start of that run, the pin or marker, the I²C register, and the raw byte. The per-pin summary uses samples starting four seconds into each run. Settings read as zero early in startup and later returned to their matching post-boot values in the timing and no-clip runs. [Run metadata](evidence/run-metadata.json) · [Computed pin summary](evidence/pin-summary.json)

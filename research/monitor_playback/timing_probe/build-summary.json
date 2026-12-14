@@ -1,0 +1,153 @@
+{
+ "source_image_sha256": "53e077eb20a86fd7061ad68d0eac4b2f621409d392136713980b50ab1a1171dd",
+ "candidate_image_sha256": "df66aeeb3e5e135a9a8dfa6554e57110f8f31d74d7440cd37861747c52d10a3f",
+ "candidate_image_bytes": 907418,
+ "fpga_version": "0x2d",
+ "changed_bytes": 12326,
+ "changed_fpga_flash_sectors_vs_installed_image": [
+  "0x000000",
+  "0x010000",
+  "0x020000",
+  "0x030000",
+  "0x040000",
+  "0x050000",
+  "0x060000",
+  "0x070000",
+  "0x080000"
+ ],
+ "fuses_changed": 22382,
+ "fuses_changed_for_histogram_neutrality": 11168,
+ "placed_cells": 404,
+ "routed_connections": 999,
+ "routing_pips": 3133,
+ "longest_route_hops": 10,
+ "reply_injections": [
+  {
+   "lut": "R12C42_LUT4_0",
+   "pin": "B",
+   "old_init": "0x5f5f",
+   "new_init": "0xdfdf"
+  },
+  {
+   "lut": "R16C53_LUT4_5",
+   "pin": "A",
+   "old_init": "0x3fff",
+   "new_init": "0xbfff"
+  },
+  {
+   "lut": "R16C43_LUT4_3",
+   "pin": "B",
+   "old_init": "0xa000",
+   "new_init": "0x2000"
+  },
+  {
+   "lut": "R13C49_LUT4_1",
+   "pin": "B",
+   "old_init": "0xa000",
+   "new_init": "0x2000"
+  },
+  {
+   "lut": "R11C39_LUT4_3",
+   "pin": "B",
+   "old_init": "0xa000",
+   "new_init": "0xeccc"
+  },
+  {
+   "lut": "R16C43_LUT4_5",
+   "pin": "A",
+   "old_init": "0x3fff",
+   "new_init": "0xbfff"
+  },
+  {
+   "lut": "R16C52_LUT4_1",
+   "pin": "C",
+   "old_init": "0x8800",
+   "new_init": "0x0800"
+  },
+  {
+   "lut": "R12C51_LUT4_1",
+   "pin": "B",
+   "old_init": "0xa000",
+   "new_init": "0x2000"
+  }
+ ],
+ "fabric_verification": {
+  "placed_cells": 404,
+  "candidate_cells_checked": 505,
+  "source_cells_checked": 51806,
+  "reply_injections": 8,
+  "unused_cells_with_differences": {
+   "DFFSE": 85,
+   "MUX2": 265
+  },
+  "neutrality_luts": {
+   "unreachable rows": 1151,
+   "unused output": 735
+  },
+  "clock_nets": {
+   "L5": "R31C28_F1",
+   "REF": "R11C48_LB01"
+  }
+ },
+ "logic_verification": {
+  "raster_a": {
+   "decoded": {
+    "frame_sequence": 38,
+    "l5_per_window": 5610,
+    "window_sequence": 3,
+    "d3_period": 480,
+    "c2_active": 24,
+    "c2_runs": 8,
+    "signature": 6515
+   },
+   "expected_l5_per_window": 5610.2,
+   "after_release": {
+    "frame_sequence": 56,
+    "l5_per_window": 5610,
+    "window_sequence": 6,
+    "d3_period": 480,
+    "c2_active": 24,
+    "c2_runs": 8,
+    "signature": 54371
+   }
+  },
+  "raster_b": {
+   "decoded": {
+    "frame_sequence": 128,
+    "l5_per_window": 11876,
+    "window_sequence": 3,
+    "d3_period": 297,
+    "c2_active": 17,
+    "c2_runs": 6,
+    "signature": 28562
+   },
+   "expected_l5_per_window": 11875.5,
+   "after_release": {
+    "frame_sequence": 188,
+    "l5_per_window": 11875,
+    "window_sequence": 6,
+    "d3_period": 297,
+    "c2_active": 17,
+    "c2_runs": 6,
+    "signature": 53251
+   }
+  },
+  "l5_without_video": {
+   "frame_sequence": 0,
+   "l5_per_window": 5611,
+   "window_sequence": 2,
+   "d3_period": null,
+   "c2_active": null,
+   "c2_runs": null,
+   "signature": 65535
+  }
+ },
+ "reply_verification": {
+  "candidate_verilog_sha256": "9d67eaf85aaae5e79b91a604d89f7d4ddd398176c26467ac1d226f1142439566",
+  "reads": 1140,
+  "version_reply": "0x2d",
+  "bank": "0xe0-0xef follow the readout flip-flops; every other register matches the source",
+  "readout_one_bits_seen": 390
+ },
+ "flashed": false
+}

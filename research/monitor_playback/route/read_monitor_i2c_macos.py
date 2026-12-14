@@ -107,6 +107,21 @@ def read_video_lane(port: LibusbPort, lane: str) -> int:
     return port.read(1)[0]
 
 
+# Timing/signature probe (FPGA version 0x2D): sixteen read-only bytes. While
+# the register pointer is anywhere in 0xE0-0xEF the probe freezes its readout
+# latches, so reading the bank in one burst gives one coherent snapshot.
+TIMING_PROBE_REGISTERS = tuple(range(0xE0, 0xF0))
+
+
+def read_timing_probe_bank(port: LibusbPort) -> list[int]:
+    """Read 0xE0-0xEF in order, without any other pointer in between."""
+    values = []
+    for register in TIMING_PROBE_REGISTERS:
+        port.write(_read_packet(register))
+        values.append(port.read(1)[0])
+    return values
+
+
 def read_route_state(port: LibusbPort) -> int:
     """Read both route latches at once from the USB-side address 0x65."""
     port.write(_read_packet(ROUTE_STATE_REGISTER))
