@@ -70,3 +70,21 @@ The HDMI output is the recorder's parallel-RGB output. The recorder's display sh
 monitor's own picture, including the OSD, which is consistent with showing its capture
 input rather than the decoder's frames. The LCD is driven by the FPGA, not by the
 recorder.
+
+## Continuity check: the IT66121 is not wired to the recorder, 14 December 2026
+
+After HDMI runs 1–5 left the TV unchanged ([hdmi-frame](../hdmi-frame-2026-12-14/README.md)),
+Ben checked continuity with the board unpowered. The probe was on IT66121FN pin 51, which
+is PCLK (the pixel-clock input), on the edge carrying the video inputs (pins 36–61 per the
+[datasheet](https://dl.radxa.com/rock_pro/docs/hw/ds/IT66121FN_Datasheet_v0.99_NoRestriction_.pdf)),
+and on neighbouring legs. He swept all four sides of the SSC8339D. The meter showed no beep
+and no measurable resistance.
+
+The HDMI transmitter's pixel bus is therefore not connected directly to the recorder.
+Most likely it comes from the FPGA, a BGA that cannot be probed. This replaces the earlier
+conclusion above that "the HDMI output is the recorder's parallel-RGB output". The TV
+blinks during the vtotal tests are better explained by the FPGA reacting to the
+recorder's timing change than by the recorder painting the HDMI picture. Making playback
+visible therefore depends on the FPGA's video input selection
+([selector-register](../selector-register-2026-12-09/README.md), register `0x8D` bit 0),
+not on the recorder's display engines.
