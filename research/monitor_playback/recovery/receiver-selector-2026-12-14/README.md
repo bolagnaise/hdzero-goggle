@@ -96,3 +96,21 @@ Expected effect when the transmitter is off: the LCD and HDMI show whatever driv
 black, grey or garbled screen would mean those pads are fed by something else or are
 idle. Source changes briefly pass through the no-lock state, so they may flash briefly.
 Not flashed.
+
+## Result (14 December, flashed)
+
+The receiver change was installed and verified (`486bcbe9…`; pre-write copy
+`backup-install-20261214T214835.bin`, kept local).
+
+- **No card, transmitter off:** in RF AUTO the screen alternated between the full grey screen
+  and a 4:3 picture with black side bars and nothing inside it.
+- **SD boot, recorder on run 5:** the same. Playback was accepted, but run 5 sends no decoded
+  frames, so this boot alone settles nothing.
+- **SD boot, recorder back on the observer build:** the same. The 4:3 area stayed empty.
+  Playback was accepted (`0x7 = 1`).
+
+Setting selector bit 0 visibly switches the LCD to the FPGA's external input. That input is a
+4:3 standard-definition frame, which fits the analog decoder path. While the recorder is playing
+a clip, that input carries no picture. Together with the continuity results (no recorder leg
+reaches the IT66121 or the TW2865 encoder inputs), the recorder's video does not reach the
+panel through this selector. Undo: `install_receiver.py --undo --confirm UNDO`.
