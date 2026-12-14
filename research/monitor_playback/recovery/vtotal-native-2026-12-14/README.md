@@ -22,3 +22,13 @@ The probe F capture ([capture-playback-20261214.json](capture-playback-20261214.
 
 In RF AUTO playback the raster reaching the FPGA is not the recorder's parallel-RGB
 output.
+
+## AV IN
+
+Ben switched the monitor to AV IN, with nothing plugged in, and repeated the boot.
+[sd-PB-avin.BIN](sd-PB-avin.BIN) records 327 onward hold a short boot that ends at
+snapshot 0, then a full run. In the full run playback started, the mode byte read
+0x40, and `0x1F2C444C` read back 40 and then 30. The capture
+([capture-avin-20261214.json](capture-avin-20261214.json)) stayed at 1,237,500, and
+the screen stayed grey. The recorder's parallel-RGB output is not on screen in AV IN
+playback either.
