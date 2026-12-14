@@ -32,11 +32,12 @@ The Mac reads the pins sequentially and timestamps each reply. Each run lasts 45
 
 ## USB source selector and LCD gate
 
-The USB settings slave at `0x65` returns both controls in register `0x8D`. The receiver uses a separate bus to set them at `0x64:0x8D`. The [capture tool](route/capture_usb_video_lanes.py) adds one read per round with `--include-route-state` and retains the entire byte. Decode only the bits covered by mask `0x11`.
+The USB settings slave at `0x65` returns three traced controls in register `0x8D`. The receiver uses a separate bus to set them at `0x64:0x8D`. The [capture tool](route/capture_usb_video_lanes.py) adds one read per round with `--include-route-state` and retains the entire byte. The original two-control comparison uses mask `0x11`. The [bit 1 trace](#register-0x8d-bit-1) extends the verified mask to `0x13`.
 
 | USB bit | FPGA latch | Clear | Set |
 | --- | --- | --- | --- |
 | 0 | `R14C49_Q2` | External video pads | Internal path |
+| 1 | `R20C46_Q1` | Allow qualified data selection | Force one 16-bit path |
 | 4 | `R14C43_Q4` | Pass normal LCD pixels | Mask normal LCD pixels |
 
 [Two-bus replay](route/verify_route_replies.py) exercised 54 cases on each of the stock and 18-input FPGA models. The [108 saved cases](evidence/native-reply-verification.json) cover all four states, three bus timing ratios, two restart sequences and unrelated writes. For example, a modeled write of `0x5A` produced `0x52` on USB. The two control bits agree even when other bits differ. The models share a sampling clock and use inferred wiring aliases. These results establish the modeled mapping. Earlier live captures did not sample this register.
@@ -94,7 +95,7 @@ The operator saw a live picture in all three 45-second captures with the same tr
 | [SD out, fresh boot](evidence/route-20261214/sd-out.json) | 6,727 | 0.496 s | 3–4 s | 19.06–26.77% |
 | [SD in, fresh boot](evidence/route-20261214/sd-in-boot.json) | 6,694 | 0.151 s | 2–3 s | 18.50–28.23% |
 
-All 20,154 selector samples indicated external input. Both fresh boots returned `0x10`, then `0x02`, then `0x00`. The LCD gate opened on the first transition. Bit 1 cleared about 1.81 seconds later in both runs. Its function remains unknown. Times are relative to capture start, which depends on USB connection and FPGA readiness. The different timestamps alone cannot show that the SD card changed boot speed.
+All 20,154 selector samples indicated external input. Both fresh boots returned `0x10`, then `0x02`, then `0x00`. The LCD gate opened on the first transition. Bit 1 cleared about 1.81 seconds later in both runs. Times are relative to capture start, which depends on USB connection and FPGA readiness. The different timestamps alone cannot show that the SD card changed boot speed.
 
 The route byte was `0x00` throughout the final 15 seconds of all runs. All 14 RF-responsive inputs were active in that window. The marker and lane bytes were valid throughout, FPGA version stayed at `0x2C`, and settings matched across runs. The earlier blank picture with the SD card installed did not recur. Card presence alone was insufficient to reproduce the fault. The earlier failed run lacks route samples, so the selector and LCD gate states during that failure remain unknown. Card contents and recorder activity were not independently measured in these three USB runs.
 
@@ -121,13 +122,49 @@ The test used RF AUTO and the same timing clip as the earlier 18-input run. The 
 | Raw register sequence | `0x10 → 0x02` | `0x10 → 0x02 → 0x00` |
 | High fractions across 14 RF-responsive pads, seconds 30–45 | 0.04–0.36% | 18.50–28.23% |
 
-The first 61 route samples had the gate closed. All 6,661 remaining samples had it open. Bit 1 remained set after the gate opened, unlike the live RF boot. Its function is unknown. The live source also differed between tests, so this bit cannot be attributed to playback alone. The longest gap between route reads was 11.21 ms. Brief changes between reads could have gone undetected.
+The first 61 route samples had the gate closed. All 6,661 remaining samples had it open. Bit 1 remained set after the gate opened, unlike the live RF boot. The live source also differed between tests, so this bit cannot be attributed to playback alone. The longest gap between route reads was 11.21 ms. Brief changes between reads could have gone undetected.
 
 The SD logs appended two successful filename lookups and two blocks of 64 valid samples. In the second block, 10 samples matched the timing clip at positions where the unmodified recording differed. Those matches covered both early repetitions of the opening. The first disagreement with the expected frame ordinal occurred at claim 89 in each block. The continuous match through claim 81 was too short for the four-run timing check. None of the 18 inputs matched the full eight-run pattern. The recorder and USB traces have no common frame timestamp.
 
 The evidence points away from sustained LCD masking. It leaves the physical recorder return path unresolved. The two original recordings and the movie index were restored and hash-verified. The USB session identifier was replaced with a label.
 
 [Timing USB capture](evidence/timing-20261214/playback.json) · [Route and lane summary](evidence/timing-20261214/route-summary.json) · [Recorder checks](evidence/timing-20261214/recorder-checks.json) · [Live RF comparison](evidence/route-20261214/boot-comparison.json)
+
+## Register 0x8D bit 1
+
+**Bit 1 forces a 16-bit data choice inside the FPGA. It cannot directly hide activity on the 18 sampled inputs.** An override could explain a blank picture downstream even with the LCD gate open. The quiet input samples during playback still need an explanation. The physical recorder return could use a different path.
+
+### Receiver decision
+
+The bench receiver routine at `0x61D2` saves its argument in XRAM `0x0779`. It restores the saved value in R7 before testing it at `0x6278`. Nonzero selects an immediate write of `0x02` to `0x64:0x8D` at `0x627B`. Zero selects `0x00` at `0x62A1`. The routine follows the write with `0x06 = 0xFF` and saves the applied argument at `0x0764`. Startup separately writes `0x10` at `0x5E0A`. The corresponding public receiver routine starts at `0x6638`.
+
+The four source transitions at `0x62F7`, `0x6312`, `0x632E` and `0x634A` all call this routine with 1 before selecting states 0, 2, 1 and 3 respectively. In states 2 and 3, two paths through `0x6535` and `0x6559` check helper `0x6366`. After a table check, it looks for `0x1E` from either of two status reads. Success leads to `0x63AE` or `0x63CA`, which request zero if the saved flag was set. States 0 and 1 use separate checks. This fits a source transition override. The bit alone cannot identify RF lock, an SD card or a playback request.
+
+There is a separate lead upstream. Before the FPGA write, the same routine calls `0x8D1C` with the opposite flag. The serial sender at `0x8C61` frames the three bytes with a `0x3C` prefix and XOR checksum. The resulting frames are `3C 02 02 00 00` when asserting the override and `3C 02 02 01 01` when releasing it. The destination and its response are unverified. Changing the receiver routine would affect more than the FPGA bit.
+
+### FPGA trace
+
+The payload travels from `R16C47_Q1` through `R20C46_F1` to `R20C46_Q1` on commit `R20C51_F0`. Of the 19 LUTs sensitive to this latch, two lead into readback, 16 choose data and one drives their shared select. Both stock and diagnostic netlists gave the same result.
+
+- The shared select `R39C39_F6` is high only when `R39C39_LB61` and register `0x20` bit 0 are high and `0x8D` bit 1 is clear. The source of that LB61 signal remains unresolved.
+- Setting bit 1 drives this select low. All 16 switches take I0, and every I0 LUT passes its own forced data register regardless of the other inputs. These registers can change. The trace does not establish a fixed grey value.
+- Clearing bit 1 allows I1 when the shared select is high. Otherwise I0 passes alternate data when its local qualifier is high, or the same forced data when low. Clearing the bit alone cannot guarantee video.
+
+The [Gowin simulation model](https://github.com/YosysHQ/yosys/blob/main/techlibs/gowin/cells_sim.v#L107-L136) defines the switch polarity. The trace stops at the switch outputs and their DI connections. Apicula 0.36 renders the adjacent flip-flop D inputs as SEL instead of the routed DI wires. For example, `R34C38_OF0` routes to `R34C38_DI0` while the emitted flip-flop uses `R34C38_SEL0`. This ambiguity prevents a claim about the exact panel pixels. No hardware override was forced.
+
+### Playback versus live RF
+
+| Boot | First set | First E4 / H4 / C2 high | First clear after set | High fractions on 14 RF data pins at 30–45 s |
+| --- | ---: | --- | ---: | ---: |
+| Live, SD in | 0.151 s | 1.865 / 1.867 / 1.868 s | 1.961 s | 18.50–28.23% |
+| Live, SD out | 0.496 s | 2.210 / 2.211 / 2.218 s | 2.306 s | 19.06–26.77% |
+| Timing clip, no RF | 0.436 s | 2.146 / 2.147 / 2.156 s | Still set at 45.002 s | 0.04–0.36% |
+
+The three early highs occurred between reads showing the override set in every boot. These pins also change without playback. They provide evidence that the sampler is working, without identifying video content. The two live boots cleared bit 1 about 1.81 seconds after it was set. The timing clip had 6,661 consecutive reads with bit 1 set. The RF source differed, so these boots cannot isolate the effect of the override on the LCD.
+
+[Offline replay and trace](route/trace_bit1.py) · [Per-switch truth tables, firmware offsets and capture measurements](evidence/bit1-trace.json)
+
+Each FPGA model passed 78 receiver-write and USB-read pairs, including changes to the other controls, a different register and a wrong slave address. On the installed diagnostic model all 18 raw registers passed both low and high levels at both `0x00` and `0x02` (72 reads). The test uses inferred bus connections, stable modeled pin levels and a common sample clock. A controlled comparison would hold the source and receiver messages fixed while varying only the downstream override. To establish whether recorded pixels arrive, the physical recorder output still needs to be identified independently.
 
 ## Inspect the evidence
 

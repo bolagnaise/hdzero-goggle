@@ -132,7 +132,7 @@ def capture(
     transport/timing simulations.  ``random_delay`` adds a uniformly random
     delay from zero to the configured bound between complete rounds only; it
     never inserts a per-read delay.  ``include_route_state`` opt-in samples
-    the native source-selector and LCD-gate byte once per round.
+    the native selector, data override and LCD gate byte once per round.
     """
     _validate_capture_options(rounds, round_delay, random_delay)
     if duration is not None and not 0 < duration < float("inf"):
@@ -240,7 +240,7 @@ def main() -> int:
     parser.add_argument("--random-delay", type=float, default=0.0,
                         help="optional random 0..N second delay between rounds")
     parser.add_argument("--include-route-state", action="store_true",
-                        help="sample the native FPGA source-selector and LCD-gate byte at 0x8D")
+                        help="sample the native FPGA selector, data override and LCD gate byte at 0x8D")
     args = parser.parse_args()
     if sys.platform != "darwin":
         parser.error("the CH341 transport requires macOS")

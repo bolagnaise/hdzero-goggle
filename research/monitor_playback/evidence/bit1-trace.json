@@ -1,0 +1,397 @@
+{
+  "receiver": {
+    "bench": {
+      "routine": "0x61d2",
+      "writer": "0x7846",
+      "immediate_writes": {
+        "0x5e0a": "0x10",
+        "0x627b": "0x02",
+        "0x62a1": "0x00"
+      },
+      "assert_before_state": {
+        "0x62f7": 0,
+        "0x6312": 2,
+        "0x632e": 1,
+        "0x634a": 3
+      },
+      "clear_examples": [
+        "0x63ae",
+        "0x63ca"
+      ]
+    },
+    "public": {
+      "routine": "0x6638",
+      "writer": "0x7cb6",
+      "immediate_writes": {
+        "0x6270": "0x10",
+        "0x66e1": "0x02",
+        "0x6707": "0x00"
+      },
+      "assert_before_state": {
+        "0x675d": 0,
+        "0x6778": 2,
+        "0x6794": 1,
+        "0x67b0": 3
+      },
+      "clear_examples": [
+        "0x6814",
+        "0x6830"
+      ]
+    }
+  },
+  "latch": "R20C46_Q1",
+  "mode_0x20_bit0": "R20C40_Q2",
+  "shared_select": "R39C39_F6",
+  "captures": {
+    "route-20261214/sd-in-boot.json": {
+      "first_set_s": 0.151139,
+      "first_clear_after_set_s": 1.960905,
+      "last_set_s": 1.953469,
+      "set_samples": 265,
+      "first_high_s": {
+        "E4": 1.865191,
+        "H4": 1.866565,
+        "C2": 1.867644
+      },
+      "final_14_pad_high_range": [
+        0.18503584229390682,
+        0.28225806451612906
+      ],
+      "sustained_activity_bin_s": 2
+    },
+    "route-20261214/sd-out.json": {
+      "first_set_s": 0.496063,
+      "first_clear_after_set_s": 2.306353,
+      "last_set_s": 2.300007,
+      "set_samples": 268,
+      "first_high_s": {
+        "E4": 2.209926,
+        "H4": 2.211375,
+        "C2": 2.218457
+      },
+      "final_14_pad_high_range": [
+        0.1906040268456376,
+        0.26768128916741274
+      ],
+      "sustained_activity_bin_s": 3
+    },
+    "timing-20261214/playback.json": {
+      "first_set_s": 0.436308,
+      "first_clear_after_set_s": null,
+      "last_set_s": 45.001905,
+      "set_samples": 6661,
+      "first_high_s": {
+        "E4": 2.146054,
+        "H4": 2.147497,
+        "C2": 2.156425
+      },
+      "final_14_pad_high_range": [
+        0.00044603033006244426,
+        0.0035698348951361
+      ],
+      "sustained_activity_bin_s": null
+    }
+  },
+  "models": {
+    "stock": {
+      "verilog_sha256": "d93c95a4500365ff4028fcccbccec57994f6fe3914e9229ee64141018a225701",
+      "write_read_pairs": 78
+    },
+    "diagnostic": {
+      "verilog_sha256": "a5453954dab91a9cc5c4ba8369de40733b2607303846ec1f41e4d96867b46035",
+      "write_read_pairs": 78,
+      "pad_reads": 72,
+      "route_rechecks": 4
+    }
+  },
+  "bank": [
+    {
+      "output": "R34C38_OF0",
+      "i0": "R34C38_F0",
+      "i1": "R34C38_F1",
+      "init": "0xf2d0",
+      "inputs": [
+        "R34C42_Q5",
+        "R20C46_Q1",
+        "R31C40_Q0",
+        "R16C35_Q0"
+      ],
+      "forced": "R31C40_Q0",
+      "alternate": "R16C35_Q0",
+      "qualifier": "R34C42_Q5",
+      "alternate_when": 1,
+      "routed_di": "R34C38_DI0",
+      "rendered_d": "R34C38_SEL0"
+    },
+    {
+      "output": "R34C38_OF2",
+      "i0": "R34C38_F2",
+      "i1": "R34C38_F3",
+      "init": "0xf2d0",
+      "inputs": [
+        "R34C42_Q5",
+        "R20C46_Q1",
+        "R31C40_Q2",
+        "R16C35_Q5"
+      ],
+      "forced": "R31C40_Q2",
+      "alternate": "R16C35_Q5",
+      "qualifier": "R34C42_Q5",
+      "alternate_when": 1,
+      "routed_di": "R34C38_DI2",
+      "rendered_d": "R34C38_SEL2"
+    },
+    {
+      "output": "R34C38_OF4",
+      "i0": "R34C38_F4",
+      "i1": "R34C38_F5",
+      "init": "0xfb40",
+      "inputs": [
+        "R20C46_Q1",
+        "R34C42_Q5",
+        "R16C35_Q4",
+        "R30C40_Q2"
+      ],
+      "forced": "R30C40_Q2",
+      "alternate": "R16C35_Q4",
+      "qualifier": "R34C42_Q5",
+      "alternate_when": 1,
+      "routed_di": "R34C38_DI4",
+      "rendered_d": "R34C38_SEL4"
+    },
+    {
+      "output": "R34C40_OF2",
+      "i0": "R34C40_F2",
+      "i1": "R34C40_F3",
+      "init": "0xf2d0",
+      "inputs": [
+        "R34C42_Q5",
+        "R20C46_Q1",
+        "R34C42_Q4",
+        "R16C35_Q3"
+      ],
+      "forced": "R34C42_Q4",
+      "alternate": "R16C35_Q3",
+      "qualifier": "R34C42_Q5",
+      "alternate_when": 1,
+      "routed_di": "R34C40_DI2",
+      "rendered_d": "R34C40_SEL2"
+    },
+    {
+      "output": "R35C38_OF2",
+      "i0": "R35C38_F2",
+      "i1": "R35C38_F3",
+      "init": "0xf0b8",
+      "inputs": [
+        "R17C35_Q5",
+        "R34C42_Q5",
+        "R32C42_Q4",
+        "R20C46_Q1"
+      ],
+      "forced": "R32C42_Q4",
+      "alternate": "R17C35_Q5",
+      "qualifier": "R34C42_Q5",
+      "alternate_when": 1,
+      "routed_di": "R35C38_DI2",
+      "rendered_d": "R35C38_SEL2"
+    },
+    {
+      "output": "R35C40_OF0",
+      "i0": "R35C40_F0",
+      "i1": "R35C40_F1",
+      "init": "0xf0b8",
+      "inputs": [
+        "R16C35_Q1",
+        "R34C42_Q5",
+        "R34C41_Q5",
+        "R20C46_Q1"
+      ],
+      "forced": "R34C41_Q5",
+      "alternate": "R16C35_Q1",
+      "qualifier": "R34C42_Q5",
+      "alternate_when": 1,
+      "routed_di": "R35C40_DI0",
+      "rendered_d": "R35C40_SEL0"
+    },
+    {
+      "output": "R35C40_OF2",
+      "i0": "R35C40_F2",
+      "i1": "R35C40_F3",
+      "init": "0xf0b8",
+      "inputs": [
+        "R16C36_Q5",
+        "R34C42_Q5",
+        "R35C42_Q3",
+        "R20C46_Q1"
+      ],
+      "forced": "R35C42_Q3",
+      "alternate": "R16C36_Q5",
+      "qualifier": "R34C42_Q5",
+      "alternate_when": 1,
+      "routed_di": "R35C40_DI2",
+      "rendered_d": "R35C40_SEL2"
+    },
+    {
+      "output": "R35C40_OF4",
+      "i0": "R35C40_F4",
+      "i1": "R35C40_F5",
+      "init": "0xf0b8",
+      "inputs": [
+        "R16C36_Q4",
+        "R34C42_Q5",
+        "R33C42_Q4",
+        "R20C46_Q1"
+      ],
+      "forced": "R33C42_Q4",
+      "alternate": "R16C36_Q4",
+      "qualifier": "R34C42_Q5",
+      "alternate_when": 1,
+      "routed_di": "R35C40_DI4",
+      "rendered_d": "R35C40_SEL4"
+    },
+    {
+      "output": "R36C39_OF0",
+      "i0": "R36C39_F0",
+      "i1": "R36C39_F1",
+      "init": "0xf0d8",
+      "inputs": [
+        "R34C42_Q5",
+        "R16C36_Q0",
+        "R31C42_Q0",
+        "R20C46_Q1"
+      ],
+      "forced": "R31C42_Q0",
+      "alternate": "R16C36_Q0",
+      "qualifier": "R34C42_Q5",
+      "alternate_when": 1,
+      "routed_di": "R36C39_DI0",
+      "rendered_d": "R36C39_SEL0"
+    },
+    {
+      "output": "R36C39_OF4",
+      "i0": "R36C39_F4",
+      "i1": "R36C39_F5",
+      "init": "0xf0d8",
+      "inputs": [
+        "R34C42_Q5",
+        "R16C36_Q1",
+        "R31C40_Q3",
+        "R20C46_Q1"
+      ],
+      "forced": "R31C40_Q3",
+      "alternate": "R16C36_Q1",
+      "qualifier": "R34C42_Q5",
+      "alternate_when": 1,
+      "routed_di": "R36C39_DI4",
+      "rendered_d": "R36C39_SEL4"
+    },
+    {
+      "output": "R36C40_OF4",
+      "i0": "R36C40_F4",
+      "i1": "R36C40_F5",
+      "init": "0xfd20",
+      "inputs": [
+        "R34C42_Q5",
+        "R20C46_Q1",
+        "R16C35_Q2",
+        "R34C41_Q3"
+      ],
+      "forced": "R34C41_Q3",
+      "alternate": "R16C35_Q2",
+      "qualifier": "R34C42_Q5",
+      "alternate_when": 1,
+      "routed_di": "R36C40_DI4",
+      "rendered_d": "R36C40_SEL4"
+    },
+    {
+      "output": "R38C38_OF0",
+      "i0": "R38C38_F0",
+      "i1": "R38C38_F1",
+      "init": "0xcec4",
+      "inputs": [
+        "R38C38_LB61",
+        "R33C42_Q2",
+        "R20C46_Q1",
+        "R16C36_Q3"
+      ],
+      "forced": "R33C42_Q2",
+      "alternate": "R16C36_Q3",
+      "qualifier": "R38C38_LB61",
+      "alternate_when": 1,
+      "routed_di": "R38C38_DI0",
+      "rendered_d": "R38C38_SEL0"
+    },
+    {
+      "output": "R38C38_OF4",
+      "i0": "R38C38_F4",
+      "i1": "R38C38_F5",
+      "init": "0xaae2",
+      "inputs": [
+        "R32C42_Q1",
+        "R38C38_LB61",
+        "R18C35_Q2",
+        "R20C46_Q1"
+      ],
+      "forced": "R32C42_Q1",
+      "alternate": "R18C35_Q2",
+      "qualifier": "R38C38_LB61",
+      "alternate_when": 1,
+      "routed_di": "R38C38_DI4",
+      "rendered_d": "R38C38_SEL4"
+    },
+    {
+      "output": "R38C40_OF0",
+      "i0": "R38C40_F0",
+      "i1": "R38C40_F1",
+      "init": "0xf2d0",
+      "inputs": [
+        "R38C40_LB61",
+        "R20C46_Q1",
+        "R34C41_Q4",
+        "R18C35_Q3"
+      ],
+      "forced": "R34C41_Q4",
+      "alternate": "R18C35_Q3",
+      "qualifier": "R38C40_LB61",
+      "alternate_when": 1,
+      "routed_di": "R38C40_DI0",
+      "rendered_d": "R38C40_SEL0"
+    },
+    {
+      "output": "R39C40_OF0",
+      "i0": "R39C40_F0",
+      "i1": "R39C40_F1",
+      "init": "0xcce4",
+      "inputs": [
+        "R39C40_LB61",
+        "R35C41_Q2",
+        "R16C36_Q2",
+        "R20C46_Q1"
+      ],
+      "forced": "R35C41_Q2",
+      "alternate": "R16C36_Q2",
+      "qualifier": "R39C40_LB61",
+      "alternate_when": 1,
+      "routed_di": "R39C40_DI0",
+      "rendered_d": "R39C40_SEL0"
+    },
+    {
+      "output": "R39C40_OF2",
+      "i0": "R39C40_F2",
+      "i1": "R39C40_F3",
+      "init": "0xaae2",
+      "inputs": [
+        "R34C41_Q2",
+        "R39C40_LB61",
+        "R18C35_Q1",
+        "R20C46_Q1"
+      ],
+      "forced": "R34C41_Q2",
+      "alternate": "R18C35_Q1",
+      "qualifier": "R39C40_LB61",
+      "alternate_when": 1,
+      "routed_di": "R39C40_DI2",
+      "rendered_d": "R39C40_SEL2"
+    }
+  ]
+}

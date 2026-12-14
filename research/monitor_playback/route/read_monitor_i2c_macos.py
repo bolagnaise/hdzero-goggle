@@ -62,7 +62,7 @@ VIDEO_LANE_REPLY_BYTES = frozenset((0x00, 0x80))
 # The USB slave exposes the receiver's latched controls in one native byte.
 # It is read through a dedicated helper instead of the settings allow-list.
 ROUTE_STATE_REGISTER = 0x8D
-ROUTE_STATE_BITS = {"source_selector": 0, "lcd_gate": 4}
+ROUTE_STATE_BITS = {"source_selector": 0, "data_override": 1, "lcd_gate": 4}
 
 
 def read_packet(register: int) -> bytes:

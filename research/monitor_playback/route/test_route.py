@@ -7,6 +7,7 @@ import unittest
 from analyze_route_capture import compare, summarize
 from capture_usb_video_lanes import capture
 from read_monitor_i2c_macos import I2C_100_KHZ, read_packet
+from trace_bit1 import BIT, captures, decode_data
 from verify_route_replies import SELECTOR, LCD_GATE
 
 
@@ -53,6 +54,8 @@ class RouteTest(unittest.TestCase):
         self.assertEqual(data["route_state"]["counts"], {"0x52": 2})
         self.assertEqual(data["route_state"]["states"]["lcd_gate"]["high_count"], 2)
         self.assertEqual(data["route_state"]["states"]["source_selector"]["high_count"], 0)
+        self.assertEqual(data["route_state"]["states"]["data_override"]["high_count"], 2)
+        self.assertEqual(data["route_state"]["other_bits_observed"], ["0x40"])
 
     def test_opt_in_only(self):
         with self.assertRaises(ValueError):
@@ -105,3 +108,22 @@ class RouteTest(unittest.TestCase):
                             state = value & 0x11
                         self.assertEqual(case["usb_reply"] & 0x11, state)
                         self.assertEqual(case["selector"] + 16 * case["lcd_gate"], state)
+
+    def test_bit1_bank_and_captures(self):
+        report = json.loads((Path(__file__).resolve().parents[1] / "evidence/bit1-trace.json").read_text())
+        self.assertEqual(report["captures"], captures())
+        self.assertEqual(report["latch"], BIT)
+        self.assertEqual(len({row["output"] for row in report["bank"]}), 16)
+        for row in report["bank"]:
+            inferred = decode_data(int(row["init"], 16), row["inputs"])
+            self.assertEqual(inferred, (row["forced"], row["alternate"], row["qualifier"], 1))
+        self.assertEqual(report["models"]["diagnostic"]["pad_reads"], 72)
+        for model in report["models"].values():
+            self.assertEqual(model["write_read_pairs"], 78)
+
+    def test_bad_override_truth_table(self):
+        inputs = ["qualifier", BIT, "forced", "alternate"]
+        self.assertEqual(decode_data(0xf2d0, inputs), ("forced", "alternate", "qualifier", 1))
+        for bit in range(16):
+            with self.assertRaises(ValueError):
+                decode_data(0xf2d0 ^ (1 << bit), inputs)
