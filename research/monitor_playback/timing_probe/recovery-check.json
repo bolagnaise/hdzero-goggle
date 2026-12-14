@@ -9,7 +9,7 @@
     "0x02"
   ],
   "fpga_selection_sectors": {
-    "0x000000": "probe B",
+    "0x000000": "18-input",
     "0x010000": "probe B",
     "0x020000": "probe B",
     "0x030000": "probe B",

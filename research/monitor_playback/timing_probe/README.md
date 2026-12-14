@@ -1,5 +1,15 @@
 # L5 timing and frame-signature diagnostic (FPGA version 0x2D, reduced 0x2E)
 
+> **Do not install either image.** On 2026-12-14 image B was flashed with full
+> read-back, but the FPGA did not configure from it: settings read `0xFF`, no
+> display, and with the FPGA unconfigured the fpga and recorder flash
+> selections also selected the controller flash. The 18-input image was
+> restored with [recover_shared_select.py](recover_shared_select.py) (receipt
+> [recovery-write.json](recovery-write.json)); after a power cycle the display
+> returned, `0xFF` read `0x2C`, and an isolated check found all three chips as
+> before. Image A shares the cause under suspicion (first change to sector 0,
+> unmodelled configuration checks), so it is untested and unsafe.
+
 **Built and verified offline only. It has not been flashed or run on the monitor.**
 This image adds the measurement named at the end of
 [Recorder output and FPGA input clock](../README.md#recorder-output-and-fpga-input-clock).
