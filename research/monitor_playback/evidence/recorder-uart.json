@@ -1,0 +1,1056 @@
+{
+  "receiver": {
+    "source_command": [
+      "3c 02 02 00 00",
+      "3c 02 02 01 01"
+    ],
+    "source_calls": [
+      "0x620a",
+      "0x6216"
+    ],
+    "status_calls": [
+      "0x8eea",
+      "0x8ef2"
+    ],
+    "status_query": "3c 01 04 05"
+  },
+  "images": {
+    "stock": {
+      "sha256": "ccae315a799a3f9ebc46ef0516585361a9b3daea7c0b6331eaba151220db80b9",
+      "literal_loads": {
+        "0x2007dcc0": "0x2007de44",
+        "0x2007defc": "0x2007dfa0",
+        "0x2007fad4": "0x2007fb7c",
+        "0x2023fad0": "0x2023fae8"
+      },
+      "protocol": {
+        "uart": 3,
+        "callback": "0x2007f8c8",
+        "parser": "0x2007f954",
+        "flag": "0x20434ded",
+        "payloads": 256,
+        "ack": "3e 01 02 03",
+        "split_positions": 4,
+        "bad_xor_rejected": true,
+        "consecutive_flags": [
+          1,
+          0
+        ],
+        "parser_dispatches": [],
+        "status": [
+          {
+            "initial": 1,
+            "field": 76799,
+            "reply": "3e 02 04 01 07"
+          },
+          {
+            "initial": 1,
+            "field": 76800,
+            "reply": "3e 02 04 03 05"
+          },
+          {
+            "initial": 0,
+            "field": 76800,
+            "reply": "3e 02 04 02 04"
+          }
+        ]
+      },
+      "cases": {
+        "start": {
+          "entry": "0x2007dfb4",
+          "ui": "0x1",
+          "flag": 1,
+          "recording": 0,
+          "mode": "0x62",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              1
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x2007dea0",
+            "0x2007dc94",
+            "0x2007dc98"
+          ],
+          "requests": [
+            "0x60"
+          ],
+          "log": [],
+          "final_ui": "0x1",
+          "final_flag": 1,
+          "final_recording": 1
+        },
+        "stop": {
+          "entry": "0x2007dfb4",
+          "ui": "0x1",
+          "flag": 0,
+          "recording": 1,
+          "mode": "0x60",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              0
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x2007dea0",
+            "0x2007de5c",
+            "0x20077410"
+          ],
+          "requests": [
+            "0x62",
+            "0x0"
+          ],
+          "log": [],
+          "final_ui": "0x1c",
+          "final_flag": 0,
+          "final_recording": 0
+        },
+        "conflicting_record_state": {
+          "entry": "0x2007dfb4",
+          "ui": "0x1",
+          "flag": 0,
+          "recording": 1,
+          "mode": "0x40",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              0
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x2007dea0",
+            "0x2007de5c",
+            "0x20077410"
+          ],
+          "requests": [
+            "0x62",
+            "0x0"
+          ],
+          "log": [],
+          "final_ui": "0x1c",
+          "final_flag": 0,
+          "final_recording": 0
+        },
+        "keep_recording": {
+          "entry": "0x2007dfb4",
+          "ui": "0x1",
+          "flag": 1,
+          "recording": 1,
+          "mode": "0x60",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              1
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x2007dea0"
+          ],
+          "requests": [],
+          "log": [],
+          "final_ui": "0x1",
+          "final_flag": 1,
+          "final_recording": 1
+        },
+        "stay_stopped": {
+          "entry": "0x2007dfb4",
+          "ui": "0x1",
+          "flag": 0,
+          "recording": 0,
+          "mode": "0x62",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              0
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x2007dea0"
+          ],
+          "requests": [],
+          "log": [],
+          "final_ui": "0x1",
+          "final_flag": 0,
+          "final_recording": 0
+        },
+        "failed_storage_check": {
+          "entry": "0x2007dfb4",
+          "ui": "0x1",
+          "flag": 1,
+          "recording": 0,
+          "mode": "0x62",
+          "file_type": 2,
+          "storage_check": 0,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              1
+            ],
+            [
+              "0x2007dcc4",
+              0
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x2007dea0",
+            "0x2007dc94",
+            "0x2007dc98"
+          ],
+          "requests": [],
+          "log": [],
+          "final_ui": "0x1",
+          "final_flag": 0,
+          "final_recording": 0
+        },
+        "during_playback": {
+          "entry": "0x2007dfb4",
+          "ui": "0x1",
+          "flag": 1,
+          "recording": 0,
+          "mode": "0x40",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              1
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x2007dea0",
+            "0x2007dc94",
+            "0x2007dc98"
+          ],
+          "requests": [
+            "0x60"
+          ],
+          "log": [],
+          "final_ui": "0x1",
+          "final_flag": 1,
+          "final_recording": 1
+        },
+        "zero_during_playback": {
+          "entry": "0x2007dfb4",
+          "ui": "0x1",
+          "flag": 0,
+          "recording": 0,
+          "mode": "0x40",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              0
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x2007dea0"
+          ],
+          "requests": [],
+          "log": [],
+          "final_ui": "0x1",
+          "final_flag": 0,
+          "final_recording": 0
+        },
+        "idle_zero": {
+          "entry": "0x2023fad0",
+          "ui": "0x1c",
+          "flag": 0,
+          "recording": 0,
+          "mode": "0x0",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              0
+            ]
+          ],
+          "events": [
+            "0x2007facc"
+          ],
+          "requests": [],
+          "log": [],
+          "final_ui": "0x1c",
+          "final_flag": 0,
+          "final_recording": 0
+        },
+        "idle_one": {
+          "entry": "0x2023fad0",
+          "ui": "0x1c",
+          "flag": 1,
+          "recording": 0,
+          "mode": "0x0",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              1
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x20077410",
+            "0x2007d534"
+          ],
+          "requests": [
+            "0x62"
+          ],
+          "log": [],
+          "final_ui": "0x1",
+          "final_flag": 1,
+          "final_recording": 0
+        },
+        "idle_recording": {
+          "entry": "0x2023fad0",
+          "ui": "0x1c",
+          "flag": 1,
+          "recording": 1,
+          "mode": "0x0",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              1
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x20077410",
+            "0x2007d534"
+          ],
+          "requests": [
+            "0x62"
+          ],
+          "log": [],
+          "final_ui": "0x1",
+          "final_flag": 1,
+          "final_recording": 1
+        },
+        "idle_bad_type": {
+          "entry": "0x2023fad0",
+          "ui": "0x1c",
+          "flag": 1,
+          "recording": 0,
+          "mode": "0x0",
+          "file_type": 1,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              1
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x20077410",
+            "0x2007d534"
+          ],
+          "requests": [
+            "0x62"
+          ],
+          "log": [],
+          "final_ui": "0x1",
+          "final_flag": 1,
+          "final_recording": 0
+        },
+        "idle_index_failure": {
+          "entry": "0x2023fad0",
+          "ui": "0x1c",
+          "flag": 1,
+          "recording": 0,
+          "mode": "0x0",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 0,
+          "writes": [
+            [
+              "0x2007fad8",
+              1
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x20077410",
+            "0x2007d534"
+          ],
+          "requests": [
+            "0x62"
+          ],
+          "log": [],
+          "final_ui": "0x1",
+          "final_flag": 1,
+          "final_recording": 0
+        },
+        "sd_zero": {
+          "entry": "0x2007f624",
+          "ui": "0x1",
+          "flag": 0,
+          "recording": 0,
+          "mode": "0x0",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              0
+            ]
+          ],
+          "events": [
+            "0x2007facc"
+          ],
+          "requests": [
+            "0x62"
+          ],
+          "log": [],
+          "final_ui": "0x1",
+          "final_flag": 0,
+          "final_recording": 0
+        },
+        "sd_one": {
+          "entry": "0x2007f624",
+          "ui": "0x1",
+          "flag": 1,
+          "recording": 0,
+          "mode": "0x0",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              1
+            ]
+          ],
+          "events": [
+            "0x2007facc"
+          ],
+          "requests": [
+            "0x62"
+          ],
+          "log": [],
+          "final_ui": "0x1",
+          "final_flag": 1,
+          "final_recording": 0
+        },
+        "sd_index_failure": {
+          "entry": "0x2007f624",
+          "ui": "0x1",
+          "flag": 0,
+          "recording": 0,
+          "mode": "0x0",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 0,
+          "writes": [
+            [
+              "0x2007fad8",
+              0
+            ]
+          ],
+          "events": [
+            "0x2007facc"
+          ],
+          "requests": [
+            "0x62"
+          ],
+          "log": [],
+          "final_ui": "0x1",
+          "final_flag": 0,
+          "final_recording": 0
+        }
+      }
+    },
+    "observer": {
+      "sha256": "aeb54b7c7dbcd8f6161a51387aa6a571414e3ba370ae8a6ae752762939d9f05c",
+      "literal_loads": {
+        "0x2007dcc0": "0x2007de44",
+        "0x2007defc": "0x2007dfa0",
+        "0x2007fad4": "0x2007fb7c",
+        "0x2023fad0": "0x2023fae8"
+      },
+      "protocol": {
+        "uart": 3,
+        "callback": "0x2007f8c8",
+        "parser": "0x2007f954",
+        "flag": "0x20434ded",
+        "payloads": 256,
+        "ack": "3e 01 02 03",
+        "split_positions": 4,
+        "bad_xor_rejected": true,
+        "consecutive_flags": [
+          1,
+          0
+        ],
+        "parser_dispatches": [],
+        "status": [
+          {
+            "initial": 1,
+            "field": 76799,
+            "reply": "3e 02 04 01 07"
+          },
+          {
+            "initial": 1,
+            "field": 76800,
+            "reply": "3e 02 04 03 05"
+          },
+          {
+            "initial": 0,
+            "field": 76800,
+            "reply": "3e 02 04 02 04"
+          }
+        ]
+      },
+      "cases": {
+        "start": {
+          "entry": "0x2007dfb4",
+          "ui": "0x1",
+          "flag": 1,
+          "recording": 0,
+          "mode": "0x62",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              1
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x2007dea0",
+            "0x2007dc94",
+            "0x2007e160",
+            "0x2007dc98"
+          ],
+          "requests": [
+            "0x60"
+          ],
+          "log": [],
+          "final_ui": "0x1",
+          "final_flag": 1,
+          "final_recording": 1
+        },
+        "stop": {
+          "entry": "0x2007dfb4",
+          "ui": "0x1",
+          "flag": 0,
+          "recording": 1,
+          "mode": "0x60",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              0
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x2007dea0",
+            "0x2007de5c",
+            "0x20077410"
+          ],
+          "requests": [
+            "0x62",
+            "0x0"
+          ],
+          "log": [],
+          "final_ui": "0x1c",
+          "final_flag": 0,
+          "final_recording": 0
+        },
+        "conflicting_record_state": {
+          "entry": "0x2007dfb4",
+          "ui": "0x1",
+          "flag": 0,
+          "recording": 1,
+          "mode": "0x40",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              0
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x2007dea0",
+            "0x2007de5c",
+            "0x20077410"
+          ],
+          "requests": [
+            "0x62",
+            "0x0"
+          ],
+          "log": [],
+          "final_ui": "0x1c",
+          "final_flag": 0,
+          "final_recording": 0
+        },
+        "keep_recording": {
+          "entry": "0x2007dfb4",
+          "ui": "0x1",
+          "flag": 1,
+          "recording": 1,
+          "mode": "0x60",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              1
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x2007dea0"
+          ],
+          "requests": [],
+          "log": [],
+          "final_ui": "0x1",
+          "final_flag": 1,
+          "final_recording": 1
+        },
+        "stay_stopped": {
+          "entry": "0x2007dfb4",
+          "ui": "0x1",
+          "flag": 0,
+          "recording": 0,
+          "mode": "0x62",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              0
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x2007dea0"
+          ],
+          "requests": [],
+          "log": [],
+          "final_ui": "0x1",
+          "final_flag": 0,
+          "final_recording": 0
+        },
+        "failed_storage_check": {
+          "entry": "0x2007dfb4",
+          "ui": "0x1",
+          "flag": 1,
+          "recording": 0,
+          "mode": "0x62",
+          "file_type": 2,
+          "storage_check": 0,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              1
+            ],
+            [
+              "0x2007dcc4",
+              0
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x2007dea0",
+            "0x2007dc94",
+            "0x2007e160",
+            "0x2007dc98"
+          ],
+          "requests": [],
+          "log": [],
+          "final_ui": "0x1",
+          "final_flag": 0,
+          "final_recording": 0
+        },
+        "during_playback": {
+          "entry": "0x2007dfb4",
+          "ui": "0x1",
+          "flag": 1,
+          "recording": 0,
+          "mode": "0x40",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              1
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x2007dea0",
+            "0x2007dc94",
+            "0x2007e160"
+          ],
+          "requests": [],
+          "log": [],
+          "final_ui": "0x1",
+          "final_flag": 1,
+          "final_recording": 0
+        },
+        "zero_during_playback": {
+          "entry": "0x2007dfb4",
+          "ui": "0x1",
+          "flag": 0,
+          "recording": 0,
+          "mode": "0x40",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              0
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x2007dea0"
+          ],
+          "requests": [],
+          "log": [],
+          "final_ui": "0x1",
+          "final_flag": 0,
+          "final_recording": 0
+        },
+        "idle_zero": {
+          "entry": "0x2023fad0",
+          "ui": "0x1c",
+          "flag": 0,
+          "recording": 0,
+          "mode": "0x0",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              0
+            ]
+          ],
+          "events": [
+            "0x2007facc"
+          ],
+          "requests": [],
+          "log": [],
+          "final_ui": "0x1c",
+          "final_flag": 0,
+          "final_recording": 0
+        },
+        "idle_one": {
+          "entry": "0x2023fad0",
+          "ui": "0x1c",
+          "flag": 1,
+          "recording": 0,
+          "mode": "0x0",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              1
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x20077410",
+            "0x2007d534",
+            "0x2007e06c",
+            "0x2007e0f8"
+          ],
+          "requests": [
+            "0x62",
+            "0x0",
+            "0x40"
+          ],
+          "log": [
+            [
+              70,
+              0
+            ],
+            [
+              71,
+              64
+            ],
+            [
+              7,
+              1
+            ]
+          ],
+          "final_ui": "0x1",
+          "final_flag": 1,
+          "final_recording": 0
+        },
+        "idle_recording": {
+          "entry": "0x2023fad0",
+          "ui": "0x1c",
+          "flag": 1,
+          "recording": 1,
+          "mode": "0x0",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              1
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x20077410",
+            "0x2007d534",
+            "0x2007e06c"
+          ],
+          "requests": [
+            "0x62"
+          ],
+          "log": [
+            [
+              2,
+              1
+            ]
+          ],
+          "final_ui": "0x1",
+          "final_flag": 1,
+          "final_recording": 1
+        },
+        "idle_bad_type": {
+          "entry": "0x2023fad0",
+          "ui": "0x1c",
+          "flag": 1,
+          "recording": 0,
+          "mode": "0x0",
+          "file_type": 1,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              1
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x20077410",
+            "0x2007d534",
+            "0x2007e06c"
+          ],
+          "requests": [
+            "0x62"
+          ],
+          "log": [
+            [
+              5,
+              1
+            ]
+          ],
+          "final_ui": "0x1",
+          "final_flag": 1,
+          "final_recording": 0
+        },
+        "idle_index_failure": {
+          "entry": "0x2023fad0",
+          "ui": "0x1c",
+          "flag": 1,
+          "recording": 0,
+          "mode": "0x0",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 0,
+          "writes": [
+            [
+              "0x2007fad8",
+              1
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x20077410",
+            "0x2007d534",
+            "0x2007e06c"
+          ],
+          "requests": [
+            "0x62"
+          ],
+          "log": [
+            [
+              3,
+              0
+            ]
+          ],
+          "final_ui": "0x1",
+          "final_flag": 1,
+          "final_recording": 0
+        },
+        "sd_zero": {
+          "entry": "0x2007f624",
+          "ui": "0x1",
+          "flag": 0,
+          "recording": 0,
+          "mode": "0x0",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              0
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x2007e078",
+            "0x2007e0f8"
+          ],
+          "requests": [
+            "0x62",
+            "0x0",
+            "0x40"
+          ],
+          "log": [
+            [
+              70,
+              0
+            ],
+            [
+              71,
+              64
+            ],
+            [
+              7,
+              1
+            ]
+          ],
+          "final_ui": "0x1",
+          "final_flag": 0,
+          "final_recording": 0
+        },
+        "sd_one": {
+          "entry": "0x2007f624",
+          "ui": "0x1",
+          "flag": 1,
+          "recording": 0,
+          "mode": "0x0",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 1,
+          "writes": [
+            [
+              "0x2007fad8",
+              1
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x2007e078",
+            "0x2007e0f8"
+          ],
+          "requests": [
+            "0x62",
+            "0x0",
+            "0x40"
+          ],
+          "log": [
+            [
+              70,
+              0
+            ],
+            [
+              71,
+              64
+            ],
+            [
+              7,
+              1
+            ]
+          ],
+          "final_ui": "0x1",
+          "final_flag": 1,
+          "final_recording": 0
+        },
+        "sd_index_failure": {
+          "entry": "0x2007f624",
+          "ui": "0x1",
+          "flag": 0,
+          "recording": 0,
+          "mode": "0x0",
+          "file_type": 2,
+          "storage_check": 1,
+          "index_set": 0,
+          "writes": [
+            [
+              "0x2007fad8",
+              0
+            ]
+          ],
+          "events": [
+            "0x2007facc",
+            "0x2007e078"
+          ],
+          "requests": [
+            "0x62"
+          ],
+          "log": [
+            [
+              3,
+              0
+            ]
+          ],
+          "final_ui": "0x1",
+          "final_flag": 0,
+          "final_recording": 0
+        }
+      }
+    }
+  }
+}

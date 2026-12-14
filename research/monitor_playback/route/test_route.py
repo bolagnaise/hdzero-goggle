@@ -127,3 +127,44 @@ class RouteTest(unittest.TestCase):
         for bit in range(16):
             with self.assertRaises(ValueError):
                 decode_data(0xf2d0 ^ (1 << bit), inputs)
+
+    def test_recorder_uart(self):
+        evidence = Path(__file__).resolve().parents[1] / "evidence"
+        report = json.loads((evidence / "recorder-uart.json").read_text())
+        self.assertEqual(report["receiver"]["source_command"], ["3c 02 02 00 00", "3c 02 02 01 01"])
+        self.assertEqual(set(report["images"]), {"stock", "observer"})
+        for name, image in report["images"].items():
+            protocol = image["protocol"]
+            self.assertEqual((protocol["uart"], protocol["ack"]), (3, "3e 01 02 03"))
+            self.assertEqual(protocol["payloads"], 256)
+            self.assertTrue(protocol["bad_xor_rejected"])
+            self.assertEqual(protocol["parser_dispatches"], [])
+            self.assertEqual([s["reply"] for s in protocol["status"]],
+                             ["3e 02 04 01 07", "3e 02 04 03 05", "3e 02 04 02 04"])
+            cases = image["cases"]
+            for case in cases.values():
+                self.assertEqual(case["writes"][0], ["0x2007fad8", case["flag"]])
+            self.assertEqual(cases["start"]["requests"], ["0x60"])
+            self.assertEqual(cases["stop"]["requests"], ["0x62", "0x0"])
+            self.assertEqual(cases["failed_storage_check"]["final_flag"], 0)
+            self.assertEqual(cases["zero_during_playback"]["requests"], [])
+            self.assertEqual(cases["idle_zero"]["requests"], [])
+            self.assertEqual(cases["conflicting_record_state"]["final_ui"], "0x1c")
+            observer = name == "observer"
+            self.assertEqual(cases["during_playback"]["requests"], [] if observer else ["0x60"])
+            for key in ("sd_zero", "sd_one", "idle_one"):
+                self.assertEqual(cases[key]["requests"],
+                                 ["0x62", "0x0", "0x40"] if observer else ["0x62"])
+            for key in ("idle_bad_type", "idle_recording", "idle_index_failure", "sd_index_failure"):
+                self.assertNotIn("0x40", cases[key]["requests"])
+
+    def test_uart_replay_against_timing_clip(self):
+        evidence = Path(__file__).resolve().parents[1] / "evidence"
+        images = json.loads((evidence / "recorder-uart.json").read_text())["images"]
+        cases = images["observer"]["cases"]
+        records = json.loads((evidence / "timing-20261214/recorder-checks.json").read_text())
+        log = records["startup_records"]
+        for key, flag in (("sd_zero", 0), ("sd_one", 1)):
+            self.assertEqual(cases[key]["final_flag"], flag)
+            self.assertEqual(cases[key]["log"], [[70, 0], [71, 64], [7, 1]])
+            self.assertEqual(sum(log[i:i+3] == cases[key]["log"] for i in range(len(log))), 2)

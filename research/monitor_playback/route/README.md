@@ -38,3 +38,21 @@ python3 trace_bit1.py pinned-stock.v pinned-multilane-candidate.v \
 ```
 
 The stock FPGA image SHA-256 is `8a2e602f9f922af7dd293dcc37e1e20e8eece36bb010badef072603acabcdbdb`. The [installation record](../evidence/run-metadata.json) identifies the diagnostic image. A separate unpack without the fixed hash seed changed generated alias names and file digests. The original 108 replay results and the bit 1 bank and checks matched across both unpacks.
+
+## Reproduce the recorder UART trace
+
+[Replay results](../evidence/recorder-uart.json) · [Interpretation](../README.md#receiver-to-recorder-serial-command)
+
+Run from this directory with Unicorn 2.1.4 and trusted local images. Supply the decoded bench receiver, stock v1.2.0 recorder and the recorder with the timing-clip observer, in that order. The script checks selected receiver instructions and pins both ARM images by SHA-256. It runs offline without opening USB or a serial port.
+
+```sh
+uv run --no-project --with unicorn==2.1.4 python trace_recorder_uart.py \
+    physical-5680-decoded.bin stock/8339.img observer/8339.img > replay.json
+diff -u ../evidence/recorder-uart.json replay.json
+```
+
+The ARM load base is `0x1FFFB000`. The harness runs the UART 3 configuration copy and injects one byte per interrupt fragment. It runs the callback, receive queue, frame parser and reply builder. The transmit driver is intercepted at entry. The protocol checks cover every payload byte, all four internal splits of the flag-1 frame, a bad checksum, consecutive commands and three synthetic filesystem status cases.
+
+Each of the 16 scenarios per image starts fresh. The harness registers the timer callbacks, initializes the UI table and then exercises one callback or the SD-ready call site. It models the UI in state 1 for the record and SD cases and state `0x1C` for the idle cases. The separate storage status word starts at zero to exclude a competing stop condition. File index selection normally succeeds and metadata type defaults to 2. Configuration byte `+0x0D` is 1 to skip an optional `0x63` request.
+
+The script intercepts the media dispatcher at `0x20022D60`, records its argument and returns success. It captures probe logging arguments before file I/O. Storage, UI services, time and peripherals are simulated. The callbacks run separately without real scheduling. The report records requested modes, selected execution addresses, flag writes and final control bytes. It cannot establish physical UART delivery, decoder completion, video output or FPGA reception. The standard unit tests compare the saved replay with both sets of startup log records without requiring Unicorn or firmware.

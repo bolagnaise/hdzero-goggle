@@ -140,7 +140,7 @@ The bench receiver routine at `0x61D2` saves its argument in XRAM `0x0779`. It r
 
 The four source transitions at `0x62F7`, `0x6312`, `0x632E` and `0x634A` all call this routine with 1 before selecting states 0, 2, 1 and 3 respectively. In states 2 and 3, two paths through `0x6535` and `0x6559` check helper `0x6366`. After a table check, it looks for `0x1E` from either of two status reads. Success leads to `0x63AE` or `0x63CA`, which request zero if the saved flag was set. States 0 and 1 use separate checks. This fits a source transition override. The bit alone cannot identify RF lock, an SD card or a playback request.
 
-There is a separate lead upstream. Before the FPGA write, the same routine calls `0x8D1C` with the opposite flag. The serial sender at `0x8C61` frames the three bytes with a `0x3C` prefix and XOR checksum. The resulting frames are `3C 02 02 00 00` when asserting the override and `3C 02 02 01 01` when releasing it. The destination and its response are unverified. Changing the receiver routine would affect more than the FPGA bit.
+There is a separate lead upstream. Before the FPGA write, the same routine calls `0x8D1C` with the opposite flag. The serial sender at `0x8C61` frames the three bytes with a `0x3C` prefix and XOR checksum. The resulting frames are `3C 02 02 00 00` when asserting the override and `3C 02 02 01 01` when releasing it. The [recorder UART trace](#receiver-to-recorder-serial-command) follows both frames through the recorder and checks its reply. Changing the receiver routine would affect more than the FPGA bit.
 
 ### FPGA trace
 
@@ -165,6 +165,45 @@ The three early highs occurred between reads showing the override set in every b
 [Offline replay and trace](route/trace_bit1.py) · [Per-switch truth tables, firmware offsets and capture measurements](evidence/bit1-trace.json)
 
 Each FPGA model passed 78 receiver-write and USB-read pairs, including changes to the other controls, a different register and a wrong slave address. On the installed diagnostic model all 18 raw registers passed both low and high levels at both `0x00` and `0x02` (72 reads). The test uses inferred bus connections, stable modeled pin levels and a common sample clock. A controlled comparison would hold the source and receiver messages fixed while varying only the downstream override. To establish whether recorded pixels arrive, the physical recorder output still needs to be identified independently.
+
+## Receiver to recorder serial command
+
+**The DM5680T sends a recording request to UART 3 on the SigmaStar SSC8339D. Neither command directly enabled video output to the FPGA in the traced code.** The diagnostic can indirectly start playback when the receiver requests recording from idle. A separate SD-ready path requested playback with either flag.
+
+| Action at `0x61D2` | UART frame | Recorder request | Following FPGA write |
+| --- | --- | --- | --- |
+| Assert override | `3C 02 02 00 00` | Stop if recording | `0x64:0x8D ← 0x02` |
+| Release override | `3C 02 02 01 01` | Start if stopped and allowed | `0x64:0x8D ← 0x00` |
+
+The receiver calls `0x8D1C` to construct the command and `0x8C61` to frame it. The recorder configures UART 3 at `0x2007F8D0`. Callback `0x2007F8C8` queues bytes for parser `0x2007F954`. After the XOR check, `0x2007FAD8` stores the payload at `0x20434DED`. Both commands produce the same reply, `3E 01 02 03`, through `0x2007FC94 → 0x2007F940`. It acknowledges receipt only. The receiver reply handler at `0x8D78` has no type-2 action.
+
+**Reading the FPGA register cannot establish the last command.** At `0x8EC5` the receiver also compares type-4 storage status at `0x089F` with the previous value at `0x08FC`. On a change it sends 1 if status is 3 and source state `0x0761` is nonzero. Otherwise it sends 0 on that change. This path does not repeat the FPGA write. In replay the recorder handler at `0x2007FD7C` preserved status bit 0 and set bit 1 when a filesystem statistics field divided by 16 reached 4,800. Its units are unresolved.
+
+### What happens after receipt
+
+Four direct ARM literal loads of the request address appeared in both images. They lead to the parser store, a reset on a failed storage check, the recording timer and the idle timer. The scan cannot exclude computed or indirect accesses. Recording state is a separate byte at `0x20434DAD`.
+
+| Replayed condition | Stock recorder requests | Timing-clip observer requests |
+| --- | --- | --- |
+| Recording timer, stopped, flag 1 | `0x60` start recording | Same |
+| Recording timer, recording, flag 0 | `0x62 → 0x00` stop and return to idle | Same |
+| Playback selected, recording inactive, flag 1 | `0x60` | None, guard blocks start |
+| Playback selected, recording inactive, flag 0 | None | None |
+| Idle timer, flag 1, eligible file | `0x62` | `0x62 → 0x00 → 0x40` |
+| Idle timer, flag 0 | None | None |
+| SD-ready call site, eligible file, either flag | `0x62` | `0x62 → 0x00 → 0x40` |
+
+The recording timer at `0x2007DFB4` calls `0x2007DEA0` to compare the request with recording state. A failed storage check clears the request at `0x2007DCC4`. The observer guards the start routine at `0x2007E160` during playback mode `0x40`. A deliberately conflicting test with recording marked active during playback still took the stop path on flag 0. There is no evidence that this combination occurred on the monitor.
+
+The idle timer at `0x2023FAD0` can enter video state 1 through `0x20077410`. The observer hooks video startup at `0x2007D560` and separately hooks the SD-ready call at `0x2007F624`. After successful startup it checks for inactive recording, selects file index zero and checks file metadata. Active recording, failed index selection or a rejected file type prevented the playback request in the respective tests.
+
+### What this explains about the grey screen
+
+Both SD-ready replays produced the same observer log sequence, `[70,0] [71,64] [7,1]`. The [physical timing-clip log](evidence/timing-20261214/recorder-checks.json) contains that sequence twice. The recorder requested playback and reported success, and its pixel samples matched parts of the clip. The log cannot identify which startup hook ran or establish the UART flag. The [USB capture](evidence/timing-20261214/route-summary.json) still showed little activity on the RF-responsive inputs.
+
+The replay intercepts media dispatch and uses simulated service results. No UART wires or video clocks were measured. Forcing flag 1 could request recording and would leave the physical video path untested. The next useful check is whether the recorder enables its output pins and emits a pixel clock and sync during confirmed playback, then whether those signals reach the FPGA.
+
+[Replay data](evidence/recorder-uart.json) · [Replay script](route/trace_recorder_uart.py) · [Method and limits](route/README.md#reproduce-the-recorder-uart-trace)
 
 ## Inspect the evidence
 
