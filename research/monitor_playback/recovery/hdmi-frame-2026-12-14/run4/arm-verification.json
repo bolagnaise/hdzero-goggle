@@ -1,0 +1,59 @@
+{
+  "image_sha256": "4cfb7aaa99d68c3bc4a6fc2c05bb792484de4bfe442f4f06e6e739632b947204",
+  "cases": {
+    "playback_full_window": {
+      "frame_switches": 30,
+      "unmute_after_delays": 20,
+      "gop_writes": [
+        [
+          26,
+          "0x1f2c2800",
+          2
+        ],
+        [
+          32,
+          "0x1f2c2800",
+          3
+        ],
+        [
+          32,
+          "0x1f246a00",
+          16385
+        ],
+        [
+          38,
+          "0x1f246a00",
+          16384
+        ],
+        [
+          44,
+          "0x1f2c2800",
+          3
+        ],
+        [
+          44,
+          "0x1f246a00",
+          16385
+        ],
+        [
+          64,
+          "0x1f2c2800",
+          3
+        ],
+        [
+          64,
+          "0x1f246a00",
+          16385
+        ]
+      ],
+      "final_gop": [
+        "0x3",
+        "0x4001"
+      ]
+    },
+    "exit_inside_window": "exit during phase A or phase B writes both GOP halfwords back",
+    "exit_before_window": "no MVOP call, no GOP write",
+    "unaligned_frame_address": "no SetBaseAdd; census and restore still run"
+  },
+  "limits": "MVOP, GOP, PIP1 and the scheduler are not modelled; SetBaseAdd and SetBlackBG are intercepted."
+}
