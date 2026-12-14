@@ -53,3 +53,46 @@ Constraints:
 - If the result works, a usable version needs a trigger. With no recorder link, that
   would be a receiver-side control such as a menu item or button combination that
   toggles bit 0.
+
+## Build: receiver selector test
+
+`build.py` changes one byte in the controller image: the immediate at `0x6288`
+(`mov A,#02h` → `mov A,#01h`, encoded `0x04` → `0x80`). The routine at `0x61D2` writes this
+value to `0x64:0x8D` when its saved flag is set. In the 14 December route capture
+(`../selector-register-2026-12-09/usb-video-readback/route-state/timing-20261214-01`), that
+held for the whole no-RF playback boot: 6,661 consecutive reads of `0x02`. In live RF the
+register was cleared to `0x00` about 1.8 s after being set.
+
+With the patch, the no-lock state selects the FPGA's external pads with the bit-1 override
+clear. RF live view (`0x00`) and the startup write (`0x10`) are unchanged.
+
+| Image | SHA-256 |
+| --- | --- |
+| Backup | `fb35263f…` |
+| Candidate | `486bcbe9…` |
+| Sector 0, backup | `89bf8b70…` |
+| Sector 0, candidate | `1949d5b7…` |
+
+Only controller sector 0 differs.
+
+`install_receiver.py` writes controller sector 0 only:
+
+1. Reads all 1 MiB.
+2. Accepts only the backup or the candidate.
+3. Refuses if the FPGA selection shows the shared-select ID.
+4. Saves the pre-write flash.
+5. Writes and reads back every page.
+6. Checks the full flash hash.
+
+`--undo --confirm UNDO` restores the backup. `test_install_receiver.py` covers install,
+reinstall refusal, undo, unknown-flash refusal and unconfigured-FPGA refusal against
+simulated flash.
+
+The earlier FPGA replay (`../selector-register-2026-12-09/verification.json`) covers a
+write of `0x01`: selector latch 1, LCD gate 0.
+
+Expected effect when the transmitter is off: the LCD and HDMI show whatever drives the
+18 external pads, possibly the recorder's output and so the clip during playback. A
+black, grey or garbled screen would mean those pads are fed by something else or are
+idle. Source changes briefly pass through the no-lock state, so they may flash briefly.
+Not flashed.

@@ -1,0 +1,12 @@
+{
+  "backup_sha256": "fb35263f0bc62cc1a43889da4313af3ace756c086aad8ef69d4bc6ed515b4055",
+  "candidate_sha256": "486bcbe94114f533f273909e151342cbc26a29e1a69434143b790b765d0db073",
+  "changed_offset": "0x6288",
+  "decoded_old": "0x2",
+  "decoded_new": "0x1",
+  "encoded_old": "0x4",
+  "encoded_new": "0x80",
+  "sector0_backup_sha256": "89bf8b70361ccbf066cfe8cacd92ff58e5c6a7f22887a6342ac4b9bf530aca75",
+  "sector0_candidate_sha256": "1949d5b78c204037daf11866cb712fce96e7ec188d118e7f106aa950068a237c",
+  "effect": "No-RF-lock state writes 0x64:0x8D = 0x01 instead of 0x02 (external pads selected, bit-1 override clear). RF-lock state (0x00) and startup (0x10) unchanged."
+}
