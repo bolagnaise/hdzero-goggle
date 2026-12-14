@@ -1,0 +1,23 @@
+{
+  "image_sha256": "47dbe35e14b89daa1c92365d4e57c1f8fabfd710f468805602019c1dfab48000",
+  "cases": {
+    "playback_full_window": {
+      "records": 51,
+      "delays": 64,
+      "bg_writes": 44,
+      "first_write_after_delays": 20
+    },
+    "non_trigger_records": "logged once, no hold, no MMIO write",
+    "mode_exit_before_unmute": {
+      "delays": 10,
+      "records": 21
+    },
+    "recording_starts_mid_window": {
+      "delays": 30,
+      "bg_writes": 10
+    },
+    "not_in_playback": "snapshot 4 only, no write",
+    "pip1_output_null": "logged 0, no dereference"
+  },
+  "limits": "Logger, delay and MMIO are modelled; native DISP/MVOP behaviour is not."
+}
