@@ -1,0 +1,46 @@
+{
+  "stock_sha256": "ccae315a799a3f9ebc46ef0516585361a9b3daea7c0b6331eaba151220db80b9",
+  "observer_sha256": "aeb54b7c7dbcd8f6161a51387aa6a571414e3ba370ae8a6ae752762939d9f05c",
+  "image_sha256": "436aeaa88978222f7c2abb831e8e950d75189187de994e306006b3fc48c900fb",
+  "changes_relative_to_observer": [
+    [
+      "0x20070408",
+      4
+    ],
+    [
+      "0x2007e348",
+      24
+    ],
+    [
+      "0x2007e37c",
+      224
+    ],
+    [
+      "0x2007e0fc",
+      4
+    ]
+  ],
+  "log": "SD:\\PB.BIN 8-byte stage/value records",
+  "trigger": "stage 7 value 1 (playback request succeeded)",
+  "hold": "64 x delay(500)",
+  "hdmi": "before the playback request (mode idle): AHC_SetDisplayOutputDev(2, 0) at 0x2001E6C8; result stage 0xD0F0, output byte 0xD0F1",
+  "snapshots": {
+    "0": "64 steps left",
+    "1": "44",
+    "2": "24",
+    "3": "end or exit"
+  },
+  "record_stage": "0xD000 + 16*snapshot + field",
+  "fields": [
+    "iterations left",
+    "word 0x203390E4 (top byte = output byte 0x203390E7)",
+    "display configuration mode 0x20430AA4",
+    "PIP1 buffer Y address",
+    "MVOP state word 0x20490C14",
+    "GOP GWIN0 control 0x1F246A00",
+    "scaler input mux 0x1F243180",
+    "MVOP Y base low",
+    "MVOP Y base high",
+    "MVOP black-background byte"
+  ]
+}

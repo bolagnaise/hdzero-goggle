@@ -1,0 +1,10 @@
+{
+  "image_sha256": "436aeaa88978222f7c2abb831e8e950d75189187de994e306006b3fc48c900fb",
+  "cases": {
+    "accepted_playback": "mode 0 request, then AHC_SetDisplayOutputDev(2, 0) with mode idle, logs 0xD0F0=1 and 0xD0F1=5, then the stock 0x40 request (stage 0x47) and record (7, 1); 4 read-only snapshots; no MMIO writes",
+    "output_switch_refused": "result 0 and output byte 1 are logged; playback request still issued",
+    "playback_refused": "stock fallback to live mode 0x62; no hold",
+    "exit_during_hold": "end snapshot logged at exit"
+  },
+  "limits": "The SDK output switch, its HDMI initialiser, the media dispatcher and the display hardware are stubbed; this checks the patch control flow, register preservation and logging only."
+}
