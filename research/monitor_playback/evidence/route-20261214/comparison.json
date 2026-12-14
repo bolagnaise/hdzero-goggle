@@ -1,0 +1,268 @@
+{
+  "conditions": {
+    "sd_out": {
+      "rounds": 6727,
+      "first_sample_seconds": 0.006418,
+      "last_sample_seconds": 45.001157,
+      "settings_before": {
+        "brightness": 136,
+        "contrast": 86,
+        "saturation": 143,
+        "backlight": 20,
+        "cell_count": 1,
+        "warning_cell_voltage": 28,
+        "osd": 1,
+        "fpga_version": 44
+      },
+      "settings_after": {
+        "brightness": 136,
+        "contrast": 86,
+        "saturation": 143,
+        "backlight": 20,
+        "cell_count": 1,
+        "warning_cell_voltage": 28,
+        "osd": 1,
+        "fpga_version": 44
+      },
+      "marker_counts": {
+        "0x80": 5283,
+        "0x88": 1444
+      },
+      "route_raw_counts": {
+        "0x00": 6391,
+        "0x02": 268,
+        "0x10": 68
+      },
+      "route_raw_transitions": [
+        {
+          "seconds": 0.006418,
+          "raw": "0x10",
+          "selector": 0,
+          "lcd_gate": 1
+        },
+        {
+          "seconds": 0.496063,
+          "raw": "0x02",
+          "selector": 0,
+          "lcd_gate": 0
+        },
+        {
+          "seconds": 2.306353,
+          "raw": "0x00",
+          "selector": 0,
+          "lcd_gate": 0
+        }
+      ],
+      "route_latch_transitions": [
+        {
+          "seconds": 0.006418,
+          "raw": "0x10",
+          "selector": 0,
+          "lcd_gate": 1
+        },
+        {
+          "seconds": 0.496063,
+          "raw": "0x00",
+          "selector": 0,
+          "lcd_gate": 0
+        }
+      ],
+      "route_latch_counts_30_to_45_seconds": {
+        "0x00": 2234
+      },
+      "lane_high_fractions_30_to_45_seconds": {
+        "C1": 0.24798567591763654,
+        "D2": 0.2394807520143241,
+        "D1": 0.2358997314234557,
+        "E1": 0.2269471799462847,
+        "F2": 0.26768128916741274,
+        "F1": 0.26320501342882724,
+        "G1": 0.25156669650850494,
+        "E4": 0.7797672336615935,
+        "E3": 0.247538048343778,
+        "F4": 0.23992837958818264,
+        "F3": 0.24350940017905104,
+        "G3": 0.26040268456375837,
+        "H4": 0.7847874720357941,
+        "H3": 0.24787472035794184,
+        "H5": 0.22639821029082774,
+        "H6": 0.1906040268456376,
+        "C2": 0.4619516562220233,
+        "D3": 0.010295434198746643
+      },
+      "live_data_pins_active_by_second": [
+        0,
+        0,
+        0,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+      ],
+      "sustained_live_pin_activity_onset_second": 3
+    },
+    "sd_in": {
+      "rounds": 6733,
+      "first_sample_seconds": 0.006296,
+      "last_sample_seconds": 45.005788,
+      "settings_before": {
+        "brightness": 136,
+        "contrast": 86,
+        "saturation": 143,
+        "backlight": 20,
+        "cell_count": 1,
+        "warning_cell_voltage": 28,
+        "osd": 1,
+        "fpga_version": 44
+      },
+      "settings_after": {
+        "brightness": 136,
+        "contrast": 86,
+        "saturation": 143,
+        "backlight": 20,
+        "cell_count": 1,
+        "warning_cell_voltage": 28,
+        "osd": 1,
+        "fpga_version": 44
+      },
+      "marker_counts": {
+        "0x80": 5206,
+        "0x88": 1527
+      },
+      "route_raw_counts": {
+        "0x00": 6733
+      },
+      "route_raw_transitions": [
+        {
+          "seconds": 0.006296,
+          "raw": "0x00",
+          "selector": 0,
+          "lcd_gate": 0
+        }
+      ],
+      "route_latch_transitions": [
+        {
+          "seconds": 0.006296,
+          "raw": "0x00",
+          "selector": 0,
+          "lcd_gate": 0
+        }
+      ],
+      "route_latch_counts_30_to_45_seconds": {
+        "0x00": 2235
+      },
+      "lane_high_fractions_30_to_45_seconds": {
+        "C1": 0.2448522829006267,
+        "D2": 0.2403760071620412,
+        "D1": 0.20680393912264997,
+        "E1": 0.2694717994628469,
+        "F2": 0.29319606087735006,
+        "F1": 0.26991942703670546,
+        "G1": 0.26096687555953446,
+        "E4": 0.7785234899328859,
+        "E3": 0.25727069351230425,
+        "F4": 0.24921700223713647,
+        "F3": 0.23803131991051454,
+        "G3": 0.24295302013422818,
+        "H4": 0.7503355704697987,
+        "H3": 0.27740492170022374,
+        "H5": 0.28008948545861295,
+        "H6": 0.14496644295302014,
+        "C2": 0.46129753914988814,
+        "D3": 0.008053691275167786
+      },
+      "live_data_pins_active_by_second": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        13,
+        14,
+        14,
+        14,
+        14,
+        13,
+        14,
+        14,
+        14,
+        13,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        13,
+        14,
+        14,
+        13,
+        14,
+        14,
+        14,
+        14,
+        14,
+        13,
+        14,
+        13,
+        14,
+        14,
+        14,
+        14,
+        13,
+        14,
+        14,
+        13,
+        14
+      ],
+      "sustained_live_pin_activity_onset_second": 0
+    }
+  },
+  "post_boot_settings_match": true,
+  "live_data_activity_criterion": "At least 10 of 14 previously validated data pins sample high at least 10% in two consecutive one-second bins.",
+  "steady_interval_seconds": [
+    30,
+    45
+  ]
+}

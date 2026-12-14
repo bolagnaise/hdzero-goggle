@@ -84,6 +84,30 @@ The table gives the percentage of high reads starting 20 seconds into each respe
 
 The same-boot transmitter check establishes which sampled inputs respond to the live source on this unit. The timing-clip run did not show comparable data activity or a recorder-matched pattern. These measurements leave the recorder-to-FPGA route and the reason the SD-in boot showed no camera image unresolved. [SD-in capture](evidence/rf-sd-in.csv) · [Visible-feed capture](evidence/rf-visible.csv) · [Transmitter-off capture](evidence/rf-transmitter-off.csv) · [Steady-state summary](evidence/rf-steady-state.json)
 
+## RF AUTO with selector and gate readback, 14 December 2026
+
+The operator saw a live picture in all three 45-second captures with the same transmitter setup. The first session was already displaying video when sampling began. The operator confirmed the card was present at power-on. The next two sessions started with the monitor powered down between card changes. Each run used the [USB watcher](route/watch_route_boot.py) with the installed 18-input diagnostic. No new firmware was installed.
+
+| Capture | Complete rounds | First observed open LCD gate | First sustained RF activity bin | High fractions across the 14 data pads, seconds 30–45 |
+| --- | ---: | ---: | --- | ---: |
+| [SD in, already running](evidence/route-20261214/sd-in.json) | 6,733 | Open throughout | Active at start | 14.50–29.32% |
+| [SD out, fresh boot](evidence/route-20261214/sd-out.json) | 6,727 | 0.496 s | 3–4 s | 19.06–26.77% |
+| [SD in, fresh boot](evidence/route-20261214/sd-in-boot.json) | 6,694 | 0.151 s | 2–3 s | 18.50–28.23% |
+
+All 20,154 selector samples indicated external input. Both fresh boots returned `0x10`, then `0x02`, then `0x00`. The LCD gate opened on the first transition. Bit 1 cleared about 1.81 seconds later in both runs. Its function remains unknown. Times are relative to capture start, which depends on USB connection and FPGA readiness. The different timestamps alone cannot show that the SD card changed boot speed.
+
+The route byte was `0x00` throughout the final 15 seconds of all runs. All 14 RF-responsive inputs were active in that window. The marker and lane bytes were valid throughout, FPGA version stayed at `0x2C`, and settings matched across runs. The earlier blank picture with the SD card installed did not recur. Card presence alone was insufficient to reproduce the fault. The earlier failed run lacks route samples, so the selector and LCD gate states during that failure remain unknown. Card contents and recorder activity were not independently measured in these three USB runs.
+
+[Fresh-boot comparison](evidence/route-20261214/boot-comparison.json) · [Already-running SD-in comparison](evidence/route-20261214/comparison.json)
+
+The published captures replace host USB session IDs with distinct labels. An initial capture with an uncertain card label was excluded. To reproduce both comparisons from this directory, run the following commands.
+
+```sh
+runs=evidence/route-20261214
+python3 route/analyze_route_capture.py "$runs/sd-out.json" "$runs/sd-in-boot.json" | diff - "$runs/boot-comparison.json"
+python3 route/analyze_route_capture.py "$runs/sd-out.json" "$runs/sd-in.json" | diff - "$runs/comparison.json"
+```
+
 ## Inspect the evidence
 
 Each CSV row gives elapsed seconds from the start of that run, the pin or marker, the I²C register, and the raw byte. The per-pin summary uses samples starting four seconds into each run. Settings read as zero early in startup and later returned to their matching post-boot values in the timing and no-clip runs. [Run metadata](evidence/run-metadata.json) · [Computed pin summary](evidence/pin-summary.json)
