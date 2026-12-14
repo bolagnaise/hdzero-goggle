@@ -201,9 +201,67 @@ The idle timer at `0x2023FAD0` can enter video state 1 through `0x20077410`. The
 
 Both SD-ready replays produced the same observer log sequence, `[70,0] [71,64] [7,1]`. The [physical timing-clip log](evidence/timing-20261214/recorder-checks.json) contains that sequence twice. The recorder requested playback and reported success, and its pixel samples matched parts of the clip. The log cannot identify which startup hook ran or establish the UART flag. The [USB capture](evidence/timing-20261214/route-summary.json) still showed little activity on the RF-responsive inputs.
 
-The replay intercepts media dispatch and uses simulated service results. No UART wires or video clocks were measured. Forcing flag 1 could request recording and would leave the physical video path untested. The next useful check is whether the recorder enables its output pins and emits a pixel clock and sync during confirmed playback, then whether those signals reach the FPGA.
+The replay intercepts media dispatch and uses simulated service results. No UART wires or video clocks were measured. Forcing flag 1 could request recording and would leave the physical video path untested. The [output and clock trace](#recorder-output-and-fpga-input-clock) follows the startup configuration and FPGA capture path.
 
 [Replay data](evidence/recorder-uart.json) · [Replay script](route/trace_recorder_uart.py) · [Method and limits](route/README.md#reproduce-the-recorder-uart-trace)
+
+## Recorder output and FPGA input clock
+
+**The recorder decoded parts of the timing clip. We still have no evidence of those pixels crossing the board to the FPGA.** The recorder startup code requests 720p60. The FPGA takes its video capture clock from ball L5, which the installed USB diagnostic does not sample. The two sampled control pins also show activity without a clip.
+
+[Output trace and seven capture summaries](evidence/output-trace.json) · [Offline replay](route/trace_output.py) · [Reproduction and limitations](route/README.md#reproduce-the-output-and-clock-trace)
+
+### What the SSC8339D programs
+
+In both stock v1.2.0 and the timing-clip observer, the boot call at `0x2006CC9C` enters `0x200877B0`. The firmware enumerates CCIR601 and parallel RGB, then selects the HX8394 descriptor at `0x20419C58`. Its getter at `0x20242150` returns `0x2041955C`. The firmware prints “Parallel RGB interface” for that configuration's type 3 at `0x2008713C`.
+
+The first call runs the descriptor's initialization callback at `0x20242218`. Routine `0x20242168` sets the working dimensions to 1280 × 720. Two different timing setups follow in the replay.
+
+1. The serial display routine at `0x201DBA00` uses a 720 × 1280 profile at `0x20419CEC`. The serial block ends with 2,160 packet bytes in the low 14 bits of `0x1F34421C`, 1,280 rows at `0x1F34422C` and mode 1 at `0x1F344214`. The replay intercepts 19 display command calls.
+2. The type 3 path then calls `0x201E2BAC` with **74,250,000 Hz**. It overwrites the shared timing registers at `0x1F2C4490/94` from 470 and 1,280 to 1,280 and 720. The separate serial row register still holds 1,280. A repeat call skips the command sequence and repeats the parallel clock and timing setup.
+
+| Final replay values | Horizontal | Vertical |
+| --- | ---: | ---: |
+| Active | 1,280 pixels | 720 lines |
+| Start offset | 260 clocks | 25 lines |
+| Total blanking | 370 clocks | 30 lines |
+| Sync width | 40 clocks (0.539 µs) | 5 lines (111.1 µs) |
+| Total | 1,650 clocks | 750 lines |
+| Nominal rate | 45 kHz | 60 Hz |
+
+The rate calculation divides the requested clock by 1,650 and then by 750. See [SigmaStar's timing definitions](https://wx.comake.online/doc/doc/SigmaStarDocs-SSD220-SIGMASTAR-202305231834/customer/AIOT/Ikayaki/Development/screenpara_en.html) for the convention. That related platform guide cannot establish the SSC8339D pinout. The timing helpers at `0x201E2650` and `0x201E25D0` pack the widths as `0x0528` at `0x1F2C4458`. Clock halfwords at `0x1F206720/24` end at `0x8BA0/0x002E`. The pad setup at `0x201E27D0` takes argument 20 and leaves `0x0010` at `0x1F203C50` in the zero-initialized model.
+
+The differing profiles warrant a physical check. Neither the panel name nor these writes establish which pins drive the board, whether the clock locks, or whether playback keeps the startup settings. An earlier physical probe in playback mode `0x40` logged 1280 × 720 and the initialized flag. A separate probe in mode `0x62` logged the HX8394 pointer and type 3. The [December timing run](evidence/timing-20261214/recorder-checks.json) recorded clip samples inside the recorder without a live dump of these timing registers.
+
+### Where the FPGA captures video
+
+Both FPGA images have the same traced clock path. L5 (`IOB27A`, `GCLKT_5`) feeds `R55C27_IBUF_A`. LUT `R31C28_F1` XORs that input with `R14C45_Q0`. The result travels through clock spine 27 to port A of `BSRAM_42` and clocks all 16 data input registers and the two control registers. In receiver-bus replay, **register 0x8C bit 0** at address `0x64` selects clock inversion. Writing `0x8D = 0x02` leaves this latch unchanged. No physical polarity change was attempted.
+
+| External ball | USB register | Traced use with external source selected |
+| --- | --- | --- |
+| L5 | None | Clock for input registers and RAM port A |
+| C2 | `0xD0` | Registered at `R52C46_Q1`, drives RAM clock enable A |
+| D3 | `0xD1` | Registered at `R52C47_Q0`, delayed at `R52C40_Q3` |
+
+C2 qualifies capture. D3 is a candidate for vertical timing. No dedicated horizontal sync input was identified. Neither the FPGA netlist nor the board photos establish continuity to the SigmaStar output.
+
+### Can the sampled controls identify playback?
+
+The table uses seconds 4–45 of each saved run. A phase score of 1 means all D3 high samples fall at the same point in a repeating cycle. A score near zero indicates little net alignment. The last two columns count short gaps between D3 highs consistent with each rate. A gap can fit both.
+
+| Run | C2 high | D3 high / reads | 90 Hz phase score | 90 Hz gaps | 60 Hz gaps |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Visible RF, SD in | 47.1% | 37 / 6,105 | 0.9998 | 23/23 | 16/23 |
+| Visible RF, SD out | 46.8% | 56 / 6,134 | 0.9998 | 45/45 | 17/45 |
+| Grey screen, timing clip | 55.0% | 40 / 6,130 | 0.1265 | 6/24 | 17/24 |
+| Earlier timing clip | 56.6% | 28 / 6,380 | 0.0863 | 3/14 | 10/14 |
+| No clip | 57.0% | 54 / 6,293 | 0.1604 | 9/43 | 26/43 |
+| Transmitter off | 55.3% | 48 / 6,393 | 0.0147 | 13/36 | 23/36 |
+| Earlier RF startup, picture appeared mid-run | 49.7% | 46 / 6,400 | 0.6521 | 25/28 | 11/28 |
+
+The two visible boots show strong 90 Hz alignment on D3 highs. Their complete D3 polling schedules score below 0.003 at 90 Hz. The grey-screen run lacks that alignment, and its 60 Hz-compatible gaps also occur without playback. During seconds 30–45 the 14 RF-responsive data pins sampled high only 0.04–0.36% of the time during playback, versus 18.50–28.23% with visible RF and the card in. The USB samples cannot resolve pulse widths, establish the exact frequency or distinguish a blank raster from a different source.
+
+**The next measurement should test timing and content together.** Count L5 edges against an independent reference, measure C2 active lengths and D3 spacing in that clock domain, and latch a signature of the 16 data bits for each frame. Compare the known clip against no-clip and visible-RF controls. A clock alone could belong to another source. If the clip signature is absent at the FPGA, a simultaneous measurement at a verified recorder output is needed to distinguish missing output from a routing problem.
 
 ## Inspect the evidence
 

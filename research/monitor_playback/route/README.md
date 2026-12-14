@@ -56,3 +56,24 @@ The ARM load base is `0x1FFFB000`. The harness runs the UART 3 configuration cop
 Each of the 16 scenarios per image starts fresh. The harness registers the timer callbacks, initializes the UI table and then exercises one callback or the SD-ready call site. It models the UI in state 1 for the record and SD cases and state `0x1C` for the idle cases. The separate storage status word starts at zero to exclude a competing stop condition. File index selection normally succeeds and metadata type defaults to 2. Configuration byte `+0x0D` is 1 to skip an optional `0x63` request.
 
 The script intercepts the media dispatcher at `0x20022D60`, records its argument and returns success. It captures probe logging arguments before file I/O. Storage, UI services, time and peripherals are simulated. The callbacks run separately without real scheduling. The report records requested modes, selected execution addresses, flag writes and final control bytes. It cannot establish physical UART delivery, decoder completion, video output or FPGA reception. The standard unit tests compare the saved replay with both sets of startup log records without requiring Unicorn or firmware.
+
+## Reproduce the output and clock trace
+
+[Findings](../README.md#recorder-output-and-fpga-input-clock) · [Results](../evidence/output-trace.json)
+
+From this directory, run `python3 -m unittest -v test_route` to recompute the seven USB comparisons, check the saved register and clock results, and test timestamp, window and harmonic edge cases. This requires no firmware or hardware.
+
+For full offline replay use the two recorder images from the UART trace, both pinned FPGA unpacks from the bit 1 trace with matching same-stem `.cst` files, and the two archived SD probe logs. The script checks the input images, Verilog and logs by SHA-256. These private inputs are excluded from the repository.
+
+```sh
+uv run --no-project --with apycula==0.36 --with unicorn==2.1.4 python trace_output.py \
+    stock/8339.img observer/8339.img pinned-stock.v pinned-multilane-candidate.v \
+    panel-init/sd-PB.BIN mvop-enable/sd-PB.BIN > output.json
+diff -u ../evidence/output-trace.json output.json
+```
+
+The ARM replay begins at `0x200877B0` with zero-filled peripheral memory. GPIO services, delays, logging and display command transfers are intercepted. Returning either 0 or 1 from the command stubs produced the same setup trace. Cold and repeat calls produced 105 and 45 peripheral writes respectively. Each saved cold write gives instruction address, destination address, byte width and value. The separate historical records are little-endian tag/value pairs from physical runs. The emulation does not model peripheral responses or run a decoder.
+
+The FPGA trace expands macros on both sides of assignments and resolves RAM aliases with the GW2A-18C device database. It checks the UBGA324 constraints, LUT truth tables, common input clock and six modeled bus writes per image. It cannot identify the chip driving a physical net.
+
+The USB comparison uses host reply timestamps in the interval [4, 45) seconds. For rate f the phase score is the magnitude of the mean of exp(2πift) at the sample times t. The report includes both D3 high samples and all D3 reads. Short gaps are consecutive high samples less than one second apart, counted as matches within 300 µs of an integer number of periods. The 90 Hz comparison was chosen after exploring the data. These descriptive checks are sensitive to missed pulses, jitter and harmonics. They cannot measure the pixel clock.

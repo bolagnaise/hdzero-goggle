@@ -168,3 +168,45 @@ class RouteTest(unittest.TestCase):
             self.assertEqual(cases[key]["final_flag"], flag)
             self.assertEqual(cases[key]["log"], [[70, 0], [71, 64], [7, 1]])
             self.assertEqual(sum(log[i:i+3] == cases[key]["log"] for i in range(len(log))), 2)
+
+    def test_output_trace(self):
+        from trace_output import EVIDENCE, captures as output_captures
+
+        report = json.loads((EVIDENCE / "output-trace.json").read_text())
+        self.assertEqual(report["usb"], output_captures())
+        self.assertEqual(report["fpga"]["stock"], report["fpga"]["diagnostic"])
+        fpga = report["fpga"]["stock"]
+        self.assertEqual(fpga["clock_input"], ["IOB27A", ["GCLKT_5"]])
+        self.assertEqual(len(set(fpga["data_flops"].values())), 16)
+        self.assertEqual(fpga["clock_lut"], "0x55aa")
+        state = 0
+        for addr, reg, value, got in fpga["write_tests"]:
+            if (addr, reg) == (0x64, 0x8c):
+                state = value & 1
+            self.assertEqual(got, state)
+        rec = report["recorder"]
+        for addr, values in {"0x1f2c4490": [470, 1280], "0x1f2c4494": [1280, 720],
+                             "0x1f34422c": [1280], "0x1f2c4458": [1024, 1049, 1064, 1320]}.items():
+            self.assertEqual([v for _, a, _, v in rec["writes"] if a == addr], values)
+        self.assertEqual(rec["line_total"] * rec["frame_total"] * 60, rec["pixel_clock_request_hz"])
+        self.assertEqual(rec["nominal_line_hz"], 45000)
+        self.assertEqual(rec["nominal_frame_hz"], 60)
+
+    def test_sync_sampling_limits(self):
+        from trace_output import phase, summarize as sync_summary
+
+        self.assertIsNone(phase([], 90))
+        self.assertEqual(phase([i/360 for i in range(4)], 90), 0)
+        # The same sparse samples can fit harmonics of the observed rate.
+        highs = [4 + i/90 for i in range(6)]
+        self.assertEqual(phase(highs, 90), 1)
+        self.assertEqual(phase(highs, 180), 1)
+        samples = [(3.999, 128)] + [(t, 128) for t in highs] + [(5.5, 128), (45, 128)]
+        result = sync_summary([], samples)
+        self.assertEqual(result["d3_high"], 7)
+        self.assertEqual(result["gaps_under_1s"], 5)
+        self.assertEqual(result["90"]["short_gap_matches"], 5)
+        self.assertEqual(result["60"]["short_gap_matches"], 0)
+        for bad in ([(4, 1)], [(4, 0), (4, 128)], [(5, 0), (4, 0)]):
+            with self.assertRaises(ValueError):
+                sync_summary([], bad)
