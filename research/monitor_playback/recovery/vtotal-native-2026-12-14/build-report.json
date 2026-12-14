@@ -1,0 +1,43 @@
+{
+  "stock_sha256": "ccae315a799a3f9ebc46ef0516585361a9b3daea7c0b6331eaba151220db80b9",
+  "observer_sha256": "aeb54b7c7dbcd8f6161a51387aa6a571414e3ba370ae8a6ae752762939d9f05c",
+  "image_sha256": "855f6bb5ff15e312f7184b211bf0fb4c19e191a8d810fbfc97bb54b758d8feaf",
+  "changes_relative_to_observer": [
+    [
+      "0x20070408",
+      4
+    ],
+    [
+      "0x2007e348",
+      24
+    ],
+    [
+      "0x2007e37c",
+      296
+    ]
+  ],
+  "log": "SD:\\PB.BIN 8-byte stage/value records",
+  "trigger": "stage 7 value 1 (playback request succeeded)",
+  "hold": "64 x delay(500)",
+  "vtotal": "config+0x40 = 40 and native panel setup 0x200877B0 with 44 steps left; 30 and setup again with 14 left or on exit inside the window",
+  "snapshots": {
+    "0": "first iteration",
+    "1": "before the change",
+    "2": "after setting 40",
+    "3": "after restoring 30",
+    "4": "end or exit"
+  },
+  "record_stage": "0xD000 + 16*snapshot + field",
+  "fields": [
+    "iterations left",
+    "black-BG byte 0x1F2C1E48",
+    "MVOP state word 0x20490C14",
+    "DISP state +0xC",
+    "MVOP Y base low 0x1F2C1E84",
+    "vertical start 0x1F2C4448",
+    "config + 0x40 vertical blanking",
+    "PIP1 output next (+0x20 -> +0x98)",
+    "vertical blanking 0x1F2C444C",
+    "PIP1 state +0xC"
+  ]
+}

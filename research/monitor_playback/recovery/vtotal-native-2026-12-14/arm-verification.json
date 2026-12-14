@@ -1,0 +1,31 @@
+{
+  "image_sha256": "855f6bb5ff15e312f7184b211bf0fb4c19e191a8d810fbfc97bb54b758d8feaf",
+  "cases": {
+    "playback_full_window": {
+      "native_setup_calls_after_delays": [
+        20,
+        50
+      ],
+      "vblank_writes": [
+        [
+          40,
+          20
+        ],
+        [
+          30,
+          50
+        ]
+      ],
+      "final": 30
+    },
+    "exit_inside_window": {
+      "native_setup_calls_after_delays": [
+        20,
+        30
+      ],
+      "final": 30
+    },
+    "exit_before_window": "no native setup call, no write"
+  },
+  "limits": "Native panel setup runs with print and serial-command stubs; hardware timing is not modelled."
+}
