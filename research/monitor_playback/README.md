@@ -108,6 +108,27 @@ python3 route/analyze_route_capture.py "$runs/sd-out.json" "$runs/sd-in-boot.jso
 python3 route/analyze_route_capture.py "$runs/sd-out.json" "$runs/sd-in.json" | diff - "$runs/comparison.json"
 ```
 
+## Timing clip with selector and LCD gate readback
+
+On 14 December 2026 the operator saw a grey screen with the channel overlay on both attempts. The recorder delivered samples from the timing clip to its video consumer. The FPGA kept selecting its external video inputs, and the LCD gate stayed open after startup. The data pins remained quiet.
+
+The test used RF AUTO and the same timing clip as the earlier 18-input run. The clip hash and all 820 decoded reference frames matched. The first USB capture failed on a read. The retry captured 6,722 complete rounds over 45 seconds with a valid marker, stable settings and FPGA version `0x2C`. The table compares that retry with the earlier SD-in live boot.
+
+| Measurement | Timing clip, grey screen | Live RF, picture visible |
+| --- | ---: | ---: |
+| Selector bit 0 high | 0 of 6,722 | 0 of 6,694 |
+| First observed open LCD gate | 0.436 s | 0.151 s |
+| Raw register sequence | `0x10 → 0x02` | `0x10 → 0x02 → 0x00` |
+| High fractions across 14 RF-responsive pads, seconds 30–45 | 0.04–0.36% | 18.50–28.23% |
+
+The first 61 route samples had the gate closed. All 6,661 remaining samples had it open. Bit 1 remained set after the gate opened, unlike the live RF boot. Its function is unknown. The live source also differed between tests, so this bit cannot be attributed to playback alone. The longest gap between route reads was 11.21 ms. Brief changes between reads could have gone undetected.
+
+The SD logs appended two successful filename lookups and two blocks of 64 valid samples. In the second block, 10 samples matched the timing clip at positions where the unmodified recording differed. Those matches covered both early repetitions of the opening. The first disagreement with the expected frame ordinal occurred at claim 89 in each block. The continuous match through claim 81 was too short for the four-run timing check. None of the 18 inputs matched the full eight-run pattern. The recorder and USB traces have no common frame timestamp.
+
+The evidence points away from sustained LCD masking. It leaves the physical recorder return path unresolved. The two original recordings and the movie index were restored and hash-verified. The USB session identifier was replaced with a label.
+
+[Timing USB capture](evidence/timing-20261214/playback.json) · [Route and lane summary](evidence/timing-20261214/route-summary.json) · [Recorder checks](evidence/timing-20261214/recorder-checks.json) · [Live RF comparison](evidence/route-20261214/boot-comparison.json)
+
 ## Inspect the evidence
 
 Each CSV row gives elapsed seconds from the start of that run, the pin or marker, the I²C register, and the raw byte. The per-pin summary uses samples starting four seconds into each run. Settings read as zero early in startup and later returned to their matching post-boot values in the timing and no-clip runs. [Run metadata](evidence/run-metadata.json) · [Computed pin summary](evidence/pin-summary.json)

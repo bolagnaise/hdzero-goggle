@@ -1,0 +1,132 @@
+{
+  "rounds": 6722,
+  "first_sample_seconds": 0.006506,
+  "last_sample_seconds": 45.001905,
+  "settings_before": {
+    "brightness": 136,
+    "contrast": 86,
+    "saturation": 143,
+    "backlight": 20,
+    "cell_count": 1,
+    "warning_cell_voltage": 28,
+    "osd": 1,
+    "fpga_version": 44
+  },
+  "settings_after": {
+    "brightness": 136,
+    "contrast": 86,
+    "saturation": 143,
+    "backlight": 20,
+    "cell_count": 1,
+    "warning_cell_voltage": 28,
+    "osd": 1,
+    "fpga_version": 44
+  },
+  "marker_counts": {
+    "0x80": 6716,
+    "0x88": 6
+  },
+  "route_raw_counts": {
+    "0x02": 6661,
+    "0x10": 61
+  },
+  "route_raw_transitions": [
+    {
+      "seconds": 0.006506,
+      "raw": "0x10",
+      "selector": 0,
+      "lcd_gate": 1
+    },
+    {
+      "seconds": 0.436308,
+      "raw": "0x02",
+      "selector": 0,
+      "lcd_gate": 0
+    }
+  ],
+  "route_latch_transitions": [
+    {
+      "seconds": 0.006506,
+      "raw": "0x10",
+      "selector": 0,
+      "lcd_gate": 1
+    },
+    {
+      "seconds": 0.436308,
+      "raw": "0x00",
+      "selector": 0,
+      "lcd_gate": 0
+    }
+  ],
+  "route_latch_counts_30_to_45_seconds": {
+    "0x00": 2242
+  },
+  "lane_high_fractions_30_to_45_seconds": {
+    "C1": 0.0013380909901873326,
+    "D2": 0.001784121320249777,
+    "D1": 0.001784121320249777,
+    "E1": 0.0013380909901873326,
+    "F2": 0.0026761819803746653,
+    "F1": 0.00044603033006244426,
+    "G1": 0.0013380909901873326,
+    "E4": 0.9977698483496877,
+    "E3": 0.0013380909901873326,
+    "F4": 0.0013380909901873326,
+    "F3": 0.001784121320249777,
+    "G3": 0.0026761819803746653,
+    "H4": 0.9964317573595004,
+    "H3": 0.0022311468094600626,
+    "H5": 0.0022311468094600626,
+    "H6": 0.0035698348951361,
+    "C2": 0.5220883534136547,
+    "D3": 0.00892458723784025
+  },
+  "live_data_pins_active_by_second": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "sustained_live_pin_activity_onset_second": null
+}

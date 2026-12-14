@@ -1,0 +1,1023 @@
+{
+  "timing_clip_sha256": "f3e19cd6288b8b1891a7d36626d6dcdfa206f81c2231d3706a97c3cc0bee8a1d",
+  "decoded_reference_frames": 820,
+  "attempts": [
+    "USB read error, excluded from USB analysis",
+    "Complete 45-second capture"
+  ],
+  "operator_report": "Grey screen with channel overlay, no recorded picture on either attempt.",
+  "new_log_bytes": {
+    "PX4.BIN": 9400,
+    "PB.BIN": 80,
+    "DS.BIN": 0
+  },
+  "startup_records": [
+    [
+      128,
+      1
+    ],
+    [
+      70,
+      0
+    ],
+    [
+      71,
+      64
+    ],
+    [
+      7,
+      1
+    ],
+    [
+      128,
+      1
+    ],
+    [
+      128,
+      1
+    ],
+    [
+      70,
+      0
+    ],
+    [
+      71,
+      64
+    ],
+    [
+      7,
+      1
+    ],
+    [
+      128,
+      1
+    ]
+  ],
+  "recorder": {
+    "decoder_parser_errors": [],
+    "sessions": [
+      {
+        "opened": 1,
+        "exact_samples": 30,
+        "exact_prefix_last_claim": 81,
+        "runs_verified": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "complete_fingerprint": false,
+        "valid_samples": 64,
+        "ordinal_checks": [
+          {
+            "claim": 1,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 9,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 17,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 25,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 33,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 41,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 49,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 57,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 65,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 73,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 81,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 89,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 97,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 105,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 113,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 121,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 129,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 137,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 145,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 153,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 161,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 169,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 177,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 185,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 193,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 201,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 209,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 217,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 225,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 233,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 241,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 249,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 257,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 265,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 273,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 281,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 289,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 297,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 305,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 313,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 321,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 329,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 337,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 345,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 353,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 361,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 369,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 377,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 385,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 393,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 401,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 409,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 417,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 425,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 433,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 441,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 449,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 457,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 465,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 473,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 481,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 489,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 497,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 505,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          }
+        ]
+      },
+      {
+        "opened": 1,
+        "exact_samples": 31,
+        "exact_prefix_last_claim": 81,
+        "runs_verified": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "complete_fingerprint": false,
+        "valid_samples": 64,
+        "ordinal_checks": [
+          {
+            "claim": 1,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 9,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 17,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 25,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 33,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 41,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 49,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 57,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 65,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 73,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 81,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 89,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 97,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 105,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 113,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 121,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 129,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 137,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 145,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 153,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 161,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 169,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 177,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 185,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 193,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 201,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 209,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 217,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 225,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 233,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 241,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 249,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": false,
+            "matches_opening": true,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 257,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 265,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 273,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 281,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 289,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 297,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 305,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 313,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 321,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 329,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 337,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 345,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 353,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 361,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 369,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 377,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 385,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 393,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 401,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 409,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 417,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 425,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 433,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 441,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 449,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 457,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 465,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": false,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 473,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 481,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 489,
+            "matches_timing_at_ordinal": false,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 497,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          },
+          {
+            "claim": 505,
+            "matches_timing_at_ordinal": true,
+            "matches_original_at_ordinal": true,
+            "matches_opening": false,
+            "appears_anywhere_in_timing": true
+          }
+        ]
+      }
+    ],
+    "complete_fingerprint": false
+  },
+  "usb_full_pattern_results": {
+    "C1": "no timing fingerprint match",
+    "D2": "no timing fingerprint match",
+    "D1": "no timing fingerprint match",
+    "E1": "no timing fingerprint match",
+    "F2": "no timing fingerprint match",
+    "F1": "no timing fingerprint match",
+    "G1": "no timing fingerprint match",
+    "E4": "no timing fingerprint match",
+    "E3": "no timing fingerprint match",
+    "F4": "no timing fingerprint match",
+    "F3": "no timing fingerprint match",
+    "G3": "no timing fingerprint match",
+    "H4": "no timing fingerprint match",
+    "H3": "no timing fingerprint match",
+    "H5": "no timing fingerprint match",
+    "H6": "no timing fingerprint match",
+    "C2": "no timing fingerprint match",
+    "D3": "no timing fingerprint match"
+  },
+  "recorder_prefix_test": {
+    "status": "recorder prefix too short for comparison",
+    "last_exact_claim": 81
+  },
+  "original_recordings_verified_after_restore": 2,
+  "movie_index_verified_after_restore": true,
+  "index_data_unchanged": true
+}
