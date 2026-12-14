@@ -1,0 +1,26 @@
+{
+  "operation": "undo",
+  "candidate_raw_sha256": "adb5295ad0046deb6ca2599c1a9a9a178b8c95803f38724c5bdf9319b1b97ba2",
+  "observer_raw_sha256": "b22681338a18fdfc89ced1dcf3e4289e494d1b5203c9f24544b3a28d3eb9e725",
+  "controller_write_attempted": false,
+  "fpga_write_attempted": false,
+  "recorder_sectors_before": {
+    "0x000000": "diagnostic",
+    "0x070000": "diagnostic",
+    "0x080000": "diagnostic"
+  },
+  "backup": {
+    "file": "backup-undo-20261214T192308.bin",
+    "sha256": "0b825870a1b69d44a8b358e4ad9f046f2d096255b4721b2a93b31db5de45e01e",
+    "sectors": [
+      "0x000000",
+      "0x070000",
+      "0x080000"
+    ]
+  },
+  "recorder_sectors_after": {
+    "0x000000": "observer",
+    "0x070000": "observer",
+    "0x080000": "observer"
+  }
+}

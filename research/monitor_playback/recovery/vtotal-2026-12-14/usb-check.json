@@ -1,0 +1,12 @@
+{
+  "operation": "check",
+  "candidate_raw_sha256": "f4a67faf78ec2154e0226a4c6d792fed6c30547bb7dc8368beedc7cc5fd87bd7",
+  "observer_raw_sha256": "b22681338a18fdfc89ced1dcf3e4289e494d1b5203c9f24544b3a28d3eb9e725",
+  "controller_write_attempted": false,
+  "fpga_write_attempted": false,
+  "recorder_sectors_before": {
+    "0x000000": "observer",
+    "0x070000": "observer",
+    "0x080000": "observer"
+  }
+}

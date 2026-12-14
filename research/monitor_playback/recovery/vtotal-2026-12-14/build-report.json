@@ -1,0 +1,43 @@
+{
+  "stock_sha256": "ccae315a799a3f9ebc46ef0516585361a9b3daea7c0b6331eaba151220db80b9",
+  "observer_sha256": "aeb54b7c7dbcd8f6161a51387aa6a571414e3ba370ae8a6ae752762939d9f05c",
+  "image_sha256": "008818161301cb9463021b885e896a944ef2bb856beda5d737ae68cb32fafb75",
+  "changes_relative_to_observer": [
+    [
+      "0x20070408",
+      4
+    ],
+    [
+      "0x2007e348",
+      24
+    ],
+    [
+      "0x2007e37c",
+      256
+    ]
+  ],
+  "log": "SD:\\PB.BIN 8-byte stage/value records",
+  "trigger": "stage 7 value 1 (playback request succeeded)",
+  "hold": "64 x delay(500)",
+  "vtotal": "strh 40 -> 0x1F2C444C with 44 steps left; strh 30 with 14 left or on exit inside the window",
+  "snapshots": {
+    "0": "first iteration",
+    "1": "before the change",
+    "2": "after setting 40",
+    "3": "after restoring 30",
+    "4": "end or exit"
+  },
+  "record_stage": "0xD000 + 16*snapshot + field",
+  "fields": [
+    "iterations left",
+    "black-BG byte 0x1F2C1E48",
+    "MVOP state word 0x20490C14",
+    "DISP state +0xC",
+    "MVOP Y base low 0x1F2C1E84",
+    "MVOP Y base high 0x1F2C1E88",
+    "MVOP UV base low 0x1F2C1E8C",
+    "PIP1 output next (+0x20 -> +0x98)",
+    "vertical blanking 0x1F2C444C",
+    "PIP1 state +0xC"
+  ]
+}

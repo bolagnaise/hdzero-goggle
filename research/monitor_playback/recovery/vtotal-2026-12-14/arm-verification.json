@@ -1,0 +1,25 @@
+{
+  "image_sha256": "008818161301cb9463021b885e896a944ef2bb856beda5d737ae68cb32fafb75",
+  "cases": {
+    "playback_full_window": {
+      "records": 51,
+      "writes": [
+        [
+          40,
+          20
+        ],
+        [
+          30,
+          50
+        ]
+      ]
+    },
+    "non_trigger_records": "logged once, no hold, no MMIO write",
+    "mode_exit_before_change": "no write",
+    "mode_exit_inside_window": "set 40, restored 30 on exit",
+    "recording_after_restore": "set and restored once",
+    "not_in_playback": "snapshot 4 only, no write",
+    "pip1_output_null": "logged 0, no dereference"
+  },
+  "limits": "Logger, delay and MMIO are modelled; the timing generator is not."
+}
