@@ -1,0 +1,20 @@
+5680 jedec ['ef4014', 'ef4014', 'ef4014']
+  0x000000 stable=True match=True first=04009a04c6fa000000000004 exp=04009a04c6fa000000000004
+  0x001000 stable=True match=True first=a2ee390a593980d45948a2d0 exp=a2ee390a593980d45948a2d0
+  0x020000 stable=True match=True first=ffffffffffffffffffffffff exp=ffffffffffffffffffffffff
+  0x080000 stable=True match=True first=ffffffffffffffffffffffff exp=ffffffffffffffffffffffff
+fpga jedec ['ef401c', 'ef401c', 'ef401c']
+  0x000000 stable=True match=False first=ffffffffffffffffffffffff exp=ffffffffffffffffffffffff
+  0x001000 stable=True match=False first=a2ee390a593980d45948a2d0 exp=000000000000000000000000
+  0x020000 stable=True match=False first=ffffffffffffffffffffffff exp=10010080460000800002a900
+  0x080000 stable=True match=False first=ffffffffffffffffffffffff exp=000000243b80000000000400
+  0x560000 stable=True match=True first=ffffffffffffffffffffffff exp=ffffffffffffffffffffffff
+8339 jedec ['ef401c', 'ef401c', 'ef401c']
+  0x000000 stable=True match=False first=4d43da35c7fa00400c000004 exp=4d435235010000400c000000
+  0x001000 stable=True match=False first=efef7b3f593980d45d48a2d0 exp=4d435235010000400c000000
+  0x020000 stable=True match=False first=ffffffffffffffffffffffff exp=a3a42a20cca42a20f0402de9
+  0x080000 stable=True match=False first=ffffffffffffffffffffffff exp=44ac422013402de97a8efeeb
+  0x560000 stable=True match=False first=ffffffffffffffffffffffff exp=54457e33544b305342494e20
+  sector 0x000000 diffs=55580 first=[2, 4, 5, 11, 12] sha=cce57bc10cc0
+  sector 0x020000 diffs=64310 first=[0, 1, 2, 3, 4] sha=71189f7fb6ae
+  sector 0x080000 diffs=63911 first=[0, 1, 2, 3, 4] sha=71189f7fb6ae
