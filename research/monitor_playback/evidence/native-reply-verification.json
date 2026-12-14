@@ -1,0 +1,1322 @@
+{
+  "pinned-stock.v": {
+    "unpacked_verilog_sha256": "d93c95a4500365ff4028fcccbccec57994f6fe3914e9229ee64141018a225701",
+    "usb_address": "0x65",
+    "usb_register": "0x8d",
+    "selector_net": "R14C49_Q2",
+    "selector_bit": 0,
+    "lcd_gate_net": "R14C43_Q4",
+    "lcd_gate_bit": 4,
+    "receiver_write_cases": [
+      {
+        "clocks": 6,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          0
+        ],
+        "usb_reply": 0,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 6,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          16
+        ],
+        "usb_reply": 16,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 6,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          17
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 6,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          32,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 6,
+        "repeated_start": false,
+        "receiver_write": [
+          101,
+          141,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 6,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          1
+        ],
+        "usb_reply": 1,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 6,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          2
+        ],
+        "usb_reply": 2,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 6,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          165
+        ],
+        "usb_reply": 165,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 6,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          90
+        ],
+        "usb_reply": 82,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 6,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          0
+        ],
+        "usb_reply": 0,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 6,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          16
+        ],
+        "usb_reply": 16,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 6,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          17
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 6,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          32,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 6,
+        "repeated_start": true,
+        "receiver_write": [
+          101,
+          141,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 6,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          1
+        ],
+        "usb_reply": 1,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 6,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          2
+        ],
+        "usb_reply": 2,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 6,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          165
+        ],
+        "usb_reply": 165,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 6,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          90
+        ],
+        "usb_reply": 82,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 8,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          0
+        ],
+        "usb_reply": 0,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 8,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          16
+        ],
+        "usb_reply": 16,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 8,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          17
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 8,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          32,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 8,
+        "repeated_start": false,
+        "receiver_write": [
+          101,
+          141,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 8,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          1
+        ],
+        "usb_reply": 1,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 8,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          2
+        ],
+        "usb_reply": 2,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 8,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          165
+        ],
+        "usb_reply": 165,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 8,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          90
+        ],
+        "usb_reply": 82,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 8,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          0
+        ],
+        "usb_reply": 0,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 8,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          16
+        ],
+        "usb_reply": 16,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 8,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          17
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 8,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          32,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 8,
+        "repeated_start": true,
+        "receiver_write": [
+          101,
+          141,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 8,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          1
+        ],
+        "usb_reply": 1,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 8,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          2
+        ],
+        "usb_reply": 2,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 8,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          165
+        ],
+        "usb_reply": 165,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 8,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          90
+        ],
+        "usb_reply": 82,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 16,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          0
+        ],
+        "usb_reply": 0,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 16,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          16
+        ],
+        "usb_reply": 16,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 16,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          17
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 16,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          32,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 16,
+        "repeated_start": false,
+        "receiver_write": [
+          101,
+          141,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 16,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          1
+        ],
+        "usb_reply": 1,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 16,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          2
+        ],
+        "usb_reply": 2,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 16,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          165
+        ],
+        "usb_reply": 165,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 16,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          90
+        ],
+        "usb_reply": 82,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 16,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          0
+        ],
+        "usb_reply": 0,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 16,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          16
+        ],
+        "usb_reply": 16,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 16,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          17
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 16,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          32,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 16,
+        "repeated_start": true,
+        "receiver_write": [
+          101,
+          141,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 16,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          1
+        ],
+        "usb_reply": 1,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 16,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          2
+        ],
+        "usb_reply": 2,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 16,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          165
+        ],
+        "usb_reply": 165,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 16,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          90
+        ],
+        "usb_reply": 82,
+        "selector": 0,
+        "lcd_gate": 1
+      }
+    ],
+    "limits": "The replay uses inferred aliases and a shared sample clock for both I2C ports."
+  },
+  "pinned-multilane-candidate.v": {
+    "unpacked_verilog_sha256": "a5453954dab91a9cc5c4ba8369de40733b2607303846ec1f41e4d96867b46035",
+    "usb_address": "0x65",
+    "usb_register": "0x8d",
+    "selector_net": "R14C49_Q2",
+    "selector_bit": 0,
+    "lcd_gate_net": "R14C43_Q4",
+    "lcd_gate_bit": 4,
+    "receiver_write_cases": [
+      {
+        "clocks": 6,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          0
+        ],
+        "usb_reply": 0,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 6,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          16
+        ],
+        "usb_reply": 16,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 6,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          17
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 6,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          32,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 6,
+        "repeated_start": false,
+        "receiver_write": [
+          101,
+          141,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 6,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          1
+        ],
+        "usb_reply": 1,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 6,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          2
+        ],
+        "usb_reply": 2,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 6,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          165
+        ],
+        "usb_reply": 165,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 6,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          90
+        ],
+        "usb_reply": 82,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 6,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          0
+        ],
+        "usb_reply": 0,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 6,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          16
+        ],
+        "usb_reply": 16,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 6,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          17
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 6,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          32,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 6,
+        "repeated_start": true,
+        "receiver_write": [
+          101,
+          141,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 6,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          1
+        ],
+        "usb_reply": 1,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 6,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          2
+        ],
+        "usb_reply": 2,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 6,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          165
+        ],
+        "usb_reply": 165,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 6,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          90
+        ],
+        "usb_reply": 82,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 8,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          0
+        ],
+        "usb_reply": 0,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 8,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          16
+        ],
+        "usb_reply": 16,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 8,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          17
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 8,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          32,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 8,
+        "repeated_start": false,
+        "receiver_write": [
+          101,
+          141,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 8,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          1
+        ],
+        "usb_reply": 1,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 8,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          2
+        ],
+        "usb_reply": 2,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 8,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          165
+        ],
+        "usb_reply": 165,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 8,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          90
+        ],
+        "usb_reply": 82,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 8,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          0
+        ],
+        "usb_reply": 0,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 8,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          16
+        ],
+        "usb_reply": 16,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 8,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          17
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 8,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          32,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 8,
+        "repeated_start": true,
+        "receiver_write": [
+          101,
+          141,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 8,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          1
+        ],
+        "usb_reply": 1,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 8,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          2
+        ],
+        "usb_reply": 2,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 8,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          165
+        ],
+        "usb_reply": 165,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 8,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          90
+        ],
+        "usb_reply": 82,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 16,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          0
+        ],
+        "usb_reply": 0,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 16,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          16
+        ],
+        "usb_reply": 16,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 16,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          17
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 16,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          32,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 16,
+        "repeated_start": false,
+        "receiver_write": [
+          101,
+          141,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 16,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          1
+        ],
+        "usb_reply": 1,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 16,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          2
+        ],
+        "usb_reply": 2,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 16,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          165
+        ],
+        "usb_reply": 165,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 16,
+        "repeated_start": false,
+        "receiver_write": [
+          100,
+          141,
+          90
+        ],
+        "usb_reply": 82,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 16,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          0
+        ],
+        "usb_reply": 0,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 16,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          16
+        ],
+        "usb_reply": 16,
+        "selector": 0,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 16,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          17
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 16,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          32,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 16,
+        "repeated_start": true,
+        "receiver_write": [
+          101,
+          141,
+          0
+        ],
+        "usb_reply": 17,
+        "selector": 1,
+        "lcd_gate": 1
+      },
+      {
+        "clocks": 16,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          1
+        ],
+        "usb_reply": 1,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 16,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          2
+        ],
+        "usb_reply": 2,
+        "selector": 0,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 16,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          165
+        ],
+        "usb_reply": 165,
+        "selector": 1,
+        "lcd_gate": 0
+      },
+      {
+        "clocks": 16,
+        "repeated_start": true,
+        "receiver_write": [
+          100,
+          141,
+          90
+        ],
+        "usb_reply": 82,
+        "selector": 0,
+        "lcd_gate": 1
+      }
+    ],
+    "limits": "The replay uses inferred aliases and a shared sample clock for both I2C ports."
+  }
+}

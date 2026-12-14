@@ -1,0 +1,4 @@
+.usb.lock
+__pycache__/
+*.partial
+*.json

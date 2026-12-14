@@ -30,6 +30,19 @@ The first D2 image returned zero for both a low input and the preceding idle rep
 
 The Mac reads the pins sequentially and timestamps each reply. Each run lasts 45 seconds and records over 150 samples per second per pin. This measures sampled levels and boot or source transitions. The sampling rate and per-pin timing offsets leave pixel values, pixel clocks, and bus words unresolved.
 
+## USB source selector and LCD gate
+
+The USB settings slave at `0x65` returns both controls in register `0x8D`. The receiver uses a separate bus to set them at `0x64:0x8D`. The [capture tool](route/capture_usb_video_lanes.py) adds one read per round with `--include-route-state` and retains the entire byte. Decode only the bits covered by mask `0x11`.
+
+| USB bit | FPGA latch | Clear | Set |
+| --- | --- | --- | --- |
+| 0 | `R14C49_Q2` | External video pads | Internal path |
+| 4 | `R14C43_Q4` | Pass normal LCD pixels | Mask normal LCD pixels |
+
+[Two-bus replay](route/verify_route_replies.py) exercised 54 cases on each of the stock and 18-input FPGA models. The [108 saved cases](evidence/native-reply-verification.json) cover all four states, three bus timing ratios, two restart sequences and unrelated writes. For example, a modeled write of `0x5A` produced `0x52` on USB. The two control bits agree even when other bits differ. The models share a sampling clock and use inferred wiring aliases. These results establish the modeled mapping. Earlier live captures did not sample this register.
+
+The existing diagnostic supports this read without another FPGA installation. The lane and marker registers still require that diagnostic. See the [readback procedure and offline checks](route/README.md).
+
 ## Recorded playback and no-clip control
 
 Two earlier runs of the original SD recording each produced 64 sparse pixel samples at the recorder's media consumer. All 128 samples matched the decoded recording. A separate 45-second D2 capture during the original clip found three isolated highs among 4,510 replies. The recorder log and USB timestamps had no shared reference in that run.

@@ -1,0 +1,107 @@
+"""Offline regressions for the route capture. No USB hardware required."""
+
+import json
+from pathlib import Path
+import unittest
+
+from analyze_route_capture import compare, summarize
+from capture_usb_video_lanes import capture
+from read_monitor_i2c_macos import I2C_100_KHZ, read_packet
+from verify_route_replies import SELECTOR, LCD_GATE
+
+
+class FakePort:
+    def __init__(self):
+        self.commands = []
+        self.opened = False
+
+    def open(self):
+        self.opened = True
+
+    def close(self):
+        self.opened = False
+
+    def write(self, data):
+        assert self.opened
+        self.commands.append(data)
+
+    def read(self, length):
+        assert length == 1
+        register = self.commands[-1][4]
+        return bytes([{0xff: 0x2c, 0xfe: 0x88, 0x8d: 0x52}.get(register, 0)])
+
+
+def fake_boot(sd):
+    now = iter(i / 20 for i in range(1000))
+    report = capture(FakePort(), 45, include_route_state=True, clock=lambda: next(now))
+    report.update(sd_card=sd, usb_session=sd)
+    return report
+
+
+class RouteTest(unittest.TestCase):
+    def test_read_only_framing(self):
+        port = FakePort()
+        data = capture(port, 2, include_route_state=True)
+        self.assertFalse(port.opened)
+        self.assertTrue(data["valid_capture"])
+        self.assertEqual(port.commands[:2], [bytes.fromhex("a1 6a 03 c2 ff 00 00 00 00 00 00"), I2C_100_KHZ])
+        settings = [*range(0x22, 0x29), 0xff]
+        registers = settings + [*range(0xc0, 0xd2), 0xfe, 0x8d] * 2 + settings
+        self.assertEqual(port.commands[2:], [
+            bytes.fromhex(f"aa 74 82 ca {r:02x} 74 81 cb c0 75 00") for r in registers
+        ])
+        self.assertEqual(data["route_state"]["counts"], {"0x52": 2})
+        self.assertEqual(data["route_state"]["states"]["lcd_gate"]["high_count"], 2)
+        self.assertEqual(data["route_state"]["states"]["source_selector"]["high_count"], 0)
+
+    def test_opt_in_only(self):
+        with self.assertRaises(ValueError):
+            read_packet(0x8d)
+        port = FakePort()
+        self.assertNotIn("route_state", capture(port, 1))
+        self.assertNotIn(0x8d, [command[4] for command in port.commands[2:]])
+
+    def test_comparison_masks_other_bits(self):
+        first, second = fake_boot("out"), fake_boot("in")
+        first["route_state"]["samples"][0][1] = 0x10
+        first["route_state"]["counts"] = {"0x10": 1, "0x52": 44}
+        result = compare(first, second)["conditions"]["sd_out"]
+        self.assertEqual(len(result["route_raw_transitions"]), 2)
+        self.assertEqual(len(result["route_latch_transitions"]), 1)
+        self.assertEqual(result["route_latch_counts_30_to_45_seconds"], {"0x10": 15})
+        self.assertIsNone(result["sustained_live_pin_activity_onset_second"])
+
+    def test_reject_mismatched_runs(self):
+        first, second = fake_boot("out"), fake_boot("in")
+        with self.assertRaises(ValueError):
+            compare(second, first)
+        second["usb_session"] = first["usb_session"]
+        with self.assertRaises(ValueError):
+            compare(first, second)
+        first["route_state"]["samples"].pop()
+        with self.assertRaises(ValueError):
+            summarize(first)
+        second["marker"]["fixed_marker_confirmed"] = False
+        with self.assertRaises(ValueError):
+            summarize(second)
+
+    def test_saved_replay(self):
+        path = Path(__file__).resolve().parents[1] / "evidence/native-reply-verification.json"
+        reports = json.loads(path.read_text())
+        self.assertEqual(set(reports), {"pinned-stock.v", "pinned-multilane-candidate.v"})
+        for report in reports.values():
+            self.assertEqual((report["selector_net"], report["lcd_gate_net"]), (SELECTOR, LCD_GATE))
+            cases = report["receiver_write_cases"]
+            self.assertEqual(len(cases), 54)
+            for ticks in (6, 8, 16):
+                for restart in (True, False):
+                    state = 0
+                    group = [x for x in cases if (x["clocks"], x["repeated_start"]) == (ticks, restart)]
+                    self.assertEqual(len(group), 9)
+                    self.assertEqual({x["usb_reply"] & 0x11 for x in group}, {0, 1, 16, 17})
+                    for case in group:
+                        address, register, value = case["receiver_write"]
+                        if (address, register) == (0x64, 0x8d):
+                            state = value & 0x11
+                        self.assertEqual(case["usb_reply"] & 0x11, state)
+                        self.assertEqual(case["selector"] + 16 * case["lcd_gate"], state)
