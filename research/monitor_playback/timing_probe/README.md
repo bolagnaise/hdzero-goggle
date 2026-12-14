@@ -14,18 +14,26 @@ tiles outside FPGA flash sector 0, with no histogram balancing, and with the
 | --- | ---: | ---: |
 | Reference clock (windows × 4,095) | 27.00 MHz | 27.00 MHz |
 | L5 edges per D3 period | ≈ 824,700 (824,688-827,076) | **1,237,500** (97 % of reads) |
-| D3 frames per host second | 35.9 | **23.9** |
-| L5 clock (frames/s × period) | 29.64 MHz | **29.60 MHz** |
+| Format that period matches at 74.25 MHz | 1100 × 750, 90 Hz | 1650 × 750, CEA 720p60 |
 | Frame signature | different every frame | one value 98 % of reads |
+| Data pins | all toggling | flat (E4, H4 high) |
 | Capture | [capture-f-live-rf-20261214.json](capture-f-live-rf-20261214.json) | [capture-f-playback-20261214.json](capture-f-playback-20261214.json) |
 
-Playback frames have exactly the 720p60 length the recorder firmware programs
-(1650 × 750 = 1,237,500 clocks), but L5 runs at ≈ 29.6 MHz instead of
-74.25 MHz, so playback leaves the recorder at 23.9 frames/s (×0.40). Live RF
-uses the same ≈ 29.6 MHz L5 with a shorter frame. A few short D3 periods
-(84k-620k) appear in bursts during playback, probably clip start or loop.
-Frame rates come from D3 counts against host time; the window count makes
-the reference 27.00 MHz in both captures to within 0.002 %.
+**L5 is 74.25 MHz in both modes.** The frame-sequence counter (`fseq`) only
+advances on D3 edges while the readout is not frozen (`upd_f = d3r & ~frz2`),
+and the capture holds the pointer inside 0xE0-0xEF for about 32 of every
+52 reads, so it counted about 40 % of frames (23.9 and 35.9 per host second).
+An earlier version of this section multiplied those counts by the period and
+reported ≈ 29.6 MHz; that was wrong. The window counter is not gated by the
+freeze, so the 27.00 MHz reference stands. Live RF at 90 Hz agrees with the
+independent USB D3 phase test (score 0.9998 at 90 Hz in both visible boots).
+
+Playback switches the FPGA input from the live 1100 × 750 90 Hz raster to
+1650 × 750 at 60 Hz, the timing the recorder's startup code programs for its
+parallel RGB output, with constant data. That fits the recorder's output
+reaching the FPGA while sending a flat colour. 1650 × 750 is also standard
+720p60, so a no-RF, no-clip capture is needed to exclude a receiver idle
+raster. A few short D3 periods (84k-620k) appear in bursts during playback.
 
 The capture tool's coherence check assumed the readout stays frozen between
 its two bursts; the slave's pointer auto-increments, so reading 0xEF leaves
