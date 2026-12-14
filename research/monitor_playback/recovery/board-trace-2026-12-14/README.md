@@ -50,3 +50,23 @@ No public SSC8339 ball map was found. The traces have to be followed visually:
 6. If a shield covers anything, a photo with it in place. Only remove it if it lifts off.
 
 Photos are the original phone files, uncropped, with no zoom.
+
+## Result from the photos and an HDMI test, 14 December 2026
+
+Ben sent nine top-side photos of a board marked **HDZero Monitor 1R3**. They are in
+`photos/` and are not committed. Beside the TW2865 sits an **ITE IT66121FN** HDMI
+transmitter, with a parallel RGB/YUV input. It feeds the mini-HDMI socket on the
+bottom edge. The SSC8339D is a QFP in the lower left.
+
+Test: the vertical-total build from `../vtotal-native-2026-12-14` was installed. The
+monitor's mini-HDMI was connected to a TV, the card was in, the transmitter was off,
+and the monitor booted into RF AUTO playback. The TV showed the same picture as the LCD:
+grey, with the OSD and RF AUTO. It went black for 1 to 2 s at about 10 s and again at
+about 25 s. Those are the two points where the build changes the recorder's vertical
+blanking and reruns the native panel setup. With HDMI disconnected, nothing changed on
+the LCD at those points.
+
+The HDMI output is the recorder's parallel-RGB output. The recorder's display shows the
+monitor's own picture, including the OSD, which is consistent with showing its capture
+input rather than the decoder's frames. The LCD is driven by the FPGA, not by the
+recorder.
