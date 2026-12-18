@@ -8,6 +8,7 @@ bool time_sync_done(void) { return false; }
 void time_sync_start(void) {}
 #else
 
+#include <math.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,6 +21,7 @@ void time_sync_start(void) {}
 #include <log/log.h>
 #include <minIni.h>
 
+#include "core/clock_drift.h"
 #include "core/dvr.h"
 #include "core/settings.h"
 #include "driver/rtc.h"
@@ -164,7 +166,13 @@ static bool ts_geo(long *offset, time_t *http_utc) {
     return ok && have_status;
 }
 
-static void ts_apply(time_t utc, long offset) {
+static void ts_apply(double utc_minus_mono, long offset) {
+    // The RTC holds whole seconds: wait for the next second boundary so the
+    // clock is set within a few ms instead of up to a second off.
+    double utc_now = ts_monotonic() + utc_minus_mono;
+    double frac = utc_now - floor(utc_now);
+    usleep((useconds_t)((1.0 - frac) * 1e6));
+    time_t utc = (time_t)floor(utc_now) + 1;
     time_t local = utc + offset;
     struct tm tm;
     gmtime_r(&local, &tm);
@@ -181,6 +189,7 @@ static void ts_apply(time_t utc, long offset) {
         LOGE("time_sync: computed date invalid, not applied");
         return;
     }
+    clock_drift_on_trusted_set(local, "Wi-Fi");
     rtc_set_clock(&rd); // also sets the OS clock (local wall time)
     s_done = true;
     LOGI("time_sync: clock set over Wi-Fi to %04d-%02d-%02d %02d:%02d:%02d (UTC%+ld min)",
@@ -231,7 +240,7 @@ static void *ts_thread(void *arg) {
             }
             LOGI("time_sync: time from %s, offset %s", ntp_ok ? "NTP" : "HTTP",
                  geo_ok ? "auto" : "saved");
-            ts_apply((time_t)(ts_monotonic() + utc_minus_mono + 0.5), offset);
+            ts_apply(utc_minus_mono, offset);
         } else {
             sleep(10);
         }

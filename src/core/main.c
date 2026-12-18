@@ -36,6 +36,7 @@ SDL_mutex *global_sdl_mutex;
 #include "core/thread.h"
 #include "core/time_sync.h"
 #include "core/osd_file.h"
+#include "core/clock_drift.h"
 #include "platform/paths.h"
 #include "driver/beep.h"
 #include "driver/dm5680.h"
@@ -448,6 +449,7 @@ int main(int argc, char *argv[]) {
         }
         main_menu_update();
         rtc_persist_tick();
+        clock_drift_tick();
         sleep_reminder();
         statubar_update();
         osd_hdzero_update();
