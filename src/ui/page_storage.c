@@ -10,6 +10,7 @@
 #include "../conf/ui.h"
 
 #include "core/common.hh"
+#include "core/dvr.h"
 #include "core/settings.h"
 #include "lang/language.h"
 #include "record/record_definitions.h"
@@ -29,6 +30,7 @@ typedef enum {
     ITEM_FORMAT,
     ITEM_REPAIR,
     ITEM_CLEAR_DVR,
+    ITEM_EJECT,
     ITEM_BACK,
 
     ITEM_LIST_TOTAL
@@ -60,7 +62,9 @@ typedef struct {
     lv_obj_t *format_sd;
     lv_obj_t *repair_sd;
     lv_obj_t *clear_dvr;
+    lv_obj_t *eject_sd;
     int confirm_format;
+    int confirm_eject;
     int confirm_repair;
     int confirm_clear;
     bool status_displayed;
@@ -93,6 +97,7 @@ static void page_storage_disable_controls() {
     lv_obj_add_state(page_storage.format_sd, STATE_DISABLED);
     lv_obj_add_state(page_storage.repair_sd, STATE_DISABLED);
     lv_obj_add_state(page_storage.clear_dvr, STATE_DISABLED);
+    lv_obj_add_state(page_storage.eject_sd, STATE_DISABLED);
 }
 
 static void page_storage_enable_controls() {
@@ -105,6 +110,7 @@ static void page_storage_enable_controls() {
     lv_obj_clear_state(page_storage.format_sd, STATE_DISABLED);
     lv_obj_clear_state(page_storage.repair_sd, STATE_DISABLED);
     lv_obj_clear_state(page_storage.clear_dvr, STATE_DISABLED);
+    lv_obj_clear_state(page_storage.eject_sd, STATE_DISABLED);
 }
 
 static void page_storage_update_controls() {
@@ -136,7 +142,9 @@ static void page_storage_cancel() {
     page_storage.confirm_format = 0;
     page_storage.confirm_repair = 0;
     page_storage.confirm_clear = 0;
+    page_storage.confirm_eject = 0;
     lv_label_set_text(page_storage.format_sd, _lang("Format SD Card"));
+    lv_label_set_text(page_storage.eject_sd, _lang("Eject SD Card"));
     lv_label_set_text(page_storage.repair_sd, _lang("Repair SD Card"));
     lv_label_set_text(page_storage.clear_dvr, _lang("Clear DVR Folder"));
 }
@@ -326,6 +334,60 @@ static repair_codes_t page_storage_repair_sd() {
 }
 
 /**
+ * Safely ejects the SD card: stops DVR, closes our log on the card, then lets
+ * ejectsd.sh stop the recorder, flush and unmount. The card can then be pulled
+ * without leaving a dirty filesystem; a new card is mounted as usual.
+ */
+static bool page_storage_eject_sd() {
+    if (!sdcard_mounted()) {
+        return false;
+    }
+
+    // Pause the card watcher and the recorder watchdog while we unmount.
+    page_storage.is_sd_format_active = true;
+
+    dvr_cmd(DVR_STOP);
+    sleep(2); // let the recorder close and finalise the current file
+
+    if (log_file_opened()) {
+        log_file_close();
+    }
+
+    const char *results_file = "/tmp/eject.result";
+    unlink(results_file);
+    system_exec("/mnt/app/script/ejectsd.sh > /tmp/ejectsd.log 2>&1");
+
+    bool ok = false;
+    FILE *results = fopen(results_file, "r");
+    if (results) {
+        int exit_code;
+        ok = fscanf(results, "%d", &exit_code) == 1 && exit_code == 0;
+        fclose(results);
+    }
+    ok = ok && !sdcard_mounted();
+
+    clear_videofile_cnt();
+    sdcard_update_free_size();
+    page_storage.is_sd_format_active = false;
+
+    LOGI("SD eject %s", ok ? "succeeded" : "failed");
+    return ok;
+}
+
+static void page_storage_eject_sd_timer_cb(struct _lv_timer_t *timer) {
+    char buf[160];
+    if (page_storage_eject_sd()) {
+        snprintf(buf, sizeof(buf), "%s.\n%s.", _lang("SD Card can be safely removed"), _lang("Press click to exit"));
+    } else if (!sdcard_inserted()) {
+        snprintf(buf, sizeof(buf), "%s.\n%s.", _lang("Please insert a SD Card"), _lang("Press click to exit"));
+    } else {
+        snprintf(buf, sizeof(buf), "%s.\n%s.", _lang("SD Card is busy and was not ejected"), _lang("Press click to exit"));
+    }
+    page_storage_open_status_box(_lang("Eject SD Card"), buf);
+    page_storage_cancel();
+}
+
+/**
  * Callback invoked once `Format SD` is triggered and confirmed via the menu.
  */
 static void page_storage_format_sd_timer_cb(struct _lv_timer_t *timer) {
@@ -436,8 +498,9 @@ static lv_obj_t *page_storage_create(lv_obj_t *parent, panel_arr_t *arr) {
     page_storage.format_sd = create_label_item(cont, _lang("Format SD Card"), 1, 1, 3);
     page_storage.repair_sd = create_label_item(cont, _lang("Repair SD Card"), 1, 2, 3);
     page_storage.clear_dvr = create_label_item(cont, _lang("Clear DVR Folder"), 1, 3, 3);
+    page_storage.eject_sd = create_label_item(cont, _lang("Eject SD Card"), 1, 4, 3);
     snprintf(buf, sizeof(buf), "< %s", _lang("Back"));
-    page_storage.back = create_label_item(cont, buf, 1, 4, 1);
+    page_storage.back = create_label_item(cont, buf, 1, 5, 1);
 
     page_storage.note = lv_label_create(cont);
     lv_obj_set_style_text_font(page_storage.note, UI_PAGE_LABEL_FONT, 0);
@@ -445,7 +508,7 @@ static lv_obj_t *page_storage_create(lv_obj_t *parent, panel_arr_t *arr) {
     lv_obj_set_style_text_color(page_storage.note, lv_color_hex(TEXT_COLOR_DEFAULT), 0);
     lv_obj_set_style_pad_top(page_storage.note, UI_PAGE_TEXT_PAD, 0);
     lv_label_set_long_mode(page_storage.note, LV_LABEL_LONG_WRAP);
-    lv_obj_set_grid_cell(page_storage.note, LV_GRID_ALIGN_START, 1, 4, LV_GRID_ALIGN_START, 5, 2);
+    lv_obj_set_grid_cell(page_storage.note, LV_GRID_ALIGN_START, 1, 4, LV_GRID_ALIGN_START, 6, 2);
 
     page_storage.status = create_msgbox_item(_lang("Status"), _lang("None"));
     lv_obj_add_flag(page_storage.status, LV_OBJ_FLAG_HIDDEN);
@@ -478,6 +541,7 @@ static void page_storage_on_roller(uint8_t key) {
     if (page_storage.confirm_format == 2 ||
         page_storage.confirm_repair == 2 ||
         page_storage.confirm_clear == 2 ||
+        page_storage.confirm_eject == 2 ||
         page_storage.status_displayed) {
         return;
     }
@@ -564,6 +628,21 @@ static void page_storage_on_click(uint8_t key, int sel) {
                 page_storage.confirm_clear = 1;
                 snprintf(buf, sizeof(buf), "%s #FF0000 %s...#", _lang("Clear DVR Folder"), _lang("Click to confirm or Scroll to cancel"));
                 lv_label_set_text(page_storage.clear_dvr, buf);
+            }
+        }
+        break;
+    case ITEM_EJECT:
+        if (!page_storage.disable_controls) {
+            if (page_storage.confirm_eject) {
+                page_storage.confirm_eject = 2;
+                lv_timer_t *t = lv_timer_create(page_storage_eject_sd_timer_cb, 500, NULL);
+                lv_timer_set_repeat_count(t, 1);
+                snprintf(buf, sizeof(buf), "%s #FF0000 %s...#", _lang("Eject SD Card"), _lang("Ejecting"));
+                lv_label_set_text(page_storage.eject_sd, buf);
+            } else {
+                page_storage.confirm_eject = 1;
+                snprintf(buf, sizeof(buf), "%s #FFFF00 %s...#", _lang("Eject SD Card"), _lang("Click to confirm or Scroll to cancel"));
+                lv_label_set_text(page_storage.eject_sd, buf);
             }
         }
         break;

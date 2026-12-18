@@ -315,7 +315,20 @@ int ffpack_start(FFPack_t* ff)
 
     //ffpack_dumpTimebase(ff);
 
-    ret = avformat_write_header(ff->ofmtContext, NULL);
+    // MP4: write a fragmented file (a small moof+mdat after every key frame,
+    // about once a second) instead of one index at the very end. A power cut
+    // or pulled card then loses at most the last second instead of leaving an
+    // unplayable file without a moov atom. TS is unaffected.
+    AVDictionary* opts = NULL;
+    const char* fmtName = ff->ofmtContext->oformat ? ff->ofmtContext->oformat->name : NULL;
+    bool isMp4 = fmtName && (strstr(fmtName, "mp4") || strstr(fmtName, "mov"));
+    if (isMp4)
+    {
+        av_dict_set(&opts, "movflags", "frag_keyframe+empty_moov+default_base_moof", 0);
+    }
+
+    ret = avformat_write_header(ff->ofmtContext, &opts);
+    av_dict_free(&opts);
     if (ret < 0)
     {
         ff_printerr("failed: ", ret);
