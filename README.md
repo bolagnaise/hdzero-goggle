@@ -1,5 +1,29 @@
-# HDZero Goggles Custom Firmware
+<p align="center">
+  <img src="docs/images/banner.png" alt="FPV Rebels: HDZero Goggles Custom Firmware" width="100%">
+</p>
 
+<p align="center">
+  <a href="LICENSE-GPL-3.0"><img src="https://img.shields.io/badge/licence-GPL--3.0--or--later-c8373a?style=for-the-badge" alt="Licence: GPL-3.0-or-later"></a>
+  <img src="https://img.shields.io/badge/version-9.6.0-222?style=for-the-badge" alt="Version 9.6.0">
+  <img src="https://img.shields.io/badge/HDZero-Goggles%202%20%C2%B7%20Goggles%20%C2%B7%20BoxPro-444?style=for-the-badge" alt="Goggles 2, Goggles, BoxPro">
+</p>
+
+<p align="center">
+  <a href="../../actions/workflows/build_and_release_goggle2.yml"><img src="../../actions/workflows/build_and_release_goggle2.yml/badge.svg?branch=custom-fw" alt="Goggle 2 build"></a>
+  <a href="../../actions/workflows/build_and_release_goggle.yml"><img src="../../actions/workflows/build_and_release_goggle.yml/badge.svg?branch=custom-fw" alt="Goggle build"></a>
+  <a href="../../actions/workflows/build_and_release_boxpro.yml"><img src="../../actions/workflows/build_and_release_boxpro.yml/badge.svg?branch=custom-fw" alt="BoxPro build"></a>
+  <a href="../../actions/workflows/build_emulator.yml"><img src="../../actions/workflows/build_emulator.yml/badge.svg?branch=custom-fw" alt="Emulator build"></a>
+</p>
+
+<p align="center">
+  <a href="#features"><b>Features</b></a> ·
+  <a href="#see-it"><b>Screenshots</b></a> ·
+  <a href="#install"><b>Install</b></a> ·
+  <a href="#licence-the-important-bit"><b>Licence</b></a> ·
+  <a href="#building-it-yourself"><b>Build it</b></a>
+</p>
+
+> [!IMPORTANT]
 > **Licence: GPL-3.0-or-later.** Free to use, free to change, free to share.
 > If you ship a build of it, you ship the source too. That's the deal.
 > (The HDZero base code stays MIT. See [Licence](#licence-the-important-bit).)
@@ -8,11 +32,37 @@ Custom firmware for the **HDZero Goggles 2** (also builds for the original
 Goggles and the BoxPro), built on the open-source HDZero goggle code.
 
 It records when you plug in a battery. It keeps your clip when the battery
-falls out. It boots faster, it's themed, and it does a pile of things a goggle
-firmware should probably have done already.
+falls out. It boots faster, it's themed, it puts your DVR on your phone, and it
+does a pile of things a goggle firmware should probably have done already.
 
 It's free. Free as in "you didn't have to donate to get your DVR back".
 Free as in "here's the source, go nuts".
+
+### At a glance
+
+| | | |
+|:--|:--|:--|
+| 🎥 **Recording that records**<br>Auto-record that recovers, power-cut-proof MP4, rolling recording | 🛩️ **Record Mode *Arm***<br>Clips start when the quad arms and stop when it disarms | 🧾 **OSD + telemetry files**<br>`.osd` for OSD overlay tools, `.srt` subtitles with link, battery and GPS |
+| 📱 **DVR on your phone**<br>Browse, play, star, download and delete clips over Wi-Fi, PIN-protected | 📶 **Wi-Fi that works**<br>Hotspot / Join Wi-Fi, a network picker with 10 saved networks, a faster hotspot | ⚡ **Faster boot**<br>Background chip bring-up, no fixed sleeps, `boot:` timestamps |
+| 🕒 **A clock that's right**<br>NTP sync over Wi-Fi, time zones, drift correction | 🎨 **Themes and logos**<br>FPV Rebels or classic HDZero, or your own `logo.png` | 📡 **ELRS Backpack bundled**<br>1.5.9 from source, plus a telemetry patch |
+
+<a id="see-it"></a>
+
+### See it
+
+| | |
+|:--:|:--:|
+| <img src="docs/images/goggle-menu.png" alt="Main menu, FPV Rebels theme" width="100%"> | <img src="docs/images/goggle-record.png" alt="Record Option page" width="100%"> |
+| Main menu, FPV Rebels theme | Record Option: Auto, Manual, Screen, Arm |
+| <img src="docs/images/goggle-theme.png" alt="Theme page" width="100%"> | <img src="docs/images/goggle-wifi.png" alt="Wi-Fi page with the web app address and PIN" width="100%"> |
+| Theme and Logo | Wi-Fi: Hotspot or Join Wi-Fi, with the phone app's address and PIN |
+
+<p align="center">
+  <img src="docs/images/phone-app.jpg" alt="Phone web app: PIN, clips, player, settings" width="100%"><br>
+  <sub>The phone web app: PIN sign-in, clips, player, Record Options.</sub>
+</p>
+
+<sub>Screenshots are from the SDL emulator, so the battery reads 0 V and there's no SD card. Your goggles will be less dramatic.</sub>
 
 ---
 
@@ -141,16 +191,17 @@ on the hotspot) in your phone's browser, and the SD card can stay where it is.
 
 ### Still cooking
 
-These are in the code and built by CI, but haven't been flown and checked on
-real goggles yet. Report back, and be nice about it.
-
-- Screen recorder of the menu (Record Mode *Screen*).
-- Record Mode *Arm* and the `.srt` subtitles (need the patched backpack flashed
-  with *Update ESP32*, plus telemetry turned on at the TX).
-- HDMI In image settings.
-- Boot speed-ups round 2 (background tuner/HDMI start).
-- Clock drift correction.
-- Phone web app and the Wi-Fi picker/hotspot tuning.
+> [!WARNING]
+> These are in the code and built by CI, but haven't been flown and checked on
+> real goggles yet. Report back, and be nice about it.
+>
+> - Screen recorder of the menu (Record Mode *Screen*).
+> - Record Mode *Arm* and the `.srt` subtitles (need the patched backpack flashed
+>   with *Update ESP32*, plus telemetry turned on at the TX).
+> - HDMI In image settings.
+> - Boot speed-ups round 2 (background tuner/HDMI start).
+> - Clock drift correction.
+> - Phone web app and the Wi-Fi picker/hotspot tuning.
 
 ---
 
@@ -166,6 +217,9 @@ the page. You need to be signed in to GitHub to download artifacts.
 
 ### 2. Coming from a closed or paywalled build? Reset first.
 
+<details>
+<summary><b>How to get back to stock HDZero</b> (skip this if you're on stock or this firmware already)</summary>
+
 If your goggles run a build whose source you can't see, put them back on stock
 HDZero first. Either:
 
@@ -180,6 +234,8 @@ HDZero first. Either:
      files, then eject.
   4. Unplug everything except power, insert the card, power on and **wait
      5 minutes**. It worked if the three files are gone from the card.
+
+</details>
 
 ### 3. Flash it
 
@@ -235,7 +291,10 @@ CI builds everything on every push (Goggle, Goggle 2, BoxPro, and the
 emulator for macOS and Linux). To build locally you need Linux (or the
 devcontainer).
 
-### Environment setup
+<details>
+<summary><b>Setup, build commands, Nix, SD card dev runs and the emulator</b></summary>
+
+#### Environment setup
 
 Either use the [devcontainer](https://containers.dev/) (vscode prompts you to
 reopen the repo in it), or set up natively. CMake is required, and a script
@@ -247,7 +306,7 @@ does the rest:
 
 Note: unpacking the repository on Windows can damage files and break builds.
 
-### Build
+#### Build
 
 ```
 ~/hdzero-goggle$ cd build_goggle2          # or build_goggle / build_boxpro
@@ -259,7 +318,7 @@ The firmware lands in `build_goggle2/out/HDZERO_GOGGLE2-77-198-9.6.0-<commit>.bi
 To bundle the ELRS Backpack like CI does, run `scripts/build_backpack.sh`
 before building (needs Python; it installs PlatformIO).
 
-### Nix
+#### Nix
 
 With [nix](https://nixos.org/download/) and flakes enabled:
 
@@ -271,7 +330,7 @@ nix build .#boxpro-app
 
 `nix flake check` builds all three without leaving `result` links.
 
-### Running from the SD card (development)
+#### Running from the SD card (development)
 
 The goggles run `develop.sh` from the SD card root if it exists, so you can test
 a build without flashing:
@@ -290,7 +349,7 @@ else
 fi
 ```
 
-### Emulator
+#### Emulator
 
 Needs build tools and SDL2 (`sudo apt-get install build-essential libsdl2-dev`).
 
@@ -302,6 +361,8 @@ Needs build tools and SDL2 (`sudo apt-get install build-essential libsdl2-dev`).
 ```
 
 Keys: `a` right button, `w`/`s` wheel up/down, `d` wheel press, `F11` full screen.
+
+</details>
 
 ---
 
