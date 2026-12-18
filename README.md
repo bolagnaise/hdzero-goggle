@@ -23,6 +23,14 @@
   <a href="#building-it-yourself"><b>Build it</b></a>
 </p>
 
+<p align="center">
+  <a href="docs/showcase/hdzero-custom-fw-showcase.mp4">
+    <img src="docs/showcase/thumbnail.jpg" alt="Feature tour video (4:24)" width="720">
+  </a>
+  <br>
+  <sub><b><a href="docs/showcase/hdzero-custom-fw-showcase.mp4">▶ Watch the feature tour (4:24)</a></b></sub>
+</p>
+
 > [!IMPORTANT]
 > **Licence: GPL-3.0-or-later.** Free to use, free to change, free to share.
 > If you ship a build of it, you ship the source too. That's the deal.
@@ -44,7 +52,7 @@ Free as in "here's the source, go nuts".
 |:--|:--|:--|
 | 🎥 **Recording that records**<br>Auto-record that recovers, power-cut-proof MP4, rolling recording | 🛩️ **Record Mode *Arm***<br>Clips start when the quad arms and stop when it disarms | 🧾 **OSD + telemetry files**<br>`.osd` for OSD overlay tools, `.srt` subtitles with link, battery and GPS |
 | 📱 **DVR on your phone**<br>Browse, play, star, download and delete clips over Wi-Fi, PIN-protected | 📶 **Wi-Fi that works**<br>Hotspot / Join Wi-Fi, a network picker with 10 saved networks, a faster hotspot | ⚡ **Faster boot**<br>Background chip bring-up, no fixed sleeps, `boot:` timestamps |
-| 🕒 **A clock that's right**<br>NTP sync over Wi-Fi, time zones, drift correction | 🎨 **Themes and logos**<br>Two colour themes and a choice of logos, or your own `logo.png` | 📡 **ELRS Backpack bundled**<br>1.5.9 from source, plus a telemetry patch |
+| 🕒 **A clock that's right**<br>NTP sync over Wi-Fi, time zones, drift correction | 🎨 **Themes and logos**<br>Built-in themes, or design your own in the [web theme editor](https://hdzero-theme-editor.bolagnaise.workers.dev/) and send it to the goggles | 📡 **ELRS Backpack bundled**<br>1.5.9 from source, plus a telemetry patch |
 
 <a id="see-it"></a>
 
@@ -133,9 +141,36 @@ Free as in "here's the source, go nuts".
 
 ### Looks
 
-- **FPV Rebels theme** (default) or the classic HDZero colours, on the Theme page.
+- **FPV Rebels theme** (default), the classic HDZero colours, or *Custom*,
+  your own, on the Theme page.
 - **Your own logo.** Logo page: HDZero, FPV Rebels, or *SD Card*, which shows a
   `logo.png` from the root of your SD card.
+
+### Make your own theme
+
+**[Open the theme editor](https://hdzero-theme-editor.bolagnaise.workers.dev/)**. It's free, it runs in your browser, and
+nothing to install.
+
+- Start from a preset or pick your own colours: bars, panels, accent,
+  selection, sliders, titles and the go/no-go greens. It warns you when text
+  gets hard to read.
+- See it on a full-size preview of the goggle menus while you work.
+- Add a logo: upload an image (it can knock out the background for you) or
+  just type your callsign.
+- Save it as a `.hdztheme` file to share, or as `theme.ini` + `logo.png`.
+
+Getting it onto the goggles, pick one:
+
+- **Send to goggles.** Turn on the goggles' Wi-Fi, join it from your phone or
+  laptop, press *Send to goggles* in the editor, enter the PIN from the Wi-Fi
+  page, then *Install*.
+- **Phone app.** In the goggles' web app, open the *Theme* tab and load a
+  `.hdztheme`, `theme.ini` or `.png` file.
+- **SD card.** Copy `theme.ini` (and `logo.png`) to the root of the card and
+  open the Theme page.
+
+Then choose **Theme → Colors → Custom**. Colours apply after a restart; a new
+logo shows straight away.
 
 ### ELRS Backpack, bundled
 
@@ -250,7 +285,8 @@ HDZero first. Either:
 - **Record Option:** Record Mode, Record OSD (Video / File / Both / Off),
   Rolling Recording, Auto DVR Stop Delay.
 - **OSD:** On HDMI In, Layout, Orbit, element positions.
-- **Theme / Logo:** pick your look; drop a `logo.png` on the card for your own.
+- **Theme / Logo:** pick your look, or make your own in the
+  [theme editor](https://hdzero-theme-editor.bolagnaise.workers.dev/).
 - **Wi-Fi:** connect it to your network once and the clock sorts itself out.
 
 ---
