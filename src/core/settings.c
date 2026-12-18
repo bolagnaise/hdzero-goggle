@@ -295,10 +295,10 @@ const setting_t g_setting_defaults = {
         .calib_max = 2100,
     },
     .logo = {
-        .mode = SETTING_LOGO_BUILTIN_CUSTOM,
+        .mode = SETTING_LOGO_FPV_REBELS,
     },
     .theme = {
-        .id = 0,
+        .id = 1, // UI_THEME_FPV_REBELS
     },
     .has_all_features = true,
 };

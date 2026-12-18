@@ -55,7 +55,7 @@ static lv_obj_t *page_logo_create(lv_obj_t *parent, panel_arr_t *arr) {
     create_select_item(arr, cont);
 
     create_btn_group_item(&btn_group_theme, cont, 2, _lang("Colors"), "HDZero", "FPV Rebels", "", "", ROW_THEME);
-    create_btn_group_item(&btn_group_logo_mode, cont, 4, _lang("Logo"), "HDZero", "bolaFPV", "Rebels", _lang("SD Card"), ROW_LOGO_MODE);
+    create_btn_group_item(&btn_group_logo_mode, cont, 3, _lang("Logo"), "HDZero", "FPV Rebels", _lang("SD Card"), "", ROW_LOGO_MODE);
     snprintf(buf, sizeof(buf), "< %s", _lang("Back"));
     create_label_item(cont, buf, 1, ROW_BACK, 1);
 
@@ -63,8 +63,8 @@ static lv_obj_t *page_logo_create(lv_obj_t *parent, panel_arr_t *arr) {
     snprintf(buf, sizeof(buf), "%s\n%s\n%s\n%s",
              "Colors apply after the goggles restart.",
              "SD Card logo: copy a PNG named logo.png to the root of the SD card.",
-             "It shows in the top left and is scaled down to fit if it's too big.",
-             "A transparent background looks best. If the file is missing, bolaFPV is shown.");
+             "It shows in the top left and is scaled to fit the logo area.",
+             "A transparent background looks best. If the file is missing, the FPV Rebels logo is shown.");
     lv_label_set_text(label_user_hint, buf);
     lv_obj_set_style_text_font(label_user_hint, UI_PAGE_LABEL_FONT, 0);
     lv_obj_set_style_text_align(label_user_hint, LV_TEXT_ALIGN_LEFT, 0);

@@ -360,9 +360,8 @@ typedef struct {
 
 typedef enum {
     SETTING_LOGO_HDZERO = 0,
-    SETTING_LOGO_BUILTIN_CUSTOM = 1,
-    SETTING_LOGO_FPV_REBELS = 2,
-    SETTING_LOGO_SDCARD = 3,
+    SETTING_LOGO_FPV_REBELS = 1,
+    SETTING_LOGO_SDCARD = 2,
 } setting_logo_mode_t;
 
 typedef struct {
