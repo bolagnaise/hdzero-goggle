@@ -33,6 +33,7 @@
 #include "driver/rtc.h"
 #include "record/record_definitions.h"
 #include "ui/page_common.h"
+#include "ui/page_storage.h"
 #include "util/sdcard.h"
 #include "util/system.h"
 
@@ -414,6 +415,13 @@ static bool dvr_update_record_conf(const dvr_snapshot_t *snapshot) {
             snapshot->hdmi == HDMIIN_VTMG_720P50) fps = 50;
         if (snapshot->hdmi == HDMIIN_VTMG_720P100) fps = 90;
     }
+    // The goggles' MP4 parser cannot decode H.265-in-MP4. Keep TS on H.265
+    // where selected, but record MP4 as H.264 at the matching bitrate so the
+    // files play both on the goggles and on a computer.
+    if (!snapshot->record.format_ts && h265) {
+        h265 = 0;
+        kbps = 34000;
+    }
     dvr_ini_putl("venc", "width", width, config_file);
     dvr_ini_putl("venc", "height", height, config_file);
     dvr_ini_putl("venc", "fps", fps, config_file);
@@ -562,6 +570,43 @@ static void recorder_set_unavailable(bool unavailable, const char *why) {
 }
 
 // Open the recorder's queue and complete a HELLO, retrying until one answers.
+// The record process holds a write lock on LOCKFILE for as long as it runs.
+static bool recorder_process_alive(void) {
+    int fd = open(LOCKFILE, O_RDONLY | O_CLOEXEC);
+    if (fd < 0) return false;
+    struct flock fl = {0};
+    fl.l_type = F_WRLCK;
+    fl.l_whence = SEEK_SET;
+    int ret = fcntl(fd, F_GETLK, &fl);
+    close(fd);
+    return ret == 0 && fl.l_type != F_UNLCK;
+}
+
+// How long the recorder may be gone before the goggles start a new one. Long
+// enough for a crash to be told apart from a quick restart by a script.
+#define DVR_RESPAWN_AFTER_S 10
+#define DVR_RESPAWN_INTERVAL_S 15
+#define REC_RESPAWN "/bin/sh -c '. /mnt/app/app/record/record-env.sh >/dev/null 2>&1; " \
+                    "/mnt/app/app/record/record >/dev/null 2>&1 &'"
+
+// The record process is only started at boot and by the SD check/format
+// scripts. If it crashes, or a script's restart loses the race with the old
+// instance's lock, nothing brings it back and DVR stays unavailable until a
+// power cycle. Restart it, but never while the card is being checked or
+// formatted (those scripts quit the recorder on purpose and restart it).
+static void recorder_respawn_if_dead(unsigned gone_s) {
+    static unsigned last_respawn;
+    if (gone_s < DVR_RESPAWN_AFTER_S) return;
+    if (page_storage_is_sd_repair_active() || page_storage_is_sd_format_active()) return;
+    if (recorder_process_alive()) return;
+    unsigned now = monotonic_seconds();
+    if (last_respawn && now - last_respawn < DVR_RESPAWN_INTERVAL_S) return;
+    last_respawn = now;
+    LOGE("DVR recorder process not running, restarting it");
+    dvr_dbg_log("recorder respawn");
+    system_exec(REC_RESPAWN);
+}
+
 static void recorder_connect(int *queue, record_control_reply_t *reply) {
     unsigned began = monotonic_seconds();
     recorder_pid = 0;
@@ -570,6 +615,7 @@ static void recorder_connect(int *queue, record_control_reply_t *reply) {
         if (*queue >= 0 && control_transaction(*queue, RECORD_HELLO, 0, reply, DVR_HELLO_WAIT_S) >= 0) return;
         if (monotonic_seconds() - began >= DVR_RECORDER_GRACE_S)
             recorder_set_unavailable(true, "not reachable");
+        recorder_respawn_if_dead(monotonic_seconds() - began);
         usleep(100000);
     }
 }

@@ -186,6 +186,7 @@ void record_saveStatus(RecordContext_t *recCtx, RecordStatus_e recStatus) {
     fd = open(REC_dataFILE, O_RDWR | O_CREAT, LOCKMODE);
     if (fd < 0) {
         LOGE("can't open %s: %s", REC_dataFILE, strerror(errno));
+        return;
     }
     if (lockfile(fd) < 0) {
         if (errno == EACCES || errno == EAGAIN) {
@@ -303,6 +304,26 @@ void record_stop(RecordContext_t *recCtx, bool fileError) {
     }
 }
 
+static void record_movieFilePathAt(RecordContext_t *recCtx, int index, char *sFile, size_t len) {
+    if (recCtx->params.fileNaming == NAMING_ELRS && recCtx->params.label[0]) {
+        REC_labelPathGet(sFile, len, recCtx->params.packPath, REC_packPREFIX, index, recCtx->params.label, recCtx->params.packType);
+    } else {
+        REC_filePathGet(sFile, len, recCtx->params.packPath, REC_packPREFIX, index, recCtx->params.packType);
+    }
+}
+
+/* Build the next contiguous/ELRS movie path, skipping any index whose file
+ * already exists so an existing recording is never truncated (the index
+ * scan can be stale or fail after an SD card dropout). Returns the index used. */
+static int record_movieFilePath(RecordContext_t *recCtx, int index, char *sFile, size_t len) {
+    record_movieFilePathAt(recCtx, index, sFile, len);
+    for (int tries = 0; tries < 1000 && access(sFile, F_OK) == 0; tries++) {
+        LOGE("%s already exists, skipping index %d", sFile, index);
+        record_movieFilePathAt(recCtx, ++index, sFile, len);
+    }
+    return index;
+}
+
 int record_start(RecordContext_t *recCtx) {
     if (recCtx->ff != NULL) {
         LOGD("recording ...");
@@ -366,11 +387,8 @@ int record_start(RecordContext_t *recCtx) {
     switch (recCtx->params.fileNaming) {
     case NAMING_CONTIGUOUS:
     case NAMING_ELRS:
-        if (recCtx->params.fileNaming == NAMING_ELRS && recCtx->params.label[0]) {
-            REC_labelPathGet(sFile, sizeof(sFile), recCtx->params.packPath, REC_packPREFIX, nbFileIndex, recCtx->params.label, recCtx->params.packType);
-        } else {
-            REC_filePathGet(sFile, sizeof(sFile), recCtx->params.packPath, REC_packPREFIX, nbFileIndex, recCtx->params.packType);
-        }
+        nbFileIndex = record_movieFilePath(recCtx, nbFileIndex, sFile, sizeof(sFile));
+        recCtx->nbFileIndex = nbFileIndex;
         break;
     case NAMING_DATE: {
         const time_t t = time(0);
@@ -545,11 +563,8 @@ bool record_pack(RecordContext_t *recCtx) {
     switch (recCtx->params.fileNaming) {
     case NAMING_CONTIGUOUS:
     case NAMING_ELRS:
-        if (recCtx->params.fileNaming == NAMING_ELRS && recCtx->params.label[0]) {
-            REC_labelPathGet(sFile, sizeof(sFile), recCtx->params.packPath, REC_packPREFIX, nbFileIndex, recCtx->params.label, recCtx->params.packType);
-        } else {
-            REC_filePathGet(sFile, sizeof(sFile), recCtx->params.packPath, REC_packPREFIX, nbFileIndex, recCtx->params.packType);
-        }
+        nbFileIndex = record_movieFilePath(recCtx, nbFileIndex, sFile, sizeof(sFile));
+        recCtx->nbFileIndex = nbFileIndex;
         break;
     case NAMING_DATE: {
         const time_t t = time(0);
@@ -804,7 +819,13 @@ int record_checkDisk(RecordContext_t *recCtx) {
                 char *sTypes[] = REC_packEXTS;
                 int nIndex = disk_countMovies(recCtx->params.packPath, REC_packPREFIX,
                                               sTypes, REC_packTypesNUM, REC_packIndexLEN);
-                recCtx->nbFileIndex = nIndex + 1;
+                if (nIndex == DISK_countFAILED) {
+                    /* keep the current index rather than restarting at 0 and
+                     * overwriting hdz_0000 when the folder can't be read */
+                    LOGE("movies index scan failed, keeping %d", recCtx->nbFileIndex);
+                } else {
+                    recCtx->nbFileIndex = nIndex + 1;
+                }
                 LOGD("movies index: %d", recCtx->nbFileIndex);
             }
         }

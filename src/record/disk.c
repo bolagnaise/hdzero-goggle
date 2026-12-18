@@ -234,7 +234,7 @@ int disk_countMovies(char* sPath, char* sPrefix, char* sExts[], int nExts, int n
     DIR* dp = opendir(sPath);
     if( dp == NULL ) {
         LOGE("opendir %s fail\n", sPath);
-        return -1;
+        return DISK_countFAILED;
     }
 
     struct dirent *dirp;
@@ -298,6 +298,8 @@ int disk_countMovies(char* sPath, char* sPrefix, char* sExts[], int nExts, int n
         }
 #endif
     }
+
+    closedir(dp);
 
     return nIndexMax;
 }

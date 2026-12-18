@@ -14,6 +14,8 @@ bool     disk_isMounted(char* sPath);
 uint32_t disk_availableSize(char* sPath);
 bool     disk_checkPath(char* sPath);
 bool     disk_checkFile(char* sPath);
+/* returns the highest movie index found, -1 if none, DISK_countFAILED on error */
+#define  DISK_countFAILED   (-2)
 int      disk_countMovies(char* sPath, char* sPrefix, char* sExts[], int nExts, int nIndexLen);
 
 typedef struct
