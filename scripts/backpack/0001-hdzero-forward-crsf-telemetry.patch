@@ -1,0 +1,67 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+Copyright (c) 2026 bolagnaise. Patch to ExpressLRS Backpack (GPL-3.0).
+
+HDZero goggle backpack: forward the TX's CRSF telemetry (link statistics,
+battery, GPS) to the goggles as MSP_ELRS_BACKPACK_CRSF_TLM, so the goggle
+firmware can write per-clip .srt subtitles. Applied by scripts/build_backpack.sh.
+
+diff --git a/src/hdzero.cpp b/src/hdzero.cpp
+index 12802e8..aee972c 100644
+--- a/src/hdzero.cpp
++++ b/src/hdzero.cpp
+@@ -139,3 +139,38 @@ HDZero::SetRTC()
+ 
+     msp.sendPacket(&packet, m_port);
+ }
++
++void
++HDZero::forwardCrsf(const uint8_t *rawCrsfPacket)
++{
++    // CRSF frame: address, length (type + payload + crc), type, payload, crc
++    uint8_t size = rawCrsfPacket[1] + 2;
++    if (size < 4 || size > 60)
++        return;
++    MSP msp;
++    mspPacket_t packet;
++    packet.reset();
++    packet.makeCommand();
++    packet.function = MSP_ELRS_BACKPACK_CRSF_TLM;
++    for (uint8_t i = 0; i < size; i++)
++        packet.addByte(rawCrsfPacket[i]);
++    msp.sendPacket(&packet, m_port);
++}
++
++void
++HDZero::SendLinkTelemetry(uint8_t *rawCrsfPacket)
++{
++    forwardCrsf(rawCrsfPacket);
++}
++
++void
++HDZero::SendBatteryTelemetry(uint8_t *rawCrsfPacket)
++{
++    forwardCrsf(rawCrsfPacket);
++}
++
++void
++HDZero::SendGpsTelemetry(crsf_packet_gps_t *packet)
++{
++    forwardCrsf((const uint8_t *)packet);
++}
+diff --git a/src/hdzero.h b/src/hdzero.h
+index cf9fee2..407060f 100644
+--- a/src/hdzero.h
++++ b/src/hdzero.h
+@@ -26,4 +26,12 @@ public:
+     void SendHeadTrackingEnableCmd(bool enable);
+     void SetOSD(mspPacket_t *packet);
+     void SetRTC();
++    // Forward the TX's CRSF telemetry (backpack telemetry over ESP-NOW) to the
++    // goggles as MSP_ELRS_BACKPACK_CRSF_TLM, carrying the raw CRSF frame.
++    void SendLinkTelemetry(uint8_t *rawCrsfPacket);
++    void SendBatteryTelemetry(uint8_t *rawCrsfPacket);
++    void SendGpsTelemetry(crsf_packet_gps_t *packet);
++
++private:
++    void forwardCrsf(const uint8_t *rawCrsfPacket);
+ };

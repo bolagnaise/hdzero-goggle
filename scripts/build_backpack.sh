@@ -23,6 +23,13 @@ export PATH="$HOME/.local/bin:$PATH"
 git clone --quiet --depth 1 --branch "$BACKPACK_TAG" https://github.com/ExpressLRS/Backpack.git "$WORK_DIR/Backpack"
 PROJECT_DIR="$(dirname "$(find "$WORK_DIR/Backpack" -maxdepth 2 -name platformio.ini | head -1)")"
 
+# Our patches on top of the release (see scripts/backpack/*.patch).
+for patch in "$ROOT_DIR"/scripts/backpack/*.patch; do
+    [ -e "$patch" ] || continue
+    echo "Applying $(basename "$patch")"
+    git -C "$WORK_DIR/Backpack" apply "$patch"
+done
+
 (cd "$PROJECT_DIR" && pio run -e "$BACKPACK_ENV")
 
 BUILD_DIR="$PROJECT_DIR/.pio/build/$BACKPACK_ENV"
@@ -32,5 +39,5 @@ rm -rf "$OUT_DIR"
 mkdir -p "$OUT_DIR"
 cp "$BUILD_DIR/firmware.bin" "$BUILD_DIR/bootloader.bin" "$BUILD_DIR/partitions.bin" "$OUT_DIR/"
 cp "$BOOT_APP0" "$OUT_DIR/boot_app0.bin"
-echo "$BACKPACK_TAG" > "$OUT_DIR/version"
+echo "$BACKPACK_TAG+hdz-telemetry" > "$OUT_DIR/version"
 ls -l "$OUT_DIR"

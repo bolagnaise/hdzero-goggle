@@ -210,6 +210,12 @@ int rolling_delete_clip(const char *packPath, const char *name) {
                  packPath, (int)(dot - name), name) < (int)sizeof(path)) {
         unlink(path);
     }
+    /* ... and its telemetry subtitles (hdz_0001.srt). */
+    if (dot != NULL &&
+        snprintf(path, sizeof(path), "%s%.*s" DOT REC_srtFileTYPE,
+                 packPath, (int)(dot - name), name) < (int)sizeof(path)) {
+        unlink(path);
+    }
 
     return 0;
 }

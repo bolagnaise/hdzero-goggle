@@ -1,5 +1,6 @@
 #include "elrs.h"
 #include "core/clock_drift.h"
+#include "core/telemetry.h"
 #include "core/time_sync.h"
 
 #include <assert.h>
@@ -586,6 +587,10 @@ void msp_process_packet() {
             // A race timer naming the next DVR recording, e.g. "WinterCup-Qual1-H2".
             // dvr_set_race_label ignores it unless the ELRS naming scheme is active.
             dvr_set_race_label(packet.payload, packet.payload_size);
+            break;
+        case MSP_ELRS_BACKPACK_CRSF_TLM:
+            // Radio telemetry (link, battery, GPS) for the per-clip .srt.
+            telemetry_on_crsf(packet.payload, packet.payload_size);
             break;
         }
     } else if (packet.type == MSP_PACKET_RESPONSE) {

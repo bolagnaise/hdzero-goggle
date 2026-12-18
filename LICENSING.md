@@ -28,7 +28,9 @@ License, version 3 or (at your option) any later version (GPL-3.0-or-later).**
   `scripts/build_backpack.sh` (target `HDZero_Goggle_ESP32_Backpack_via_UART`),
   installed to `/mnt/app/backpack/` and flashed by "Update ESP32" on the
   Firmware page when the SD card has no `ELRS/firmware.bin`. Its source is
-  that project's repository at the tag named in the script.
+  that project's repository at the tag named in the script, plus our patches
+  in `scripts/backpack/` (GPL-3.0-or-later), which forward the radio's CRSF
+  telemetry to the goggles.
 
 ## What this means if you redistribute it
 
