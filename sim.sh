@@ -1,7 +1,8 @@
 #!/bin/bash
 # Live GUI simulator: builds the Goggle 2 SDL emulator, runs it, and
 # rebuilds + relaunches whenever a source file under src/ changes.
-# Keys: a = right button, w/s = wheel up/down, d = wheel press.
+# Keys: w/s = wheel, d = wheel press (hold = long press), l = right button.
+# Scripted: write keys to build_emu/sim_keys (p = snapshot to build_emu/snap.bmp).
 cd "$(dirname "$0")"
 BUILD=build_emu
 mkdir -p "$BUILD"

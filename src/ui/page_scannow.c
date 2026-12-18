@@ -30,6 +30,7 @@
 #include "ui/page_common.h"
 #include "ui/ui_main_menu.h"
 #include "ui/ui_style.h"
+#include "ui/ui_theme.h"
 
 LV_IMG_DECLARE(img_signal_status);
 LV_IMG_DECLARE(img_signal_status2);
@@ -127,7 +128,7 @@ static void update_mode_btn_focus(void) {
         if (!mode_btns[i]) continue;
         bool is_focused = page_focused && (i == idle_sel);
         lv_obj_set_style_bg_color(mode_btns[i],
-                                  is_focused ? lv_color_make(0, 0xA0, 0)
+                                  is_focused ? theme_go()
                                              : lv_color_make(0x40, 0x40, 0x40),
                                   LV_PART_MAIN);
         lv_obj_set_style_bg_opa(mode_btns[i], LV_OPA_100, LV_PART_MAIN);
@@ -145,7 +146,7 @@ static void update_mode_btn_focus(void) {
     if (last_scan_btn) {
         bool sel = page_focused && (idle_sel == SCAN_MODE_COUNT);
         lv_obj_set_style_bg_color(last_scan_btn,
-                                  sel ? lv_color_make(0, 0xA0, 0)
+                                  sel ? theme_go()
                                       : lv_color_make(0x40, 0x40, 0x40),
                                   LV_PART_MAIN);
         lv_obj_set_style_bg_opa(last_scan_btn, LV_OPA_100, LV_PART_MAIN);
@@ -304,7 +305,7 @@ static void apply_auto_detect_for_mode(scan_mode_t mode) {
 static void style_auto_list_row(lv_obj_t *btn, bool is_focused) {
     if (!btn) return;
     lv_obj_set_style_bg_color(btn,
-                              is_focused ? lv_color_make(0, 0xA0, 0)
+                              is_focused ? theme_go()
                                          : lv_color_make(0x30, 0x30, 0x30),
                               LV_PART_MAIN);
     lv_obj_set_style_bg_opa(btn, LV_OPA_100, LV_PART_MAIN);
@@ -547,9 +548,9 @@ static lv_obj_t *page_scannow_create(lv_obj_t *parent, panel_arr_t *arr) {
     lv_obj_set_style_bg_color(progressbar, lv_color_make(0xff, 0xff, 0xff), LV_PART_MAIN);
     lv_obj_set_style_radius(progressbar, 0, LV_PART_MAIN);
 #if defined(HDZBOXPRO)
-    lv_obj_set_style_bg_color(progressbar, lv_color_make(0, 0x80, 0), LV_PART_INDICATOR);
+    lv_obj_set_style_bg_color(progressbar, theme_go_dim(), LV_PART_INDICATOR);
 #else
-    lv_obj_set_style_bg_color(progressbar, lv_color_make(0, 0xff, 0), LV_PART_INDICATOR);
+    lv_obj_set_style_bg_color(progressbar, theme_go_bright(), LV_PART_INDICATOR);
 #endif
     lv_obj_set_style_radius(progressbar, 0, LV_PART_INDICATOR);
 

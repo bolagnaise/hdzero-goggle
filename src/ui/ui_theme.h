@@ -4,6 +4,8 @@
 extern "C" {
 #endif
 
+#include <stdbool.h>
+
 #include "lvgl/lvgl.h"
 
 // Colour theme for the goggle menus. Picked in Settings > Theme and read at
@@ -22,6 +24,11 @@ lv_color_t theme_primary(void);      // selected buttons, frames and borders
 lv_color_t theme_menu_border(void);  // left/right edge of the main menu
 lv_color_t theme_select_bg(void);    // highlight bar behind the current row
 lv_color_t theme_slider_active(void);// slider being adjusted
+lv_color_t theme_title_text(void);   // page titles such as "OSD:"
+lv_color_t theme_go(void);        // focused scan button (stock green)
+lv_color_t theme_go_bright(void); // progress bars, highlight (stock bright green)
+lv_color_t theme_go_dim(void);    // progress bars, base (stock dark green)
+bool theme_is_stock(void);
 
 #ifdef __cplusplus
 }

@@ -186,6 +186,19 @@ static void hdz_disp_flush(lv_disp_drv_t *disp, const lv_area_t *area, lv_color_
         SDL_RenderCopy(renderer, texture, &src, &dst);
         SDL_RenderPresent(renderer);
     }
+    {
+        // scripted snapshot (see input_device_script_pump)
+        extern volatile int emu_snapshot_req;
+        if (emu_snapshot_req) {
+            emu_snapshot_req = 0;
+            SDL_Surface *snap = SDL_CreateRGBSurfaceWithFormatFrom(
+                color_p, disp_drv.hor_res, disp_drv.ver_res, 32, disp_drv.hor_res * 4, SDL_PIXELFORMAT_ARGB8888);
+            if (snap) {
+                SDL_SaveBMP(snap, "snap.bmp");
+                SDL_FreeSurface(snap);
+            }
+        }
+    }
     SDL_UnlockMutex(global_sdl_mutex);
 #endif
 

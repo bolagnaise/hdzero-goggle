@@ -34,7 +34,7 @@ int create_text(struct menu_obj_s *s, lv_obj_t *parent, bool is_icon, const char
         label = lv_label_create(obj);
         lv_label_set_text(label, _lang(txt));
         lv_obj_set_style_text_font(label, UI_PAGE_TEXT_FONT, 0);
-        lv_obj_set_style_text_color(label, lv_color_hex(TEXT_COLOR_DEFAULT), 0);
+        lv_obj_set_style_text_color(label, (builder_variant == LV_MENU_ITEM_BUILDER_VARIANT_2 && !is_icon) ? theme_title_text() : lv_color_hex(TEXT_COLOR_DEFAULT), 0);
         lv_label_set_long_mode(label, LV_LABEL_LONG_SCROLL_CIRCULAR);
         //    lv_obj_set_flex_grow(label, 1);
     }

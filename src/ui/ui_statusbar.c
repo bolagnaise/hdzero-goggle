@@ -186,6 +186,12 @@ int statusbar_init(void) {
 
     lv_obj_set_style_bg_color(cont, theme_bar_bg(), 0);
     lv_obj_set_style_border_width(cont, 0, 0);
+    if (!theme_is_stock()) {
+        // brand stripe along the bottom of the status bar
+        lv_obj_set_style_border_side(cont, LV_BORDER_SIDE_BOTTOM, 0);
+        lv_obj_set_style_border_color(cont, theme_primary(), 0);
+        lv_obj_set_style_border_width(cont, 3, 0);
+    }
     lv_obj_set_style_radius(cont, 0, 0);
     lv_obj_set_style_pad_row(cont, 0, 0);
     lv_obj_set_style_pad_column(cont, 0, 0);

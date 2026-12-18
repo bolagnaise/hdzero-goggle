@@ -21,6 +21,8 @@
 // from a double-tap.
 #define RBTN_DOUBLE_CLICK_MS 250
 
+static void input_device_script_pump(void);
+
 // Drain pending SDL events (keyboard -> goggle buttons/wheel). macOS Cocoa
 // requires this to run on the main thread, so main.c calls it from the main
 // loop; other platforms call it from the background input thread below.
@@ -102,12 +104,49 @@ void input_device_pump(void) {
     }
     SDL_UnlockMutex(global_sdl_mutex);
 
+    input_device_script_pump();
+
     // Fire a deferred single right-click once the double-click window lapses with
     // no second tap (mirrors the dm5680.c short-click timeout on the real goggle).
     if (btn_fn_pending && SDL_GetTicks() - btn_fn_click_ts > RBTN_DOUBLE_CLICK_MS) {
         btn_fn_pending = false;
         rbtn_click(RIGHT_CLICK);
         g_key = RIGHT_KEY_CLICK;
+    }
+}
+
+// Scripted input for automated checks: write keys to ./sim_keys and the
+// emulator plays them one every 200 ms (w/s wheel, d click, D long press,
+// l right click, L right long press, p save a snapshot to ./snap.bmp).
+volatile int emu_snapshot_req = 0;
+
+static void input_device_script_pump(void) {
+    static char keys[256];
+    static int pos = 0, len = 0;
+    static uint32_t next = 0;
+
+    if (pos >= len) {
+        FILE *f = fopen("sim_keys", "r");
+        if (!f)
+            return;
+        len = (int)fread(keys, 1, sizeof(keys), f);
+        fclose(f);
+        remove("sim_keys");
+        pos = 0;
+    }
+    if (SDL_GetTicks() < next)
+        return;
+    next = SDL_GetTicks() + 200;
+
+    switch (keys[pos++]) {
+    case 'w': roller_down(); g_key = DIAL_KEY_DOWN; break;
+    case 's': roller_up(); g_key = DIAL_KEY_UP; break;
+    case 'd': btn_click(); g_key = DIAL_KEY_CLICK; break;
+    case 'D': btn_press(); g_key = DIAL_KEY_PRESS; break;
+    case 'l': rbtn_click(RIGHT_CLICK); g_key = RIGHT_KEY_CLICK; break;
+    case 'L': rbtn_click(RIGHT_LONG_PRESS); g_key = RIGHT_KEY_PRESS; break;
+    case 'p': emu_snapshot_req = 1; break;
+    default: break;
     }
 }
 

@@ -292,6 +292,10 @@ static void main_menu_create_entry(lv_obj_t *menu, lv_obj_t *section, page_pack_
     lv_obj_add_flag(pp->icon, LV_OBJ_FLAG_HIDDEN);
 
     lv_obj_set_style_text_font(cont, UI_MENU_ENTRY_FONT, 0);
+    if (!theme_is_stock()) {
+        lv_obj_set_style_bg_color(cont, theme_select_bg(), LV_STATE_CHECKED);
+        lv_obj_set_style_bg_opa(cont, LV_OPA_COVER, LV_STATE_CHECKED);
+    }
     lv_menu_set_load_page_event(menu, cont, pp->page);
 
     if (pp->on_created) {
@@ -347,7 +351,7 @@ void main_menu_init(void) {
     lv_obj_clear_flag(menu, LV_OBJ_FLAG_SCROLLABLE);
 
     lv_obj_set_style_bg_color(menu, theme_panel_bg(), 0);
-    lv_obj_set_style_border_width(menu, 2, 0);
+    lv_obj_set_style_border_width(menu, theme_is_stock() ? 2 : 3, 0);
     lv_obj_set_style_border_color(menu, theme_menu_border(), 0);
     lv_obj_set_style_border_side(menu, LV_BORDER_SIDE_LEFT | LV_BORDER_SIDE_RIGHT, 0);
     lv_obj_set_size(menu, UI_MENU_SIZE);

@@ -10,6 +10,7 @@ typedef struct {
     uint32_t menu_border;
     uint32_t select_bg;
     uint32_t slider_active;
+    uint32_t title_text;
 } ui_theme_t;
 
 static const ui_theme_t themes[UI_THEME_COUNT] = {
@@ -20,6 +21,7 @@ static const ui_theme_t themes[UI_THEME_COUNT] = {
         .menu_border = 0xFF0000,
         .select_bg = UI_STYLE_SELECT_BG_COLOR,
         .slider_active = 0x00FF00,
+        .title_text = TEXT_COLOR_DEFAULT,
     },
     // Colours from fpvrebels.com: logo red #db4345, site red #c33739,
     // racing orange #ff4d00, on black.
@@ -30,6 +32,7 @@ static const ui_theme_t themes[UI_THEME_COUNT] = {
         .menu_border = 0xDB4345,
         .select_bg = 0xC33739,
         .slider_active = 0xFF4D00,
+        .title_text = 0xDB4345,
     },
 };
 
@@ -46,3 +49,9 @@ lv_color_t theme_primary(void) { return lv_color_hex(cur()->primary); }
 lv_color_t theme_menu_border(void) { return lv_color_hex(cur()->menu_border); }
 lv_color_t theme_select_bg(void) { return lv_color_hex(cur()->select_bg); }
 lv_color_t theme_slider_active(void) { return lv_color_hex(cur()->slider_active); }
+lv_color_t theme_title_text(void) { return lv_color_hex(cur()->title_text); }
+bool theme_is_stock(void) { return cur() == &themes[UI_THEME_HDZERO]; }
+
+lv_color_t theme_go(void) { return theme_is_stock() ? lv_color_make(0, 0xA0, 0) : lv_color_hex(0xDB4345); }
+lv_color_t theme_go_bright(void) { return theme_is_stock() ? lv_color_make(0, 0xFF, 0) : lv_color_hex(0xFF4D00); }
+lv_color_t theme_go_dim(void) { return theme_is_stock() ? lv_color_make(0, 0x80, 0) : lv_color_hex(0xA82D2F); }
