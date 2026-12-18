@@ -791,6 +791,13 @@ int aa_onFrame(void *aaPtr, uint8_t *frameData, int frameLen, uint64_t pts, void
         /* I/O error, need to check disk immediately */
         // record_checkDiskImmediately(recCtx);
     }
+    if (ret != 0) {
+        // Don't let a rejected audio track go unnoticed (it once silently
+        // dropped every frame); log the first failure and then occasionally.
+        static unsigned audio_errors;
+        if (audio_errors++ % 500 == 0)
+            LOGE("audio frame rejected (ret=%d, %u so far)", ret, audio_errors);
+    }
 
     recCtx->nbAudioFrames++;
 

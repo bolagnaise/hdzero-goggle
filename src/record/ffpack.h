@@ -1,5 +1,8 @@
 #pragma once
 
+#include <pthread.h>
+#include <stdbool.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -52,6 +55,13 @@ typedef struct tagFFPack
     CB_onData   cbOnData;
     void*       cbContext;
     uint64_t    nbTotalSize;
+
+    // Power-cut safety: a helper thread fsyncs the file every couple of
+    // seconds so written fragments actually reach the card.
+    bool        syncActive;
+    int         syncFd;
+    pthread_t   syncThread;
+    volatile bool syncStop;
 } FFPack_t;
 
 typedef struct tagFFPackCloseResult

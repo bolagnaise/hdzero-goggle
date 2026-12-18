@@ -14,6 +14,7 @@
 #include <log/log.h>
 #include <minIni.h>
 
+#include "core/dvr.h"
 #include "core/settings.h"
 #include "driver/rtc.h"
 #include "ui/page_common.h"
@@ -65,12 +66,39 @@ static bool ts_has_route(void) {
     return found;
 }
 
-// One NTP exchange; busybox ntpd sets the OS clock to UTC on success.
-static bool ts_ntp(void) {
-    int rc = system(TS_BUSYBOX " timeout 20 " TS_BUSYBOX
-                               " ntpd -n -q -p pool.ntp.org -p time.google.com -p time.cloudflare.com"
-                               " >/dev/null 2>&1");
-    return rc == 0;
+static double ts_monotonic(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return ts.tv_sec + ts.tv_nsec / 1e9;
+}
+
+// Query NTP without letting ntpd touch the clock (-w), so the clock moves
+// only once, straight to local time. Returns UTC minus monotonic time.
+static bool ts_ntp(double *utc_minus_mono) {
+    FILE *fp = popen(TS_BUSYBOX " timeout 10 " TS_BUSYBOX
+                     " ntpd -n -q -w -d -p pool.ntp.org -p time.google.com -p time.cloudflare.com 2>&1",
+                     "r");
+    if (!fp)
+        return false;
+    char line[256];
+    bool ok = false;
+    while (!ok && fgets(line, sizeof(line), fp)) {
+        // "reply from 1.2.3.4: offset:+36000.123456 delay:0.031 ..."
+        char *o = strstr(line, "offset:");
+        if (!o)
+            continue;
+        char *end = NULL;
+        double offset = strtod(o + 7, &end);
+        if (end == o + 7)
+            continue;
+        struct timeval tv;
+        gettimeofday(&tv, NULL);
+        double now = tv.tv_sec + tv.tv_usec / 1e6;
+        *utc_minus_mono = now + offset - ts_monotonic();
+        ok = true;
+    }
+    pclose(fp); // ntpd keeps polling until timeout ends it
+    return ok;
 }
 
 // "Date: Fri, 18 Dec 2026 05:49:00 GMT" -> UTC seconds.
@@ -174,25 +202,30 @@ static void *ts_thread(void *arg) {
         long saved = ini_getl("clock", "utc_offset", 0, TS_STATE_INI);
         long offset = saved;
         time_t http_utc = 0;
+        double http_mono = ts_monotonic();
         bool geo_ok = ts_geo(&offset, &http_utc);
 
-        bool ntp_ok = ts_ntp();
-        time_t utc = 0;
-        if (ntp_ok) {
-            struct timeval tv;
-            gettimeofday(&tv, NULL);
-            utc = tv.tv_sec;
-        } else if (http_utc > 0) {
-            utc = http_utc;
+        double utc_minus_mono = 0;
+        bool ntp_ok = ts_ntp(&utc_minus_mono);
+        if (!ntp_ok && http_utc > 0) {
+            utc_minus_mono = (double)http_utc - http_mono;
         }
 
-        if (utc > 0) {
+        if (ntp_ok || http_utc > 0) {
             if (geo_ok && offset != saved) {
                 ini_putl("clock", "utc_offset", offset, TS_STATE_INI);
             }
+            // Don't move the clock under a recording in progress; apply it
+            // once recording stops (wait up to an hour).
+            for (int i = 0; i < 720 && dvr_is_recording; i++)
+                sleep(5);
+            if (dvr_is_recording) {
+                LOGI("time_sync: still recording, clock left unchanged");
+                return NULL;
+            }
             LOGI("time_sync: time from %s, offset %s", ntp_ok ? "NTP" : "HTTP",
                  geo_ok ? "auto" : "saved");
-            ts_apply(utc, offset);
+            ts_apply((time_t)(ts_monotonic() + utc_minus_mono + 0.5), offset);
         } else {
             sleep(10);
         }

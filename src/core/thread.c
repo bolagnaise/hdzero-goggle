@@ -62,6 +62,8 @@ static void detect_sdcard(void) {
         // General Runtime behavior
         if (-1 == g_bootup_sdcard_state) {
             g_sdcard_ready = true;
+            if (g_sdcard_enable && !sdcard_enable_last)
+                page_storage_on_card_inserted();
             if ((g_sdcard_enable && !sdcard_enable_last) || g_sdcard_det_req) {
                 sdcard_update_free_size();
                 g_sdcard_det_req = 0;

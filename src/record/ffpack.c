@@ -5,6 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <pthread.h>
+#include <fcntl.h>
+#include <unistd.h>
 #include "ffpack.h"
 
 #define FFPack_bufSIZE  65535
@@ -114,8 +116,52 @@ FFPack_t* ffpack_openFile(char* sName, void* context)
     return ff;
 }
 
+#define FFPACK_SYNC_INTERVAL_MS 2000
+
+static void* ffpack_syncThread(void* arg)
+{
+    FFPack_t* ff = (FFPack_t*)arg;
+    while (!ff->syncStop)
+    {
+        for (int waited = 0; waited < FFPACK_SYNC_INTERVAL_MS && !ff->syncStop; waited += 100)
+            usleep(100 * 1000);
+        if (!ff->syncStop)
+            fsync(ff->syncFd); // flushes the file's data, whichever fd wrote it
+    }
+    return NULL;
+}
+
+static void ffpack_syncBegin(FFPack_t* ff)
+{
+    AVFormatContext* fmt = ff->ofmtContext;
+    if ((fmt->oformat && (fmt->oformat->flags & AVFMT_NOFILE)) || !fmt->url || !fmt->url[0])
+        return;
+    int fd = open(fmt->url, O_RDONLY);
+    if (fd < 0)
+        return;
+    ff->syncFd = fd;
+    ff->syncStop = false;
+    if (pthread_create(&ff->syncThread, NULL, ffpack_syncThread, ff) != 0)
+    {
+        close(fd);
+        return;
+    }
+    ff->syncActive = true;
+}
+
+static void ffpack_syncEnd(FFPack_t* ff)
+{
+    if (!ff->syncActive)
+        return;
+    ff->syncStop = true;
+    pthread_join(ff->syncThread, NULL);
+    close(ff->syncFd);
+    ff->syncActive = false;
+}
+
 int ffpack_discard(FFPack_t* ff)
 {
+    ffpack_syncEnd(ff);
     AVFormatContext* fmt = ff->ofmtContext;
     int ret = 0;
     if (fmt->flags & AVFMT_NOFILE)
@@ -324,7 +370,7 @@ int ffpack_start(FFPack_t* ff)
     bool isMp4 = fmtName && (strstr(fmtName, "mp4") || strstr(fmtName, "mov"));
     if (isMp4)
     {
-        av_dict_set(&opts, "movflags", "frag_keyframe+empty_moov+default_base_moof", 0);
+        av_dict_set(&opts, "movflags", "frag_keyframe+default_base_moof", 0);
     }
 
     ret = avformat_write_header(ff->ofmtContext, &opts);
@@ -334,6 +380,7 @@ int ffpack_start(FFPack_t* ff)
         ff_printerr("failed: ", ret);
         return ret;
     }
+    ffpack_syncBegin(ff);
 
     ffpack_dumpTimebase(ff);
     av_dump_format(ff->ofmtContext, 0, ff->ofmtContext->url, 1);
@@ -419,6 +466,9 @@ int ffpack_input(FFPack_t* ff, int streamIndex, uint8_t* frameData, int frameLen
 
 	nRet = av_interleaved_write_frame(ff->ofmtContext, &pkt);
 	//nRet = av_write_frame(ff->ofmtContext, &pkt);
+	if (keyFrame && ff->syncActive && ff->ofmtContext->pb &&
+	    st->codecpar->codec_type == AVMEDIA_TYPE_VIDEO)
+		avio_flush(ff->ofmtContext->pb); // hand buffered bytes to the kernel for the next fsync
 
 	//av_packet_unref(&pkt);
 

@@ -2,6 +2,7 @@
 
 #include <log/log.h>
 #include <minIni.h>
+#include <pthread.h>
 #include <stdlib.h>
 #include <unistd.h>
 
@@ -154,6 +155,8 @@ void app_switch_to_analog(bool is_av_in) {
     dvr_stop_live();
 }
 
+extern pthread_mutex_t hardware_mutex; // driver/hardware-*.c
+
 void app_switch_to_hdmi_in() {
     if (dvr_defer_transition(hdmi_after_dvr, 0)) return;
 #if defined(HDZGOGGLE2)
@@ -170,15 +173,29 @@ void app_switch_to_hdmi_in() {
     // sleep(2): with a source attached this exits in a few tens of ms. Poll
     // the chip directly (not g_hw_stat.hdmiin_valid) — during boot the
     // peripheral detect thread that updates the global is not running yet.
+    // Then read the input timing straight from the chip (the old fixed sleep
+    // let the detect thread do this), so a 720p source gets the 720p layout.
+    // Hold hardware_mutex: the detect thread talks to the same chip.
+    int vtmg = g_hw_stat.hdmiin_vtmg;
     for (int waited_ms = 0; waited_ms < 2000; waited_ms += 50) {
-        if (IT66021_Sig_det())
+        pthread_mutex_lock(&hardware_mutex);
+        int sig = IT66021_Sig_det();
+        int now = HDMIIN_VTMG_UNKNOW;
+        if (sig) {
+            int freq_ref;
+            now = IT66021_Get_VTMG(&freq_ref);
+        }
+        pthread_mutex_unlock(&hardware_mutex);
+        if (now != HDMIIN_VTMG_UNKNOW) {
+            vtmg = now;
             break;
+        }
         usleep(50 * 1000);
     }
 
-    if (g_hw_stat.hdmiin_vtmg == HDMIIN_VTMG_1080P60 ||
-        g_hw_stat.hdmiin_vtmg == HDMIIN_VTMG_1080P50 ||
-        g_hw_stat.hdmiin_vtmg == HDMIIN_VTMG_1080Pother)
+    if (vtmg == HDMIIN_VTMG_1080P60 ||
+        vtmg == HDMIIN_VTMG_1080P50 ||
+        vtmg == HDMIIN_VTMG_1080Pother)
         lvgl_switch_to_1080p();
     else
         lvgl_switch_to_720p();

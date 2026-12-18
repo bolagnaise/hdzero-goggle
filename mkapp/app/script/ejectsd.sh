@@ -9,7 +9,14 @@
 source /mnt/app/app/record/record-env.sh
 /mnt/app/app/record/gogglecmd -rec quit
 /mnt/app/app/record/gogglecmd -sds quit
-sleep 2
+# Wait (up to 15 s) for both to exit: the recorder may still be finishing a
+# file, and a new one started while the old is alive quits as "already running".
+n=0
+while pidof record >/dev/null || pidof sdstat >/dev/null; do
+    [ "$n" -lt 30 ] || break
+    usleep 500000
+    n=$((n + 1))
+done
 
 sync
 RESULT=1

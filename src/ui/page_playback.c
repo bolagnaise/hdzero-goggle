@@ -74,6 +74,27 @@ static void page_playback_on_click(uint8_t key, int sel) {
     pb_key(key);
 }
 
+// Batch delete: the first file of a range is remembered by its label so it
+// survives list refreshes. Empty means no range is being selected.
+static char range_anchor[64] = "";
+static lv_obj_t *help_label = NULL;
+
+// The help line also shows the batch-delete start while one is marked, so
+// the mark is never left set invisibly.
+static void update_help_label(void) {
+    if (!help_label)
+        return;
+    char buf[192];
+    if (range_anchor[0])
+        snprintf(buf, sizeof(buf), "*%s\n**%s %s. %s", _lang("Long press the Enter button to exit"),
+                 _lang("Batch delete starts at"), range_anchor,
+                 _lang("Long press the Func button on the last file"));
+    else
+        snprintf(buf, sizeof(buf), "*%s\n**%s", _lang("Long press the Enter button to exit"),
+                 _lang("Long press the Func button to delete (or batch delete)"));
+    lv_label_set_text(help_label, buf);
+}
+
 static lv_obj_t *page_playback_create(lv_obj_t *parent, panel_arr_t *arr) {
     char buf[128];
     lv_obj_t *page = lv_menu_page_create(parent, NULL);
@@ -140,8 +161,8 @@ static lv_obj_t *page_playback_create(lv_obj_t *parent, panel_arr_t *arr) {
     }
 
     lv_obj_t *label = lv_label_create(cont);
-    snprintf(buf, sizeof(buf), "*%s\n**%s", _lang("Long press the Enter button to exit"), _lang("Long press the Func button to delete (or batch delete)"));
-    lv_label_set_text(label, buf);
+    help_label = label;
+    update_help_label();
     lv_obj_set_style_text_font(label, UI_PAGE_LABEL_FONT, 0);
     lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_LEFT, 0);
     lv_obj_set_style_text_color(label, lv_color_hex(TEXT_COLOR_DEFAULT), 0);
@@ -443,9 +464,6 @@ static void delete_video_file(int seq) {
     }
 }
 
-// Batch delete: the first file of a range is remembered by its label so it
-// survives list refreshes. Empty means no range is being selected.
-static char range_anchor[64] = "";
 static bool status_is_range = false;
 
 static int find_seq_by_label(const char *label) {
@@ -507,6 +525,7 @@ static void delete_video_range(int a, int b) {
 
 static void page_playback_exit() {
     range_anchor[0] = 0;
+    update_help_label();
     page_playback_close_status_box();
     clear_videofile_cnt();
     update_page();
@@ -599,6 +618,7 @@ void pb_key(uint8_t const key) {
                 if (anchor >= 0)
                     delete_video_range(anchor, media_db.cur_sel);
                 range_anchor[0] = 0;
+                update_help_label();
             } else {
                 delete_video_file(media_db.cur_sel);
             }
@@ -622,8 +642,10 @@ void pb_key(uint8_t const key) {
                 media_file_node_t const *pnode = get_list(media_db.cur_sel);
                 if (pnode)
                     snprintf(range_anchor, sizeof(range_anchor), "%s", pnode->label);
+                update_help_label();
             } else {
                 range_anchor[0] = 0;
+                update_help_label();
             }
             status_deleting = page_playback_close_status_box();
         } else {
@@ -647,6 +669,7 @@ void pb_key(uint8_t const key) {
                 page_playback_open_status_box(title, text);
             } else {
                 range_anchor[0] = 0;
+                update_help_label();
                 snprintf(text, sizeof(text), "%s", "Click center of dial to delete this file.\nClick function to mark it as the FIRST file of a batch,\nthen long press function on the LAST file.\nScroll to exit.");
                 status_is_range = false;
                 page_playback_open_status_box("Are you sure you want to DELETE the file", text);

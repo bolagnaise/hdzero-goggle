@@ -342,6 +342,19 @@ static repair_codes_t page_storage_repair_sd() {
  * ejectsd.sh stop the recorder, flush and unmount. The card can then be pulled
  * without leaving a dirty filesystem; a new card is mounted as usual.
  */
+static volatile bool reopen_log_on_insert = false;
+
+/**
+ * Called by the card watcher when a card is (re)inserted: resume the goggle
+ * log on it if Eject SD Card closed it.
+ */
+void page_storage_on_card_inserted() {
+    if (reopen_log_on_insert && !log_file_opened()) {
+        reopen_log_on_insert = false;
+        settings_open_app_log();
+    }
+}
+
 static bool page_storage_eject_sd() {
     if (!sdcard_mounted()) {
         return false;
@@ -353,7 +366,8 @@ static bool page_storage_eject_sd() {
     dvr_cmd(DVR_STOP);
     sleep(2); // let the recorder close and finalise the current file
 
-    if (log_file_opened()) {
+    bool had_log = log_file_opened();
+    if (had_log) {
         log_file_close();
     }
 
@@ -369,6 +383,13 @@ static bool page_storage_eject_sd() {
         fclose(results);
     }
     ok = ok && !sdcard_mounted();
+
+    if (had_log) {
+        if (ok)
+            reopen_log_on_insert = true; // reopened once a card is back
+        else
+            settings_open_app_log(); // card is still in: keep logging to it
+    }
 
     clear_videofile_cnt();
     sdcard_update_free_size();
