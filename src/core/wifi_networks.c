@@ -92,7 +92,8 @@ static void saved_store(void) {
 void wifi_saved_load(void) {
     char key[32], hex[2 * (WIFI_PASSWD_MAX + 1) + 1];
     saved_count = 0;
-    long count = ini_getl(SAVED_SECTION, "count", 0, SETTING_INI);
+    // -1: the list was never written (first boot with this firmware).
+    long count = ini_getl(SAVED_SECTION, "count", -1, SETTING_INI);
     for (int i = 0; i < count && i < WIFI_SAVED_MAX; i++) {
         wifi_saved_t *n = &saved[saved_count];
         snprintf(key, sizeof(key), "ssid%d", i);
@@ -110,7 +111,8 @@ void wifi_saved_load(void) {
     saved_loaded = true;
 
     // First boot with this firmware: keep the network that was set before.
-    if (saved_count == 0 && g_setting.wifi.ssid[WIFI_MODE_STA][0])
+    // An empty list the user emptied by forgetting networks stays empty.
+    if (count < 0 && g_setting.wifi.ssid[WIFI_MODE_STA][0])
         wifi_saved_remember(g_setting.wifi.ssid[WIFI_MODE_STA], g_setting.wifi.passwd[WIFI_MODE_STA], WIFI_SEC_AUTO);
 }
 
@@ -255,13 +257,20 @@ static wifi_scan_state_t scan_state = WIFI_SCAN_IDLE;
 static const char *scan_err = "";
 static wifi_scan_entry_t scan_list[WIFI_SCAN_MAX];
 static int scan_count = 0;
-static bool scan_started_radio = false;
+static bool scan_started_radio = false;  // guarded by scan_lock
+static bool scan_release_pending = false; // release asked while a scan ran
+
+static void radio_down_if_unused(void);
 
 static void scan_finish(wifi_scan_state_t state, const char *error) {
     pthread_mutex_lock(&scan_lock);
     scan_state = state;
     scan_err = error ? error : "";
+    bool release = scan_release_pending;
+    scan_release_pending = false;
     pthread_mutex_unlock(&scan_lock);
+    if (release)
+        radio_down_if_unused(); // the picker closed while this scan ran
 }
 
 static wifi_security_t security_from_flags(const char *flags) {
@@ -359,6 +368,7 @@ static void *scan_thread(void *arg) {
     return NULL;
 }
 
+static void radio_down_if_unused(void) {}
 void wifi_scan_release(void) {}
 
 #else
@@ -425,6 +435,9 @@ static bool radio_up_for_scan(void) {
         return false;
     fprintf(fp, "ctrl_interface=" WPA_CTRL_DIR "\n");
     fclose(fp);
+    pthread_mutex_lock(&scan_lock);
+    scan_started_radio = true;
+    pthread_mutex_unlock(&scan_lock);
     system_exec("grep -q '^xradio_wlan' /proc/modules || { "
                 "insmod /mnt/app/ko/xradio_mac.ko; "
                 "insmod /mnt/app/ko/xradio_core.ko; "
@@ -432,7 +445,6 @@ static bool radio_up_for_scan(void) {
                 "for i in 1 2 3 4 5 6 7 8 9 10; do [ -e /sys/class/net/wlan0 ] && break; sleep 0.3; done; "
                 "ifconfig wlan0 up; mkdir -p /var/log; "
                 "wpa_supplicant -B -Dnl80211 -iwlan0 -c" WPA_SCAN_CFG);
-    scan_started_radio = true;
     for (int i = 0; i < 30 && !ctrl_socket_exists(); i++)
         usleep(100 * 1000);
     return ctrl_socket_exists();
@@ -470,14 +482,28 @@ static void *scan_thread(void *arg) {
     return NULL;
 }
 
-void wifi_scan_release(void) {
-    if (!scan_started_radio)
-        return;
+static void radio_down_if_unused(void) {
+    pthread_mutex_lock(&scan_lock);
+    bool started = scan_started_radio;
     scan_started_radio = false;
-    if (!g_setting.wifi.enable) {
+    pthread_mutex_unlock(&scan_lock);
+    if (started && !g_setting.wifi.enable) {
         // Same teardown as turning Wi-Fi off; it sleeps, so run it detached.
         system_exec(WIFI_OFF " > /dev/null 2>&1 &");
     }
+}
+
+void wifi_scan_release(void) {
+    pthread_mutex_lock(&scan_lock);
+    if (scan_state == WIFI_SCAN_RUNNING) {
+        // The scan thread may still be starting the radio: it takes it
+        // down when it finishes.
+        scan_release_pending = true;
+        pthread_mutex_unlock(&scan_lock);
+        return;
+    }
+    pthread_mutex_unlock(&scan_lock);
+    radio_down_if_unused();
 }
 
 #endif
@@ -490,6 +516,7 @@ void wifi_scan_start(void) {
     }
     scan_state = WIFI_SCAN_RUNNING;
     scan_err = "";
+    scan_release_pending = false;
     pthread_mutex_unlock(&scan_lock);
 
     pthread_t tid;
