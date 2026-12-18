@@ -462,6 +462,38 @@ bool rescue_from_hot() {
     return g_temperature.is_rescuing;
 }
 
+#if !defined(HDZBOXPRO)
+// Top fan target for the goggles, from the top sensor (0.1 C units). One step
+// per 3 C from 38 C up to full speed at 47 C, with 2 C of hysteresis on the
+// way down so the fan doesn't hunt between two speeds.
+#define TOP_AUTO_BASE  380
+#define TOP_AUTO_STEP  30
+#define TOP_AUTO_HYST  20
+
+static uint8_t top_fan_auto_speed(uint8_t floor_speed, int tempe) {
+    static uint8_t level = MIN_FAN_TOP;
+
+    int up = MIN_FAN_TOP;
+    if (tempe >= TOP_AUTO_BASE)
+        up = MIN_FAN_TOP + 1 + (tempe - TOP_AUTO_BASE) / TOP_AUTO_STEP;
+    if (up > MAX_FAN_TOP)
+        up = MAX_FAN_TOP;
+
+    if (up > level) {
+        level = up;
+        LOGI("Top Fan auto: %d (T=%d)", level, tempe);
+    } else if (level > MIN_FAN_TOP) {
+        // Drop one level only once clearly below this level's threshold.
+        int threshold = TOP_AUTO_BASE + (level - MIN_FAN_TOP - 1) * TOP_AUTO_STEP;
+        if (tempe < threshold - TOP_AUTO_HYST) {
+            level--;
+            LOGI("Top Fan auto: %d (T=%d)", level, tempe);
+        }
+    }
+    return level > floor_speed ? level : floor_speed;
+}
+#endif
+
 void fans_auto_ctrl() {
     static uint8_t auto_mode_d;
     static fan_speed_t speed;
@@ -506,9 +538,16 @@ void fans_auto_ctrl() {
     }
 
 #if !defined(HDZBOXPRO)
-    if (speed.top != g_setting.fans.top_speed) {
-        fans_top_setspeed(g_setting.fans.top_speed);
-        speed.top = g_setting.fans.top_speed;
+    // Goggles: with Auto Control on, the top fan also follows the top board
+    // temperature. The Top Fan setting (menu or dial) is the minimum speed,
+    // so it is never slower than chosen and only speeds up when warm.
+    uint8_t top = g_setting.fans.auto_mode ? top_fan_auto_speed(g_setting.fans.top_speed, g_temperature.top)
+                                           : g_setting.fans.top_speed;
+    if (binit_f || binit_r)
+        speed.top = 0xFF;
+    if (speed.top != top) {
+        fans_top_setspeed(top);
+        speed.top = top;
     }
 #endif
 }

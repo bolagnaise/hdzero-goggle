@@ -202,6 +202,8 @@ void dvr_set_dvr_audio_volume(int volume) {
     int dac_volume;
 
     volume = clamp_audio_volume(volume);
+    if (!g_setting.record.audio_out)
+        volume = 0; // master audio switch off
 
     hardware_volume = dvr_volume_to_hardware(volume);
     if (volume == 0)
@@ -231,6 +233,8 @@ void dvr_set_live_audio_volume(int volume) {
     int linein_gain;
 
     volume = clamp_audio_volume(volume);
+    if (!g_setting.record.audio_out)
+        volume = 0; // master audio switch off
     lineout_volume = live_volume_to_lineout(volume);
     linein_gain = (volume * volume * volume * 7 + 500) / 1000;
     if (volume > 0 && linein_gain == 0)

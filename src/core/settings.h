@@ -125,6 +125,7 @@ typedef struct {
     setting_record_bitrate_scale_t bitrate_scale;
     bool osd;
     bool audio;
+    bool audio_out; // master switch: headphone/line-out audio on or off
     setting_record_audio_source_t audio_source;
     int dvr_audio_volume;
     int live_audio_volume;

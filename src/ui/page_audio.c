@@ -37,6 +37,7 @@
 
 static btn_group_t btn_group_record_audio;
 static btn_group_t btn_group_audio_source;
+static btn_group_t btn_group_audio_out;
 static slider_group_t slider_group_dvr_audio_volume;
 static slider_group_t slider_group_live_audio_volume;
 static slider_group_t slider_group_mic_gain;
@@ -96,7 +97,6 @@ static void update_visibility() {
         lv_obj_clear_flag(pp_audio.p_arr.panel[ROW_AUDIO_SOURCE], FLAG_SELECTABLE);
     }
 
-    lv_obj_clear_flag(pp_audio.p_arr.panel[ROW_VOLUME_HEADER], FLAG_SELECTABLE);
     lv_obj_clear_flag(pp_audio.p_arr.panel[ROW_NOTE], FLAG_SELECTABLE);
 }
 
@@ -162,8 +162,8 @@ static lv_obj_t *page_audio_create(lv_obj_t *parent, panel_arr_t *arr) {
 
     create_btn_group_item(&btn_group_record_audio, cont, 2, _lang("Record Audio"), _lang("Yes"), _lang("No"), "", "", ROW_RECORD_AUDIO);
     create_btn_group_item(&btn_group_audio_source, cont, 3, _lang("Audio Source"), _lang("Mic"), _lang("Line In"), _lang("A/V In"), "", ROW_AUDIO_SOURCE);
-    snprintf(buf, sizeof(buf), "%s:", _lang("Volume Control"));
-    create_label_item(cont, buf, 0, ROW_VOLUME_HEADER, 2);
+    // The Volume Control header row doubles as the master audio switch.
+    create_btn_group_item(&btn_group_audio_out, cont, 2, _lang("Audio Output"), _lang("On"), _lang("Off"), "", "", ROW_VOLUME_HEADER);
     create_label_item(cont, _lang("Run Test"), 1, ROW_RUN_TEST, 1);
 
     test_container = lv_obj_create(cont);
@@ -233,6 +233,7 @@ static lv_obj_t *page_audio_create(lv_obj_t *parent, panel_arr_t *arr) {
 
     btn_group_set_sel(&btn_group_record_audio, g_setting.record.audio ? 0 : 1);
     btn_group_set_sel(&btn_group_audio_source, g_setting.record.audio_source);
+    btn_group_set_sel(&btn_group_audio_out, g_setting.record.audio_out ? 0 : 1);
     update_slider_item_with_value(&slider_group_dvr_audio_volume, g_setting.record.dvr_audio_volume);
     update_slider_item_with_value(&slider_group_live_audio_volume, g_setting.record.live_audio_volume);
     update_slider_item_with_value(&slider_group_mic_gain, g_setting.record.mic_gain);
@@ -647,6 +648,13 @@ static void page_audio_on_click(uint8_t key, int sel) {
         btn_group_toggle_sel(&btn_group_audio_source);
         g_setting.record.audio_source = btn_group_get_sel(&btn_group_audio_source);
         ini_putl("record", "audio_source", g_setting.record.audio_source, SETTING_INI);
+    } else if (sel == ROW_VOLUME_HEADER) {
+        btn_group_toggle_sel(&btn_group_audio_out);
+        g_setting.record.audio_out = !btn_group_get_sel(&btn_group_audio_out);
+        settings_put_bool("record", "audio_out", g_setting.record.audio_out);
+        // Re-apply now (volumes read the switch); DVR playback picks it up
+        // when the next clip starts.
+        dvr_set_live_audio_volume(g_setting.record.live_audio_volume);
     } else if (sel == ROW_RUN_TEST) {
         if (audio_test_running || dvr_is_recording)
             return;
