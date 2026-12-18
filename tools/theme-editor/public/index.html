@@ -1,0 +1,780 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (c) 2026 bolagnaise. Web theme editor for the custom goggle firmware; see LICENSING.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goggle Theme Editor</title>
+<meta name="description" content="Design colours and a logo for the HDZero custom goggle firmware, preview them on the goggle menus, and send them to your goggles.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23db4345'/%3E%3Cpath d='M18 4 8 18h7l-2 10 11-15h-7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bench: #e6e9ec;      /* workbench background */
+  --sheet: #f6f7f8;      /* control panels */
+  --ink: #1b1f24;
+  --ink-2: #555d68;
+  --rule: #cdd2d8;
+  --accent: #db4345;     /* follows the theme's primary colour */
+  --warn: #9a5b00;
+  --ui: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+  --osd: "Montserrat", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bench); color: var(--ink); font: 16px/1.45 var(--ui); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.top { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--rule); }
+.top h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: .2px; }
+.top p { margin: 0; color: var(--ink-2); flex: 1; }
+
+.app { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; padding: 24px; align-items: start; }
+
+/* ---------- preview ---------- */
+.stage { position: sticky; top: 24px; }
+.bezel { background: #050505; border-radius: 22px; padding: 18px; box-shadow: 0 1px 0 #fff inset, 0 18px 40px -18px rgba(20, 24, 30, .55); }
+.screen { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: #3c3c3c; container-type: inline-size; }
+.osd { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; font-family: var(--osd); color: #fff; }
+.pages { display: flex; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
+.pages button, .chip { border: 1px solid var(--rule); background: var(--sheet); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+.pages button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.stage .note { color: var(--ink-2); font-size: 14px; margin: 10px 2px 0; }
+
+/* goggle screen, drawn at 1920x1080 like the Goggle 2 */
+.sb { position: absolute; left: 0; top: 0; width: 1920px; height: 96px; display: flex; align-items: center; font-size: 28px; }
+.sb .logo { width: 264px; height: 96px; display: flex; align-items: center; justify-content: center; }
+.sb .logo img, .sb .logo canvas { max-width: 264px; max-height: 96px; }
+.sb .it { display: flex; align-items: center; gap: 14px; margin-left: 60px; white-space: nowrap; }
+.sb .it svg { width: 36px; height: 36px; }
+.sb .bat { margin-left: auto; margin-right: 80px; }
+.menu { position: absolute; left: 250px; top: 96px; width: 1420px; height: 984px; display: flex; border-style: solid; border-width: 0 3px; }
+.root { width: 250px; padding-top: 6px; border-right: 2px solid transparent; }
+.root div { height: 51px; display: flex; align-items: center; padding-left: 14px; font-size: 26px; gap: 12px; }
+.root .arrow { width: 0; height: 0; border-left: 16px solid; border-top: 10px solid transparent; border-bottom: 10px solid transparent; }
+.sub { flex: 1; position: relative; padding: 70px 34px; font-size: 28px; }
+.title { font-size: 30px; margin: 0 0 26px; }
+.btns { display: flex; gap: 30px; }
+.btns div { width: 300px; height: 64px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.pbar { width: 470px; height: 48px; margin-top: 26px; border-radius: 4px; overflow: hidden; display: flex; }
+.row { display: grid; grid-template-columns: 240px 220px 220px 240px; align-items: center; height: 82px; padding-left: 120px; margin: 0 -34px; }
+.row .sel::before { content: ""; display: inline-block; border-left: 20px solid #fff; border-top: 12px solid transparent; border-bottom: 12px solid transparent; margin: 0 14px 0 -34px; vertical-align: -2px; }
+.slider { position: relative; height: 18px; border-radius: 9px; background: #fff; width: 440px; }
+.slider i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 9px; }
+.slider b { position: absolute; top: -9px; width: 36px; height: 36px; border-radius: 50%; background: #fff; }
+.hint { position: absolute; left: 34px; right: 34px; bottom: 40px; font-size: 22px; color: #ccc; }
+.flash { animation: flash 1s ease-out 1; }
+@keyframes flash { 0%, 40% { outline: 6px solid #fff; outline-offset: -6px; } 100% { outline: 6px solid transparent; } }
+@media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
+
+/* ---------- controls ---------- */
+.panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 18px 18px 20px; margin-bottom: 16px; }
+.panel h2 { margin: 0 0 4px; font-size: 19px; font-weight: 700; }
+.panel > p { margin: 0 0 14px; color: var(--ink-2); font-size: 15px; }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; border-radius: 10px; padding: 6px 10px; }
+.chip span { display: inline-flex; }
+.chip span i { width: 12px; height: 18px; display: block; }
+.chip span i:first-child { border-radius: 4px 0 0 4px; }
+.chip span i:last-child { border-radius: 0 4px 4px 0; }
+.field { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 12px; }
+.field label { font-weight: 600; }
+input[type=text], select { width: 100%; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; background: #fff; }
+.group { margin-top: 16px; }
+.group h3 { margin: 0 0 6px; font-size: 16px; color: var(--ink-2); font-weight: 600; }
+.color { display: grid; grid-template-columns: 44px 1fr 92px; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--rule); }
+.color:first-of-type { border-top: 0; }
+.color input[type=color] { width: 44px; height: 34px; padding: 0; border: 1px solid var(--rule); border-radius: 8px; background: none; cursor: pointer; }
+.color input[type=color]::-webkit-color-swatch-wrapper { padding: 3px; }
+.color input[type=color]::-webkit-color-swatch { border: 0; border-radius: 5px; }
+.color .name { font-weight: 600; line-height: 1.2; }
+.color .name small { display: block; font-weight: 400; color: var(--ink-2); font-size: 14px; }
+.color input[type=text] { font-family: ui-monospace, Menlo, monospace; font-size: 14px; padding: 6px 8px; text-transform: uppercase; }
+.warns { margin: 12px 0 0; padding: 0; list-style: none; color: var(--warn); font-size: 15px; }
+.warns li + li { margin-top: 4px; }
+.derive { display: flex; gap: 10px; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--rule); }
+.derive input[type=color] { width: 44px; height: 34px; border: 1px solid var(--rule); border-radius: 8px; padding: 2px; }
+.derive p { margin: 0; flex: 1; color: var(--ink-2); font-size: 15px; }
+
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 10px; padding: 3px; background: #fff; }
+.seg button { border: 0; background: none; padding: 5px 14px; border-radius: 7px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.logo-edit { margin-top: 14px; }
+.logo-canvas { display: block; width: 264px; max-width: 100%; height: auto; border-radius: 6px; margin-top: 10px;
+  background: repeating-conic-gradient(#d6d9dd 0 25%, #fff 0 50%) 0 0 / 16px 16px; border: 1px solid var(--rule); }
+.drop { margin-top: 10px; border: 2px dashed var(--rule); border-radius: 10px; padding: 16px; text-align: center; color: var(--ink-2); cursor: pointer; }
+.drop.over { border-color: var(--accent); color: var(--ink); }
+.range { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 10px; margin-top: 8px; }
+.range input { accent-color: var(--accent); }
+.check { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btn { border: 1px solid var(--rule); background: #fff; border-radius: 10px; padding: 9px 14px; cursor: pointer; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
+.btn:disabled { opacity: .5; cursor: default; }
+.status { margin: 10px 0 0; font-size: 15px; color: var(--ink-2); min-height: 1.4em; }
+.steps { margin: 10px 0 0; padding-left: 20px; color: var(--ink-2); font-size: 15px; }
+.steps li + li { margin-top: 4px; }
+footer { padding: 0 24px 30px; color: var(--ink-2); font-size: 14px; }
+footer a { color: inherit; }
+
+@media (max-width: 980px) {
+  .app { grid-template-columns: 1fr; padding: 14px; gap: 14px; }
+  .stage { position: sticky; top: 0; z-index: 3; background: var(--bench); padding-top: 8px; margin-top: -8px; }
+  .bezel { padding: 8px; border-radius: 12px; }
+  .stage .note { display: none; }
+  .top { padding: 12px 14px; flex-wrap: wrap; }
+  .top p { flex-basis: 100%; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Goggle Theme Editor</h1>
+  <p>Colours and a logo for the custom HDZero goggle firmware. Everything stays in this browser until you send it.</p>
+</header>
+
+<div class="app">
+  <section class="stage" aria-label="Preview">
+    <div class="bezel"><div class="screen" id="screen"><div class="osd" id="osd"></div></div></div>
+    <div class="pages" role="group" aria-label="Preview page">
+      <button data-page="scan" aria-pressed="true">Scan Now</button>
+      <button data-page="theme" aria-pressed="false">Theme</button>
+      <button data-page="record" aria-pressed="false">Sliders</button>
+    </div>
+    <p class="note">The preview follows the goggle layout at 1920×1080. Click a colour's name to see where it shows.</p>
+  </section>
+
+  <div class="controls">
+    <section class="panel">
+      <h2>Start from</h2>
+      <p>Pick a theme to edit. Your last edit is kept in this browser.</p>
+      <div class="presets" id="presets"></div>
+      <div class="field">
+        <label for="name">Theme name</label>
+        <input type="text" id="name" maxlength="32" autocomplete="off">
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Colours</h2>
+      <p>Menu text is always white, so keep backgrounds dark enough to read it.</p>
+      <div id="colors"></div>
+      <ul class="warns" id="warns"></ul>
+      <div class="derive">
+        <input type="color" id="seed" value="#2f8cff" aria-label="Accent colour">
+        <p>Build a full theme around one accent colour.</p>
+        <button class="btn" id="derive">Build</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Logo</h2>
+      <p>Shows in the top-left of the status bar, in a 264×96 area.</p>
+      <div class="seg" role="group" aria-label="Logo source" id="logo-mode">
+        <button data-mode="none" aria-pressed="true">Keep goggle logo</button>
+        <button data-mode="image" aria-pressed="false">Image</button>
+        <button data-mode="text" aria-pressed="false">Text</button>
+      </div>
+      <div class="logo-edit" id="logo-image" hidden>
+        <div class="drop" id="drop" tabindex="0" role="button">Drop an image here or choose a file (PNG, JPG, SVG)</div>
+        <input type="file" id="logo-file" accept="image/*" hidden>
+        <div class="range"><label for="zoom">Size</label><input type="range" id="zoom" min="10" max="300" value="100"></div>
+        <div class="range"><label for="offx">Left/right</label><input type="range" id="offx" min="-132" max="132" value="0"></div>
+        <div class="range"><label for="offy">Up/down</label><input type="range" id="offy" min="-48" max="48" value="0"></div>
+        <label class="check"><input type="checkbox" id="knockout"> Make a solid background see-through</label>
+      </div>
+      <div class="logo-edit" id="logo-text" hidden>
+        <div class="field"><label for="ltext">Text</label><input type="text" id="ltext" maxlength="24" value="REBEL ONE"></div>
+        <div class="field"><label for="lfont">Font</label>
+          <select id="lfont">
+            <option value="900 italic|Barlow Semi Condensed">Race (condensed italic)</option>
+            <option value="700|Montserrat">Goggle menu</option>
+            <option value="900|Impact, Haettenschweiler, sans-serif">Poster</option>
+            <option value="700|ui-monospace, Menlo, monospace">Telemetry</option>
+            <option value="700 italic|Georgia, serif">Serif</option>
+          </select>
+        </div>
+        <div class="color" style="border:0"><input type="color" id="lcolor" value="#ffffff" aria-label="Text colour"><div class="name">Text colour</div><span></span></div>
+        <div class="color" style="border:0"><input type="color" id="lcolor2" value="#db4345" aria-label="Second word colour"><div class="name">Second word colour<small>Used from the second word on</small></div><span></span></div>
+      </div>
+      <canvas class="logo-canvas" id="logo-canvas" width="264" height="96" hidden aria-label="Logo as it will be sent"></canvas>
+    </section>
+
+    <section class="panel">
+      <h2>Send to goggles</h2>
+      <p>Join the goggles' Wi-Fi (or the same network), then send. The goggles ask for the PIN shown on their Wi-Fi page.</p>
+      <div class="field">
+        <label for="addr">Goggle address</label>
+        <input type="text" id="addr" value="192.168.2.122" inputmode="url" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="send">Send to goggles</button>
+        <button class="btn" id="dl-theme">Download theme file</button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+      <ol class="steps">
+        <li>Send to goggles opens the goggle web app in a new tab with your theme.</li>
+        <li>Press Install on goggles there. The logo changes straight away.</li>
+        <li>Restart the goggles to see the colours (Theme › Colors › Custom).</li>
+      </ol>
+      <div class="actions">
+        <button class="btn" id="dl-ini">theme.ini for the SD card</button>
+        <button class="btn" id="dl-logo" disabled>logo.png</button>
+        <button class="btn" id="open">Open a theme file</button>
+        <button class="btn" id="share">Copy share link</button>
+      </div>
+      <input type="file" id="open-file" accept=".hdztheme,.json,.ini" hidden>
+      <p class="status">No Wi-Fi? Copy theme.ini and logo.png to the SD card root and open Theme on the goggles.</p>
+    </section>
+  </div>
+</div>
+
+<footer>Needs the custom goggle firmware with the Custom theme option. Source and licence (GPL-3.0-or-later): <a href="https://github.com/bolagnaise/hdzero-goggle">github.com/bolagnaise/hdzero-goggle</a>.</footer>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+
+/* ---------- theme model ---------- */
+// Keys match [theme_custom] in the firmware (src/ui/ui_theme.c).
+const COLORS = [
+  { group: "Menus", key: "bar_bg", name: "Status bar", hint: "Top bar, left menu column, buttons" },
+  { group: "Menus", key: "panel_bg", name: "Page background", hint: "Behind each settings page" },
+  { group: "Menus", key: "menu_border", name: "Menu edge", hint: "Left and right edge of the menu" },
+  { group: "Menus", key: "primary", name: "Accent", hint: "Status bar stripe and frames" },
+  { group: "Menus", key: "select_bg", name: "Selected row", hint: "Highlight behind the current row" },
+  { group: "Menus", key: "title_text", name: "Page titles", hint: "Headings such as Theme:" },
+  { group: "Controls", key: "slider_active", name: "Slider in use", hint: "A slider while you adjust it" },
+  { group: "Scan and progress", key: "go", name: "Scan button", hint: "Focused scan button" },
+  { group: "Scan and progress", key: "go_bright", name: "Progress", hint: "Progress bar, filled part" },
+  { group: "Scan and progress", key: "go_dim", name: "Progress base", hint: "Progress bar, start of the fill" },
+];
+const PRESETS = [
+  { name: "HDZero", logo: "logo-hdzero.png", stock: true, colors: { bar_bg: "#131313", panel_bg: "#202020", primary: "#F44336", menu_border: "#FF0000", select_bg: "#646464", slider_active: "#00FF00", title_text: "#FFFFFF", go: "#00A000", go_bright: "#00FF00", go_dim: "#008000" } },
+  { name: "FPV Rebels", logo: "logo-fpvrebels.png", colors: { bar_bg: "#000000", panel_bg: "#0E0E0E", primary: "#DB4345", menu_border: "#DB4345", select_bg: "#C33739", slider_active: "#FF4D00", title_text: "#DB4345", go: "#DB4345", go_bright: "#FF4D00", go_dim: "#A82D2F" } },
+  { name: "Night Ops", colors: { bar_bg: "#050806", panel_bg: "#0B110D", primary: "#3DDC84", menu_border: "#1F6B43", select_bg: "#1C5A39", slider_active: "#8CFFB8", title_text: "#3DDC84", go: "#2EA866", go_bright: "#7DFFAE", go_dim: "#1B6B40" } },
+  { name: "Glacier", colors: { bar_bg: "#08111C", panel_bg: "#0E1A28", primary: "#4FB3FF", menu_border: "#4FB3FF", select_bg: "#1E5A8C", slider_active: "#9AD8FF", title_text: "#9AD8FF", go: "#2F86D0", go_bright: "#7CCBFF", go_dim: "#1D5A8E" } },
+  { name: "Afterburner", colors: { bar_bg: "#120804", panel_bg: "#1A0E07", primary: "#FF7A1A", menu_border: "#FF7A1A", select_bg: "#A3420C", slider_active: "#FFC02E", title_text: "#FFB066", go: "#E0621A", go_bright: "#FFC02E", go_dim: "#9C3B0B" } },
+  { name: "Ultraviolet", colors: { bar_bg: "#0A0612", panel_bg: "#120B1E", primary: "#B36BFF", menu_border: "#7E3FE0", select_bg: "#5B2BA8", slider_active: "#FF5FD2", title_text: "#D3A8FF", go: "#8F4DEB", go_bright: "#FF5FD2", go_dim: "#5B2BA8" } },
+];
+
+const state = {
+  name: "My Theme",
+  colors: { ...PRESETS[1].colors },
+  baseLogo: "logo-fpvrebels.png", // shown when no custom logo is made
+  logoMode: "none",
+  stock: false,
+  page: "scan",
+};
+const logo = { img: null, zoom: 100, x: 0, y: 0, knockout: false, text: "REBEL ONE", font: "900 italic|Barlow Semi Condensed", c1: "#ffffff", c2: "#db4345" };
+
+const HEX = /^#?[0-9a-fA-F]{6}$/;
+const norm = (v) => "#" + v.replace("#", "").toUpperCase();
+
+/* ---------- colour maths ---------- */
+function rgb(hex) { const n = parseInt(hex.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function hexOf(r, g, b) { return "#" + [r, g, b].map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("").toUpperCase(); }
+function lum(hex) {
+  const c = rgb(hex).map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+  return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+}
+const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+function toHsl(hex) {
+  let [r, g, b] = rgb(hex).map((v) => v / 255);
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+  let h = 0, s = 0;
+  if (mx !== mn) {
+    const d = mx - mn;
+    s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn);
+    h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h *= 60;
+  }
+  return [h, s * 100, l * 100];
+}
+function hsl(h, s, l) {
+  s /= 100; l /= 100;
+  const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return hexOf(f(0) * 255, f(8) * 255, f(4) * 255);
+}
+function deriveFrom(seed) {
+  const [h, s] = toHsl(seed);
+  const sat = Math.max(55, s);
+  return {
+    bar_bg: hsl(h, Math.min(sat, 40), 3), panel_bg: hsl(h, Math.min(sat, 35), 6.5),
+    primary: hsl(h, sat, 58), menu_border: hsl(h, sat, 52), select_bg: hsl(h, sat * .8, 30),
+    slider_active: hsl((h + 25) % 360, sat, 62), title_text: hsl(h, sat, 75),
+    go: hsl(h, sat, 45), go_bright: hsl((h + 25) % 360, sat, 60), go_dim: hsl(h, sat, 28),
+  };
+}
+
+/* ---------- preview ---------- */
+const ICON = {
+  sd: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h9l4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm1 3v4h2V5zm3 0v4h2V5zm3 0v4h2V5z"/></svg>',
+  rf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="12" rx="1"/><path d="M8 21h8"/></svg>',
+  elrs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M5 12a7 7 0 0 1 7-7M2 12a10 10 0 0 1 10-10M19 12a7 7 0 0 1-7 7"/></svg>',
+  wifi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20v-6M8 10a6 6 0 0 1 8 0M5 7a10 10 0 0 1 14 0"/></svg>',
+  bat: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6v2h2a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h2z"/></svg>',
+};
+const MENU = ["Scan Now", "Source", "Image Setting", "OSD", "Theme", "Power", "Fans", "Record Option", "Audio",
+  "Startup Scan", "ELRS", "WiFi Module", "Playback", "Storage", "Firmware", "Focus Chart", "Clock", "Input"];
+
+function el(tag, cls, css, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (css) Object.assign(e.style, css);
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+
+function renderPreview() {
+  const c = state.colors, osd = $("osd");
+  osd.textContent = "";
+  const roleOf = (e, key) => { e.dataset.role = (e.dataset.role ? e.dataset.role + " " : "") + key; return e; };
+
+  // status bar
+  const sb = roleOf(el("div", "sb", { background: c.bar_bg, borderBottom: state.stock ? "0" : `3px solid ${c.primary}` }), "bar_bg");
+  if (!state.stock) roleOf(sb, "primary");
+  const lg = el("div", "logo");
+  if (state.logoMode !== "none") {
+    const cv = document.createElement("canvas");
+    cv.width = 264; cv.height = 96;
+    cv.getContext("2d").drawImage($("logo-canvas"), 0, 0);
+    lg.append(cv);
+  } else {
+    const img = new Image();
+    img.src = state.baseLogo;
+    img.alt = "";
+    lg.append(img);
+  }
+  sb.append(lg);
+  const red = "#F01E1E"; // SD card and battery icons are fixed red images on the goggles
+  sb.append(el("div", "it", { color: "#fff" }, `<span style="color:${red}">${ICON.sd}</span>No SD Card`));
+  sb.append(el("div", "it", null, ICON.rf + "RF: HDZero R1"));
+  sb.append(el("div", "it", null, ICON.elrs + "ELRS: Off"));
+  sb.append(el("div", "it", null, ICON.wifi + "WiFi: Off"));
+  sb.append(el("div", "it bat", { color: red }, ICON.bat + "2S 8.12V"));
+  osd.append(sb);
+
+  // menu
+  const menu = roleOf(el("div", "menu", { background: c.panel_bg, borderColor: c.menu_border }), "menu_border");
+  roleOf(menu, "panel_bg");
+  const root = roleOf(el("div", "root", { background: c.bar_bg, borderRightColor: state.stock ? c.primary : "transparent" }), "bar_bg");
+  const active = { scan: "Scan Now", theme: "Theme", record: "Record Option" }[state.page];
+  for (const m of MENU) {
+    const r = el("div", null, null);
+    r.textContent = m;
+    if (m === active) {
+      // the goggles draw the main menu's current row at partial strength
+      r.style.background = `color-mix(in srgb, ${c.select_bg} 45%, ${c.bar_bg})`;
+      roleOf(r, "select_bg");
+      r.append(el("span", "arrow", { borderLeftColor: "#F01E1E" }));
+    }
+    root.append(r);
+  }
+  menu.append(root);
+
+  const sub = el("div", "sub");
+  if (state.page === "scan") {
+    const btns = el("div", "btns");
+    ["HDZero", "Analog", "Auto"].forEach((t, i) => {
+      const b = el("div", null, i === 0 ? { background: c.go, outline: "2px solid #fff", outlineOffset: "-2px" } : { background: "#404040" });
+      b.textContent = t;
+      if (i === 0) roleOf(b, "go");
+      btns.append(b);
+    });
+    sub.append(btns);
+    const t = el("p", null, { margin: "50px 0 0" });
+    t.textContent = "Scanning…";
+    sub.append(t);
+    const pb = roleOf(roleOf(el("div", "pbar", { background: "#333" }), "go_dim"), "go_bright");
+    pb.append(el("div", null, { width: "62%", background: `linear-gradient(90deg, ${c.go_dim}, ${c.go_bright})` }));
+    sub.append(pb);
+    const h = el("div", "hint"); h.textContent = "Dial to pick mode, press Enter to scan"; h.style.textAlign = "left"; h.style.bottom = "auto"; h.style.top = "190px"; h.style.left = "600px";
+    sub.append(h);
+  } else if (state.page === "theme") {
+    const title = roleOf(el("p", "title", { color: state.stock ? "#fff" : c.title_text }), "title_text");
+    title.textContent = "Theme:";
+    sub.append(title);
+    const rows = [["Colors", ["HDZero", "FPV Rebels", "Custom"], 2], ["Logo", ["HDZero", "FPV Rebels", "SD Card"], 2], ["< Back", [], -1]];
+    rows.forEach(([label, opts, sel], i) => {
+      const r = el("div", "row", i === 0 ? { background: c.select_bg } : null);
+      if (i === 0) roleOf(r, "select_bg");
+      r.append(Object.assign(el("div"), { textContent: label }));
+      opts.forEach((o, j) => r.append(Object.assign(el("div", j === sel ? "sel" : null), { textContent: o })));
+      sub.append(r);
+    });
+    const h = el("div", "hint");
+    h.textContent = "Colors apply after the goggles restart.";
+    sub.append(h);
+  } else {
+    const title = roleOf(el("p", "title", { color: state.stock ? "#fff" : c.title_text }), "title_text");
+    title.textContent = "Record Option:";
+    sub.append(title);
+    [["Bitrate", 70, true], ["Quality", 45, false], ["Stop delay", 25, false]].forEach(([label, v, on], i) => {
+      const r = el("div", "row", i === 0 ? { background: c.select_bg } : null);
+      if (i === 0) roleOf(r, "select_bg");
+      r.append(Object.assign(el("div"), { textContent: label }));
+      const sw = el("div", null, { gridColumn: "2 / 4" });
+      const s = el("div", "slider");
+      const fill = el("i", null, { width: v + "%", background: on ? c.slider_active : "#fff" });
+      if (on) roleOf(s, "slider_active");
+      s.append(fill, el("b", null, { left: `calc(${v}% - 18px)` }));
+      if (!on) s.style.background = "#7a7a7a";
+      sw.append(s);
+      r.append(sw);
+      sub.append(r);
+    });
+    const h = el("div", "hint");
+    h.textContent = "The top slider shows the Slider in use colour while you turn the dial.";
+    sub.append(h);
+  }
+  menu.append(sub);
+  osd.append(menu);
+  fitPreview();
+}
+
+function fitPreview() {
+  const w = $("screen").clientWidth;
+  $("osd").style.transform = `scale(${w / 1920})`;
+}
+new ResizeObserver(fitPreview).observe($("screen"));
+
+function flash(key) {
+  document.querySelectorAll("#osd [data-role]").forEach((e) => {
+    if (e.dataset.role.split(" ").includes(key)) {
+      e.classList.remove("flash");
+      void e.offsetWidth;
+      e.classList.add("flash");
+    }
+  });
+}
+
+/* ---------- colour controls ---------- */
+function buildColorControls() {
+  const box = $("colors");
+  let group = null, wrap = null;
+  for (const c of COLORS) {
+    if (c.group !== group) {
+      group = c.group;
+      wrap = el("div", "group");
+      wrap.append(Object.assign(el("h3"), { textContent: group }));
+      box.append(wrap);
+    }
+    const row = el("div", "color");
+    const pick = Object.assign(document.createElement("input"), { type: "color", id: "c-" + c.key });
+    pick.setAttribute("aria-label", c.name);
+    const name = el("div", "name");
+    const b = Object.assign(el("button", null, { all: "unset", cursor: "pointer", fontWeight: 600 }), { textContent: c.name, type: "button" });
+    b.title = "Show where this colour is used";
+    b.addEventListener("click", () => { pickPageFor(c.key); flash(c.key); });
+    name.append(b, Object.assign(el("small"), { textContent: c.hint }));
+    const txt = Object.assign(document.createElement("input"), { type: "text", id: "t-" + c.key, maxLength: 7, spellcheck: false });
+    txt.setAttribute("aria-label", c.name + " hex");
+    pick.addEventListener("input", () => setColor(c.key, pick.value));
+    txt.addEventListener("change", () => { if (HEX.test(txt.value.trim())) setColor(c.key, txt.value.trim()); else txt.value = state.colors[c.key]; });
+    row.append(pick, name, txt);
+    wrap.append(row);
+  }
+}
+
+function pickPageFor(key) {
+  const page = { slider_active: "record", title_text: state.page === "scan" ? "theme" : state.page, go: "scan", go_bright: "scan", go_dim: "scan" }[key];
+  if (page && page !== state.page) setPage(page);
+}
+
+function setColor(key, v) {
+  state.stock = false;
+  state.colors[key] = norm(v);
+  syncColors();
+}
+
+function syncColors() {
+  for (const c of COLORS) {
+    $("c-" + c.key).value = state.colors[c.key].toLowerCase();
+    if (document.activeElement !== $("t-" + c.key)) $("t-" + c.key).value = state.colors[c.key];
+  }
+  const p = state.colors.primary;
+  document.documentElement.style.setProperty("--accent", p);
+  document.documentElement.style.setProperty("--on-accent", lum(p) > .45 ? "#111" : "#fff");
+  checkContrast();
+  renderPreview();
+  if (state.logoMode === "text") drawLogo();
+  save();
+}
+
+function checkContrast() {
+  const c = state.colors, w = [];
+  const need = [["bar_bg", "Status bar"], ["panel_bg", "Page background"], ["select_bg", "Selected row"], ["go", "Scan button"]];
+  for (const [k, n] of need) if (contrast("#FFFFFF", c[k]) < 3) w.push(`${n} is light, so white text on it will be hard to read.`);
+  if (contrast(c.title_text, c.panel_bg) < 3) w.push("Page titles are hard to read on the page background.");
+  if (contrast(c.select_bg, c.panel_bg) < 1.3) w.push("The selected row barely stands out from the page.");
+  $("warns").textContent = "";
+  for (const t of w) $("warns").append(Object.assign(el("li"), { textContent: t }));
+}
+
+/* ---------- presets ---------- */
+function buildPresets() {
+  for (const p of PRESETS) {
+    const b = el("button", "chip");
+    b.type = "button";
+    const sw = el("span");
+    for (const k of ["bar_bg", "select_bg", "primary"]) sw.append(el("i", null, { background: p.colors[k] }));
+    b.append(sw, document.createTextNode(p.name));
+    b.addEventListener("click", () => {
+      state.colors = { ...p.colors };
+      state.stock = !!p.stock;
+      if (p.logo) state.baseLogo = p.logo;
+      state.name = p.stock ? "HDZero Custom" : p.name;
+      $("name").value = state.name;
+      syncColors();
+      status("");
+    });
+    $("presets").append(b);
+  }
+}
+$("derive").addEventListener("click", () => {
+  state.colors = deriveFrom($("seed").value.toUpperCase());
+  state.stock = false;
+  syncColors();
+});
+$("name").addEventListener("input", () => { state.name = $("name").value; save(); });
+
+function setPage(p) {
+  state.page = p;
+  document.querySelectorAll(".pages button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.page === p)));
+  renderPreview();
+}
+document.querySelectorAll(".pages button").forEach((b) => b.addEventListener("click", () => setPage(b.dataset.page)));
+
+/* ---------- logo ---------- */
+function setLogoMode(m) {
+  state.logoMode = m;
+  document.querySelectorAll("#logo-mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+  $("logo-image").hidden = m !== "image";
+  $("logo-text").hidden = m !== "text";
+  $("logo-canvas").hidden = m === "none";
+  $("dl-logo").disabled = m === "none" || (m === "image" && !logo.img);
+  drawLogo();
+}
+document.querySelectorAll("#logo-mode button").forEach((b) => b.addEventListener("click", () => setLogoMode(b.dataset.mode)));
+
+function drawLogo() {
+  const cv = $("logo-canvas"), g = cv.getContext("2d");
+  g.clearRect(0, 0, 264, 96);
+  if (state.logoMode === "image" && logo.img) {
+    const im = logo.img, fit = Math.min(264 / im.width, 96 / im.height) * logo.zoom / 100;
+    const w = im.width * fit, h = im.height * fit;
+    g.imageSmoothingQuality = "high";
+    g.drawImage(im, (264 - w) / 2 + logo.x, (96 - h) / 2 + logo.y, w, h);
+    if (logo.knockout) knockout(g);
+  } else if (state.logoMode === "text") {
+    const [weight, family] = logo.font.split("|");
+    const words = logo.text.trim().split(/\s+/);
+    let size = 80;
+    const font = () => `${weight} ${size}px ${family}`;
+    const parts = words.map((w, i) => (i ? " " : "") + w);
+    const width = () => { g.font = font(); return parts.reduce((a, p) => a + g.measureText(p).width, 0); };
+    while (size > 12 && (width() > 248 || size > 72)) size -= 2;
+    g.font = font();
+    g.textBaseline = "middle";
+    let x = (264 - width()) / 2;
+    parts.forEach((p, i) => {
+      g.fillStyle = i === 0 ? logo.c1 : logo.c2;
+      g.fillText(p, x, 50);
+      x += g.measureText(p).width;
+    });
+  }
+  if (state.logoMode !== "none") renderPreview();
+}
+
+// Background colour of the source image: its top-left pixel, if opaque.
+function imageBackground(im) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 1;
+  const g = c.getContext("2d");
+  g.drawImage(im, 0, 0, 1, 1, 0, 0, 1, 1);
+  const p = g.getImageData(0, 0, 1, 1).data;
+  return p[3] > 200 ? [p[0], p[1], p[2]] : null;
+}
+
+// Turn pixels that match the image's background colour see-through.
+function knockout(g) {
+  const bg = logo.img && imageBackground(logo.img);
+  if (!bg) return;
+  const d = g.getImageData(0, 0, 264, 96), p = d.data;
+  const [r, gg, b] = bg;
+  for (let i = 0; i < p.length; i += 4) {
+    if (!p[i + 3]) continue;
+    const dist = Math.abs(p[i] - r) + Math.abs(p[i + 1] - gg) + Math.abs(p[i + 2] - b);
+    if (dist < 40) p[i + 3] = 0;
+    else if (dist < 90) p[i + 3] = Math.min(p[i + 3], (dist - 40) * 5);
+  }
+  g.putImageData(d, 0, 0);
+}
+
+function loadLogoFile(f) {
+  if (!f || !f.type.startsWith("image/")) { status("Choose an image file for the logo.", true); return; }
+  const url = URL.createObjectURL(f);
+  const im = new Image();
+  im.onload = () => {
+    logo.img = im;
+    logo.zoom = 100; logo.x = 0; logo.y = 0;
+    $("zoom").value = 100; $("offx").value = 0; $("offy").value = 0;
+    $("dl-logo").disabled = false;
+    drawLogo();
+  };
+  im.onerror = () => status("That image couldn't be opened.", true);
+  im.src = url;
+}
+$("drop").addEventListener("click", () => $("logo-file").click());
+$("drop").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("logo-file").click(); } });
+$("logo-file").addEventListener("change", (e) => loadLogoFile(e.target.files[0]));
+$("drop").addEventListener("dragover", (e) => { e.preventDefault(); $("drop").classList.add("over"); });
+$("drop").addEventListener("dragleave", () => $("drop").classList.remove("over"));
+$("drop").addEventListener("drop", (e) => { e.preventDefault(); $("drop").classList.remove("over"); loadLogoFile(e.dataTransfer.files[0]); });
+for (const [id, k] of [["zoom", "zoom"], ["offx", "x"], ["offy", "y"]]) $(id).addEventListener("input", () => { logo[k] = +$(id).value; drawLogo(); });
+$("knockout").addEventListener("change", () => { logo.knockout = $("knockout").checked; drawLogo(); });
+$("ltext").addEventListener("input", () => { logo.text = $("ltext").value; drawLogo(); });
+$("lfont").addEventListener("change", () => { logo.font = $("lfont").value; drawLogo(); });
+$("lcolor").addEventListener("input", () => { logo.c1 = $("lcolor").value; drawLogo(); });
+$("lcolor2").addEventListener("input", () => { logo.c2 = $("lcolor2").value; drawLogo(); });
+document.fonts && document.fonts.ready.then(() => { if (state.logoMode === "text") drawLogo(); });
+
+const logoData = () => state.logoMode === "none" || (state.logoMode === "image" && !logo.img) ? null : $("logo-canvas").toDataURL("image/png");
+
+/* ---------- files ---------- */
+const cleanName = () => (state.name.trim() || "Custom").replace(/[^\x20-\x7e]|[;="\\]/g, "").slice(0, 32);
+const fileBase = () => cleanName().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "theme";
+
+function themeIni() {
+  return "; HDZero goggle theme, made with the web theme editor\n[theme]\nname=" + cleanName() + "\n" +
+    COLORS.map((c) => c.key + "=" + state.colors[c.key]).join("\n") + "\n";
+}
+function themePackage() {
+  return { format: "hdzero-theme", version: 1, name: cleanName(), colors: { ...state.colors }, logo: logoData() };
+}
+function download(name, blob) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+$("dl-theme").addEventListener("click", () => {
+  download(fileBase() + ".hdztheme", new Blob([JSON.stringify(themePackage(), null, 1)], { type: "application/json" }));
+  status("Downloaded. Upload it in the goggle web app under Theme.");
+});
+$("dl-ini").addEventListener("click", () => download("theme.ini", new Blob([themeIni()], { type: "text/plain" })));
+$("dl-logo").addEventListener("click", () => $("logo-canvas").toBlob((b) => download("logo.png", b), "image/png"));
+
+function applyColors(colors) {
+  const next = { ...state.colors };
+  let n = 0;
+  for (const c of COLORS) if (HEX.test(colors[c.key] || "")) { next[c.key] = norm(colors[c.key]); n++; }
+  if (!n) throw new Error("no colours in that file");
+  state.colors = next;
+  state.stock = false;
+}
+$("open").addEventListener("click", () => $("open-file").click());
+$("open-file").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    const text = await f.text();
+    if (/\.ini$/i.test(f.name)) {
+      const colors = {};
+      for (const line of text.split(/\r?\n/)) {
+        const m = line.match(/^\s*([a-z_]+)\s*=\s*"?([^"]*)"?\s*$/);
+        if (!m) continue;
+        if (m[1] === "name") state.name = m[2]; else colors[m[1]] = m[2].trim();
+      }
+      applyColors(colors);
+    } else {
+      const t = JSON.parse(text);
+      if (t.format !== "hdzero-theme") throw new Error("not a theme file");
+      applyColors(t.colors || {});
+      state.name = t.name || state.name;
+      if (typeof t.logo === "string" && t.logo.startsWith("data:image/png")) {
+        const im = new Image();
+        im.onload = () => { logo.img = im; logo.zoom = 100; logo.x = logo.y = 0; setLogoMode("image"); };
+        im.src = t.logo;
+      }
+    }
+    $("name").value = state.name;
+    syncColors();
+    status("Opened " + f.name + ".");
+  } catch (err) {
+    status("Couldn't open " + f.name + ": " + err.message, true);
+  }
+});
+
+$("share").addEventListener("click", async () => {
+  const q = new URLSearchParams({ n: cleanName() });
+  for (const c of COLORS) q.set(c.key, state.colors[c.key].slice(1));
+  const url = location.origin + location.pathname + "#" + q.toString();
+  try { await navigator.clipboard.writeText(url); status("Share link copied. It holds the colours, not the logo."); }
+  catch (e) { history.replaceState(null, "", url); status("Share link is in the address bar."); }
+});
+
+/* ---------- send to goggles ---------- */
+let sendTarget = null;
+function status(msg, err) {
+  $("status").textContent = msg;
+  $("status").style.color = err ? "#b3261e" : "";
+}
+$("send").addEventListener("click", () => {
+  let addr = $("addr").value.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  if (!/^[a-zA-Z0-9.\-]+(:\d+)?$/.test(addr)) { status("Enter the goggle address shown on their Wi-Fi page, such as 192.168.2.122.", true); return; }
+  localStorage.setItem("hdz-addr", addr);
+  const origin = "http://" + addr;
+  const w = window.open(origin + "/#import", "hdz-goggles");
+  if (!w) { status("Your browser blocked the new tab. Allow pop-ups for this page, or download the theme file instead.", true); return; }
+  sendTarget = { w, origin, theme: themePackage(), sent: false };
+  status("Opening the goggles… If nothing happens, check you're on the goggles' Wi-Fi.");
+  setTimeout(() => { if (sendTarget && !sendTarget.sent) status("The goggles haven't answered. Check the address and Wi-Fi, or download the theme file and upload it in the goggle web app.", true); }, 15000);
+});
+window.addEventListener("message", (e) => {
+  if (!sendTarget || e.source !== sendTarget.w || e.origin !== sendTarget.origin || !e.data) return;
+  if (e.data.type === "hdz-ready") {
+    sendTarget.w.postMessage({ type: "hdz-theme", theme: sendTarget.theme }, sendTarget.origin);
+  } else if (e.data.type === "hdz-theme-received") {
+    sendTarget.sent = true;
+    status("Sent. Press Install on goggles in the goggle tab, then restart the goggles for the colours.");
+  }
+});
+
+/* ---------- persistence ---------- */
+function save() {
+  try { localStorage.setItem("hdz-theme", JSON.stringify({ name: state.name, colors: state.colors, stock: state.stock, baseLogo: state.baseLogo })); } catch (e) { /* private mode */ }
+}
+function restore() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("primary")) {
+    const colors = {};
+    for (const c of COLORS) if (h.get(c.key)) colors[c.key] = "#" + h.get(c.key);
+    try { applyColors(colors); state.name = h.get("n") || state.name; return; } catch (e) { /* fall through */ }
+  }
+  try {
+    const s = JSON.parse(localStorage.getItem("hdz-theme") || "null");
+    if (s && s.colors) { applyColors(s.colors); state.name = s.name || state.name; state.stock = !!s.stock; state.baseLogo = s.baseLogo || state.baseLogo; }
+  } catch (e) { /* ignore */ }
+  const a = localStorage.getItem("hdz-addr");
+  if (a) $("addr").value = a;
+}
+
+buildPresets();
+buildColorControls();
+restore();
+$("name").value = state.name;
+syncColors();
+setLogoMode("none");
+</script>
+</body>
+</html>

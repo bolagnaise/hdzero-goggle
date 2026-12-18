@@ -83,6 +83,10 @@ h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var
   opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 20; max-width: 90vw; }
 .toast.show { opacity: 1; }
 .toast.err { background: #5a1f1f; }
+.swatches { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.swatches i { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line); display: inline-block; }
+.logo-box { background: #000; border-radius: 8px; padding: 8px; display: inline-flex; min-height: 40px; align-items: center; }
+.logo-box img { max-width: 264px; max-height: 96px; }
 .login { position: fixed; inset: 0; background: var(--bg); z-index: 30; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
 .login[hidden] { display: none; }
@@ -102,6 +106,7 @@ h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var
   <nav>
     <button id="tab-clips" class="on">Clips</button>
     <button id="tab-settings">Settings</button>
+    <button id="tab-theme">Theme</button>
   </nav>
 </header>
 
@@ -122,6 +127,32 @@ h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var
   <div id="settings"></div>
   <p class="hint">Changes are saved on the goggles straight away and show up in the goggle menu too. New recording settings apply from the next clip.</p>
   <p class="hint" id="fw"></p>
+</main>
+
+<main id="view-theme" class="settings" hidden>
+  <h3>Custom theme</h3>
+  <div class="row">
+    <label>Colors <span id="th-name">…</span></label>
+    <div class="swatches" id="th-swatches"></div>
+    <div class="hint" id="th-state"></div>
+  </div>
+  <div class="row">
+    <label>Logo</label>
+    <div class="logo-box" id="th-logo"></div>
+  </div>
+  <div class="row" id="th-import" hidden>
+    <label>Theme from the editor <span id="th-in-name"></span></label>
+    <div class="swatches" id="th-in-swatches"></div>
+    <div class="logo-box" id="th-in-logo" hidden></div>
+    <div class="actions" style="padding:10px 0 0">
+      <button class="btn primary" id="th-apply">Install on goggles</button>
+      <button class="btn" id="th-cancel">Cancel</button>
+    </div>
+  </div>
+  <div class="actions" style="padding:0">
+    <label class="btn primary">Upload theme file<input type="file" id="th-file" accept=".hdztheme,.json,.ini,.png,image/png" hidden></label>
+  </div>
+  <p class="hint">Make a theme in the <a id="th-editor" style="color:var(--accent)" target="_blank" rel="noopener">HDZero theme editor</a>, then press Send to goggles there, or download it and upload the .hdztheme file here. A theme.ini or logo.png works too. The logo shows straight away; colours show after the goggles restart.</p>
 </main>
 
 <section class="player" id="player">
@@ -542,16 +573,144 @@ async function setSetting(s, value) {
   }
 }
 
+/* ---------- theme (from the web theme editor) ---------- */
+const EDITOR_URL = "https://hdzero-theme-editor.bolagnaise.workers.dev/";
+const EDITOR_ORIGINS = [new URL(EDITOR_URL).origin];
+const THEME_KEYS = ["bar_bg", "panel_bg", "primary", "menu_border", "select_bg",
+  "slider_active", "title_text", "go", "go_bright", "go_dim"];
+const HEX = /^#[0-9a-fA-F]{6}$/;
+let pendingTheme = null;
+$("th-editor").href = EDITOR_URL;
+
+function swatches(box, colors) {
+  box.textContent = "";
+  for (const k of THEME_KEYS) {
+    if (!HEX.test(colors[k] || "")) continue;
+    const i = document.createElement("i");
+    i.style.background = colors[k];
+    i.title = k;
+    box.append(i);
+  }
+}
+
+function showLogo(box, src) {
+  box.textContent = "";
+  if (!src) { box.textContent = "No logo.png on the SD card"; return; }
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = "logo";
+  box.append(img);
+}
+
+async function loadTheme() {
+  try {
+    const t = await api("/api/theme");
+    const set = THEME_KEYS.some((k) => t.colors[k]);
+    $("th-name").textContent = set ? t.name : "none yet";
+    swatches($("th-swatches"), t.colors);
+    $("th-state").textContent = t.id === 2 ? "In use (Colors: Custom)." :
+      set ? "Saved. Pick Theme > Colors > Custom on the goggles to use it." : "";
+    showLogo($("th-logo"), t.logo ? "/api/logo?t=" + Date.now() : null);
+  } catch (e) {
+    toast("Couldn't load the theme: " + e.message, true);
+  }
+}
+
+// An editor theme: { format: "hdzero-theme", name, colors: {key: "#RRGGBB"}, logo: "data:image/png;base64,..." }
+function checkTheme(t) {
+  if (!t || t.format !== "hdzero-theme" || typeof t.colors !== "object") throw new Error("not an HDZero theme file");
+  const colors = {};
+  for (const k of THEME_KEYS) if (HEX.test(t.colors[k] || "")) colors[k] = t.colors[k];
+  if (!Object.keys(colors).length) throw new Error("the theme has no colours");
+  const logo = typeof t.logo === "string" && t.logo.startsWith("data:image/png;base64,") ? t.logo : null;
+  return { name: String(t.name || "Custom").slice(0, 32), colors, logo };
+}
+
+function offerTheme(t) {
+  pendingTheme = t;
+  $("th-in-name").textContent = t.name;
+  swatches($("th-in-swatches"), t.colors);
+  $("th-in-logo").hidden = !t.logo;
+  if (t.logo) showLogo($("th-in-logo"), t.logo);
+  $("th-import").hidden = false;
+  showTab("theme");
+}
+
+function themeIni(t) {
+  return "[theme]\nname=" + t.name.replace(/[^\x20-\x7e]|[;="\\]/g, "") + "\n" +
+    Object.entries(t.colors).map(([k, v]) => k + "=" + v).join("\n") + "\n";
+}
+
+async function upload(path, body, type) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": type, "X-HDZ": "1" }, body });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { showLogin(); throw new Error("PIN needed"); }
+  if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+  return j;
+}
+
+async function installTheme(t) {
+  try {
+    if (t.colors) await upload("/api/theme?apply=1", themeIni(t), "text/plain");
+    if (t.logo) await upload("/api/logo", await (await fetch(t.logo)).blob(), "image/png");
+    $("th-import").hidden = true;
+    pendingTheme = null;
+    toast(t.colors ? "Installed. Restart the goggles to see the colours." : "Logo installed");
+    loadTheme();
+  } catch (e) {
+    toast("Couldn't install: " + e.message, true);
+  }
+}
+$("th-apply").addEventListener("click", () => pendingTheme && installTheme(pendingTheme));
+$("th-cancel").addEventListener("click", () => { pendingTheme = null; $("th-import").hidden = true; });
+
+$("th-file").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    if (/\.png$/i.test(f.name) || f.type === "image/png") {
+      await installTheme({ logo: URL.createObjectURL(f) });
+    } else if (/\.ini$/i.test(f.name)) {
+      await upload("/api/theme?apply=1", await f.text(), "text/plain");
+      toast("Installed. Restart the goggles to see the colours.");
+      loadTheme();
+    } else {
+      offerTheme(checkTheme(JSON.parse(await f.text())));
+    }
+  } catch (err) {
+    toast("Couldn't read that file: " + err.message, true);
+  }
+});
+
+// "Send to goggles" in the editor opens this page as /#import and posts the
+// theme here. Nothing is installed until Install is pressed.
+window.addEventListener("message", (e) => {
+  if (!EDITOR_ORIGINS.includes(e.origin) || !e.data || e.data.type !== "hdz-theme") return;
+  try {
+    offerTheme(checkTheme(e.data.theme));
+    e.source.postMessage({ type: "hdz-theme-received" }, e.origin);
+  } catch (err) {
+    toast("Theme from the editor: " + err.message, true);
+  }
+});
+if (location.hash === "#import" && window.opener) {
+  for (const o of EDITOR_ORIGINS) {
+    try { window.opener.postMessage({ type: "hdz-ready" }, o); } catch (e) { /* not the editor */ }
+  }
+}
+
 /* ---------- tabs and refresh ---------- */
 function showTab(name) {
-  $("tab-clips").classList.toggle("on", name === "clips");
-  $("tab-settings").classList.toggle("on", name === "settings");
-  $("view-clips").hidden = name !== "clips";
-  $("view-settings").hidden = name !== "settings";
-  if (name === "settings") loadSettings(); else loadClips();
+  for (const t of ["clips", "settings", "theme"]) {
+    $("tab-" + t).classList.toggle("on", name === t);
+    $("view-" + t).hidden = name !== t;
+  }
+  if (name === "settings") loadSettings(); else if (name === "theme") loadTheme(); else loadClips();
 }
 $("tab-clips").addEventListener("click", () => showTab("clips"));
 $("tab-settings").addEventListener("click", () => showTab("settings"));
+$("tab-theme").addEventListener("click", () => showTab("theme"));
 document.querySelectorAll("#filter button").forEach((b) => b.addEventListener("click", () => {
   filter = b.dataset.f;
   document.querySelectorAll("#filter button").forEach((x) => x.classList.toggle("on", x === b));
@@ -569,7 +728,7 @@ async function poll() {
   if (s) lastRecording = s.recording;
 }
 loadStatus().then((s) => { if (s) lastRecording = s.recording; });
-loadClips();
+if (location.hash === "#import") showTab("theme"); else loadClips();
 setInterval(() => { if (!document.hidden) poll(); }, 5000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !current) { loadStatus(); loadClips(); } });
 </script>

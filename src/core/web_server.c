@@ -54,6 +54,8 @@
 #include "platform/paths.h"
 #include "record/record_definitions.h"
 #include "ui/page_common.h"
+#include "ui/ui_statusbar.h"
+#include "ui/ui_theme.h"
 #include "util/sdcard.h"
 
 #if defined(_WIN32)
@@ -82,6 +84,7 @@ const char *web_server_pin(void) { return ""; }
 #define WEB_LOGIN_LOCK_S 60
 #define WEB_RECORDING_RATE (2 << 20) // bytes/s for all transfers while recording
 #define WEB_COOKIE "hdz_auth"
+#define WEB_LOGO_MAX (512 * 1024) // same limit as the status bar loader
 
 #ifndef MSG_NOSIGNAL
 #define MSG_NOSIGNAL 0 // macOS: SO_NOSIGPIPE is set on each socket instead
@@ -920,6 +923,11 @@ typedef struct {
     char token[WEB_TOKEN_HEX + 1]; // hdz_auth cookie
     bool xhdz;                     // "X-HDZ: 1" header (POSTs from the app)
     long content_length;
+    // A body too big for the form buffer (a logo upload) is left on the
+    // socket; these are the bytes of it that came in with the headers.
+    bool body_pending;
+    size_t pre_len;
+    char pre[WEB_REQ_MAX];
 } request_t;
 
 // Copy a header value (after "Name:") up to the end of its line.
@@ -1001,8 +1009,17 @@ static bool read_request(int sock, request_t *req, char *body, size_t body_size)
     }
 
     body[0] = 0;
-    if (req->content_length < 0 || (size_t)req->content_length >= body_size)
-        return req->content_length == 0;
+    req->body_pending = false;
+    req->pre_len = 0;
+    if (req->content_length < 0)
+        return false;
+    if ((size_t)req->content_length >= body_size) {
+        // streamed by the handler (only /api/logo takes one)
+        req->pre_len = rest_len < (size_t)req->content_length ? rest_len : (size_t)req->content_length;
+        memcpy(req->pre, rest, req->pre_len);
+        req->body_pending = true;
+        return true;
+    }
     size_t have = rest_len < (size_t)req->content_length ? rest_len : (size_t)req->content_length;
     memcpy(body, rest, have);
     while (have < (size_t)req->content_length) {
@@ -1061,6 +1078,143 @@ static bool post_is_same_origin(const request_t *req) {
     return req->host[0] && strcasecmp(req->origin, expect) == 0;
 }
 
+/* ------------------------------------------------------------------ */
+/* Theme and logo (from the web theme editor)                          */
+/* ------------------------------------------------------------------ */
+
+static void logo_path(char *out, size_t size) {
+    snprintf(out, size, "%s/logo.png", path_extsd());
+}
+
+static void api_theme_get(int sock) {
+    static const char *const keys[] = {"bar_bg", "panel_bg", "primary", "menu_border", "select_bg",
+                                       "slider_active", "title_text", "go", "go_bright", "go_dim"};
+    char name[40], v[16], path[256];
+    struct stat st;
+    buf_t b = {0};
+
+    pthread_mutex_lock(&lvgl_mutex);
+    int id = g_setting.theme.id, logo_mode = g_setting.logo.mode;
+    pthread_mutex_unlock(&lvgl_mutex);
+    theme_custom_name(name, sizeof(name));
+    logo_path(path, sizeof(path));
+
+    buf_printf(&b, "{\"id\":%d,\"logo_mode\":%d,\"sdcard\":%s,\"logo\":%s,\"name\":", id, logo_mode,
+               sdcard_mounted() ? "true" : "false", stat(path, &st) == 0 ? "true" : "false");
+    buf_json_str(&b, name);
+    buf_puts(&b, ",\"colors\":{");
+    for (size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); i++) {
+        ini_gets("theme_custom", keys[i], "", v, sizeof(v), SETTING_INI);
+        buf_printf(&b, "%s\"%s\":", i ? "," : "", keys[i]);
+        buf_json_str(&b, v);
+    }
+    buf_puts(&b, "}}");
+    send_json(sock, &b);
+    free(b.data);
+}
+
+// Body: the editor's theme.ini text. ?apply=1 also switches Colors to Custom.
+static void api_theme_set(int sock, const char *text, const char *query) {
+    char err[64] = "", apply[4] = "";
+    form_get(query, "apply", apply, sizeof(apply));
+    pthread_mutex_lock(&lvgl_mutex);
+    bool ok = theme_custom_save_text(text, err, sizeof(err));
+    if (ok && apply[0] == '1') {
+        g_setting.theme.id = UI_THEME_CUSTOM;
+        ini_putl("theme", "id", g_setting.theme.id, SETTING_INI);
+    }
+    pthread_mutex_unlock(&lvgl_mutex);
+    if (!ok) {
+        send_error(sock, 400, "Bad Request", err);
+        return;
+    }
+    api_theme_get(sock);
+}
+
+// Body: a PNG, saved as logo.png on the SD card and shown straight away.
+// A small file arrives whole in the form buffer (body); a larger one is
+// streamed from the socket after the bytes in req->pre.
+static void api_logo_set(int sock, request_t *req, const char *body) {
+    static const uint8_t png_sig[8] = {0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'};
+    const long total = req->content_length;
+    if (total <= (long)sizeof(png_sig) || total > WEB_LOGO_MAX) {
+        send_error(sock, 413, "Payload Too Large", "logo must be a PNG under 512 KB");
+        return;
+    }
+    if (!sdcard_mounted()) {
+        send_error(sock, 409, "Conflict", "no SD card");
+        return;
+    }
+
+    uint8_t *data = malloc((size_t)total);
+    if (!data) {
+        send_error(sock, 500, "Internal Server Error", "out of memory");
+        return;
+    }
+    size_t have = req->body_pending ? req->pre_len : (size_t)total;
+    memcpy(data, req->body_pending ? req->pre : body, have);
+    while (have < (size_t)total) {
+        ssize_t n = recv(sock, data + have, (size_t)total - have, 0);
+        if (n < 0 && errno == EINTR)
+            continue;
+        if (n <= 0) {
+            free(data);
+            return; // phone went away
+        }
+        have += (size_t)n;
+    }
+    if (memcmp(data, png_sig, sizeof(png_sig)) != 0) {
+        free(data);
+        send_error(sock, 415, "Unsupported Media Type", "not a PNG file");
+        return;
+    }
+    // Check what the status bar loader checks (size up to 1024x1024) and that
+    // the file is complete, so a bad upload never replaces a working logo.
+    static const uint8_t iend[8] = {0, 0, 0, 0, 'I', 'E', 'N', 'D'};
+    const uint32_t w = total >= 24 ? (uint32_t)data[16] << 24 | data[17] << 16 | data[18] << 8 | data[19] : 0;
+    const uint32_t h = total >= 24 ? (uint32_t)data[20] << 24 | data[21] << 16 | data[22] << 8 | data[23] : 0;
+    if (total < 45 || memcmp(data + 12, "IHDR", 4) != 0 || memcmp(data + total - 12, iend, 8) != 0) {
+        free(data);
+        send_error(sock, 400, "Bad Request", "PNG file is incomplete");
+        return;
+    }
+    if (w == 0 || h == 0 || w > 1024 || h > 1024) {
+        free(data);
+        send_error(sock, 400, "Bad Request", "logo must be at most 1024x1024 pixels");
+        return;
+    }
+
+    char path[256], tmp[272];
+    logo_path(path, sizeof(path));
+    snprintf(tmp, sizeof(tmp), "%s.part", path);
+    // One upload at a time: concurrent requests would share logo.png.part.
+    static pthread_mutex_t logo_lock = PTHREAD_MUTEX_INITIALIZER;
+    pthread_mutex_lock(&logo_lock);
+    FILE *f = fopen(tmp, "wb");
+    bool ok = f && fwrite(data, 1, (size_t)total, f) == (size_t)total;
+    if (f) {
+        ok = fflush(f) == 0 && ok;
+        fsync(fileno(f));
+        ok = fclose(f) == 0 && ok;
+    }
+    free(data);
+    if (!ok || rename(tmp, path) != 0) {
+        unlink(tmp);
+        pthread_mutex_unlock(&logo_lock);
+        send_error(sock, 500, "Internal Server Error", "couldn't write the SD card");
+        return;
+    }
+    pthread_mutex_unlock(&logo_lock);
+
+    pthread_mutex_lock(&lvgl_mutex);
+    g_setting.logo.mode = SETTING_LOGO_SDCARD;
+    ini_putl("logo", "mode", g_setting.logo.mode, SETTING_INI);
+    statusbar_update_logo();
+    pthread_mutex_unlock(&lvgl_mutex);
+    LOGI("web: new logo.png, %ld bytes", total);
+    api_theme_get(sock);
+}
+
 static void handle_request(int sock) {
     static __thread request_t req;
     char body[WEB_BODY_MAX];
@@ -1084,6 +1238,10 @@ static void handle_request(int sock) {
                            (post && strcmp(p, "/api/login") == 0);
     if (!is_public && !secret_equal(req.token, web_token, WEB_TOKEN_HEX)) {
         send_error(sock, 401, "Unauthorized", "pin");
+        return;
+    }
+    if (req.body_pending && !(post && strcmp(p, "/api/logo") == 0)) {
+        send_error(sock, 413, "Payload Too Large", "request too large");
         return;
     }
 
@@ -1134,6 +1292,15 @@ static void handle_request(int sock) {
         api_settings_get(sock);
     } else if (post && strcmp(p, "/api/settings") == 0) {
         api_settings_set(sock, form);
+    } else if (get && strcmp(p, "/api/theme") == 0) {
+        api_theme_get(sock);
+    } else if (post && strcmp(p, "/api/theme") == 0) {
+        api_theme_set(sock, body, req.query);
+    } else if (get && strcmp(p, "/api/logo") == 0) {
+        logo_path(path, sizeof(path));
+        serve_file(sock, path, "logo.png", NULL, false, false);
+    } else if (post && strcmp(p, "/api/logo") == 0) {
+        api_logo_set(sock, &req, body);
     } else {
         send_error(sock, 404, "Not Found", "not found");
     }
