@@ -2,6 +2,12 @@
 // Copyright (c) 2026 bolagnaise. Part of the custom firmware additions; see README.
 #include "time_sync.h"
 
+#ifdef EMULATOR_BUILD
+// No Wi-Fi in the simulator.
+bool time_sync_done(void) { return false; }
+void time_sync_start(void) {}
+#else
+
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -237,7 +243,6 @@ static void *ts_thread(void *arg) {
 }
 
 void time_sync_start(void) {
-#ifndef EMULATOR_BUILD
     if (s_started)
         return;
     s_started = true;
@@ -245,5 +250,5 @@ void time_sync_start(void) {
     if (pthread_create(&tid, NULL, ts_thread, NULL) != 0) {
         LOGE("time_sync: thread create failed");
     }
-#endif
 }
+#endif // EMULATOR_BUILD

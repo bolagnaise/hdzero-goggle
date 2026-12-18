@@ -10,6 +10,13 @@
 #include <time.h>
 #include <unistd.h>
 
+#ifndef O_CLOEXEC
+#define O_CLOEXEC 0 // not on Windows (emulator build)
+#endif
+#ifdef _WIN32
+#define localtime_r(t, tm) (localtime_s((tm), (t)) == 0 ? (tm) : NULL)
+#endif
+
 #ifndef DVR_TRACE_PATH
 #define DVR_TRACE_PATH "/mnt/extsd/dvr_dbg.log"
 #endif
