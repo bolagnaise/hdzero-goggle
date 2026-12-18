@@ -1168,6 +1168,21 @@ static void api_logo_set(int sock, request_t *req, const char *body) {
         send_error(sock, 415, "Unsupported Media Type", "not a PNG file");
         return;
     }
+    // Check what the status bar loader checks (size up to 1024x1024) and that
+    // the file is complete, so a bad upload never replaces a working logo.
+    static const uint8_t iend[8] = {0, 0, 0, 0, 'I', 'E', 'N', 'D'};
+    const uint32_t w = total >= 24 ? (uint32_t)data[16] << 24 | data[17] << 16 | data[18] << 8 | data[19] : 0;
+    const uint32_t h = total >= 24 ? (uint32_t)data[20] << 24 | data[21] << 16 | data[22] << 8 | data[23] : 0;
+    if (total < 45 || memcmp(data + 12, "IHDR", 4) != 0 || memcmp(data + total - 12, iend, 8) != 0) {
+        free(data);
+        send_error(sock, 400, "Bad Request", "PNG file is incomplete");
+        return;
+    }
+    if (w == 0 || h == 0 || w > 1024 || h > 1024) {
+        free(data);
+        send_error(sock, 400, "Bad Request", "logo must be at most 1024x1024 pixels");
+        return;
+    }
 
     char path[256], tmp[272];
     logo_path(path, sizeof(path));

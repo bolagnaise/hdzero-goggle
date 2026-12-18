@@ -95,8 +95,10 @@ static void page_logo_enter() {
         // switch to it; the colours show after a restart
         g_setting.theme.id = UI_THEME_CUSTOM;
         ini_putl("theme", "id", g_setting.theme.id, SETTING_INI);
-        btn_group_set_sel(&btn_group_theme, g_setting.theme.id);
     }
+    // the phone web app can change both while the page exists
+    btn_group_set_sel(&btn_group_theme, g_setting.theme.id);
+    btn_group_set_sel(&btn_group_logo_mode, g_setting.logo.mode);
     statusbar_update_logo();
 }
 

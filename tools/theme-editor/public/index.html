@@ -592,14 +592,24 @@ function drawLogo() {
   if (state.logoMode !== "none") renderPreview();
 }
 
-// Turn pixels that match the corner colour see-through.
+// Background colour of the source image: its top-left pixel, if opaque.
+function imageBackground(im) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 1;
+  const g = c.getContext("2d");
+  g.drawImage(im, 0, 0, 1, 1, 0, 0, 1, 1);
+  const p = g.getImageData(0, 0, 1, 1).data;
+  return p[3] > 200 ? [p[0], p[1], p[2]] : null;
+}
+
+// Turn pixels that match the image's background colour see-through.
 function knockout(g) {
+  const bg = logo.img && imageBackground(logo.img);
+  if (!bg) return;
   const d = g.getImageData(0, 0, 264, 96), p = d.data;
-  let k = -1;
-  for (const i of [0, 263 * 4, 95 * 264 * 4, (96 * 264 - 1) * 4]) if (p[i + 3] > 200) { k = i; break; }
-  if (k < 0) return;
-  const [r, gg, b] = [p[k], p[k + 1], p[k + 2]];
+  const [r, gg, b] = bg;
   for (let i = 0; i < p.length; i += 4) {
+    if (!p[i + 3]) continue;
     const dist = Math.abs(p[i] - r) + Math.abs(p[i + 1] - gg) + Math.abs(p[i + 2] - b);
     if (dist < 40) p[i + 3] = 0;
     else if (dist < 90) p[i + 3] = Math.min(p[i + 3], (dist - 40) * 5);
