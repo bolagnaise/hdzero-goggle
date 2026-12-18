@@ -24,6 +24,7 @@
 #include "ui/page_headtracker.h"
 #include "ui/page_imagesettings.h"
 #include "ui/page_input.h"
+#include "ui/page_logo.h"
 #include "ui/page_osd.h"
 #include "ui/page_playback.h"
 #include "ui/page_power.h"
@@ -50,7 +51,7 @@ static lv_obj_t *root_page;
  * To contain all menu pages.
  */
 
-#define PAGE_PACK_MAX_NUM 20
+#define PAGE_PACK_MAX_NUM 32
 
 static page_pack_t *page_packs[PAGE_PACK_MAX_NUM];
 static size_t page_packs_count = 0;
@@ -319,6 +320,7 @@ void main_menu_init(void) {
     page_packs[page_packs_count++] = &pp_source;
     page_packs[page_packs_count++] = &pp_imagesettings;
     page_packs[page_packs_count++] = &pp_osd;
+    page_packs[page_packs_count++] = &pp_logo;
     page_packs[page_packs_count++] = &pp_power;
     page_packs[page_packs_count++] = &pp_fans;
     page_packs[page_packs_count++] = &pp_record;

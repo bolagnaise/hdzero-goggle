@@ -358,6 +358,16 @@ typedef struct {
     uint16_t calib_max;
 } setting_analog_rssi_t;
 
+typedef enum {
+    SETTING_LOGO_HDZERO = 0,
+    SETTING_LOGO_BUILTIN_CUSTOM = 1,
+    SETTING_LOGO_SDCARD = 2,
+} setting_logo_mode_t;
+
+typedef struct {
+    setting_logo_mode_t mode;
+} setting_logo_t;
+
 typedef struct {
     setting_scan_t scan;
     setting_fan_t fans;
@@ -376,6 +386,7 @@ typedef struct {
     setting_storage_t storage;
     language_t language;
     setting_analog_rssi_t analog_rssi;
+    setting_logo_t logo;
     bool has_all_features;
 } setting_t;
 

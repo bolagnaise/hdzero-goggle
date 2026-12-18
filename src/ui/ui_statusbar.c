@@ -2,12 +2,15 @@
 
 #include <stdio.h>
 
+#include <log/log.h>
+
 #include "../conf/ui.h"
 
 #include "core/battery.h"
 #include "core/common.hh"
 #include "core/osd.h"
 #include "core/scan_core.h"
+#include "core/settings.h"
 #include "driver/beep.h"
 #include "lang/language.h"
 #include "ui/page_common.h"
@@ -103,10 +106,64 @@ LV_IMG_DECLARE(img_bat);
 LV_IMG_DECLARE(img_esp);
 LV_IMG_DECLARE(img_ic);
 LV_IMG_DECLARE(img_logo);
+LV_IMG_DECLARE(img_logo_custom_default);
 LV_IMG_DECLARE(img_lowBattery);
 LV_IMG_DECLARE(img_sdcard);
 LV_IMG_DECLARE(img_noSdcard);
 LV_IMG_DECLARE(img_wifi);
+
+static lv_obj_t *img_logo_obj = NULL;
+
+#ifdef EMULATOR_BUILD
+#define LOGO_SDCARD_FILE "A:logo.png"
+#else
+#define LOGO_SDCARD_FILE "A:/mnt/extsd/logo.png"
+#endif
+
+// Shows the logo picked in Settings > Logo in the top-left of the status bar.
+// An SD card logo is scaled to fit the stock logo's box; if it is missing or
+// can't be decoded, the built-in custom logo is shown instead.
+void statusbar_update_logo(void) {
+    if (!img_logo_obj)
+        return;
+
+    const lv_coord_t box_w = img_logo.header.w;
+    const lv_coord_t box_h = img_logo.header.h;
+    const void *src = &img_logo_custom_default;
+    lv_coord_t w = img_logo_custom_default.header.w;
+    lv_coord_t h = img_logo_custom_default.header.h;
+
+    if (g_setting.logo.mode == SETTING_LOGO_HDZERO) {
+        src = &img_logo;
+        w = img_logo.header.w;
+        h = img_logo.header.h;
+    } else if (g_setting.logo.mode == SETTING_LOGO_SDCARD) {
+        lv_img_header_t header;
+        if (lv_img_decoder_get_info(LOGO_SDCARD_FILE, &header) == LV_RES_OK && header.w > 0 && header.h > 0) {
+            src = LOGO_SDCARD_FILE;
+            w = header.w;
+            h = header.h;
+        } else {
+            LOGW("custom logo %s not found or unreadable", LOGO_SDCARD_FILE);
+        }
+    }
+
+    lv_img_cache_invalidate_src(NULL);
+    lv_img_set_src(img_logo_obj, src);
+    lv_img_set_size_mode(img_logo_obj, LV_IMG_SIZE_MODE_REAL);
+    lv_img_set_pivot(img_logo_obj, 0, 0);
+
+    uint32_t zoom = LV_IMG_ZOOM_NONE;
+    if (w > box_w || h > box_h) {
+        uint32_t zx = (uint32_t)box_w * LV_IMG_ZOOM_NONE / w;
+        uint32_t zy = (uint32_t)box_h * LV_IMG_ZOOM_NONE / h;
+        zoom = zx < zy ? zx : zy;
+        if (zoom < 1)
+            zoom = 1;
+    }
+    lv_img_set_zoom(img_logo_obj, zoom);
+    lv_obj_set_size(img_logo_obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+}
 
 int statusbar_init(void) {
     char buf[128];
@@ -130,11 +187,10 @@ int statusbar_init(void) {
     lv_obj_set_style_grid_column_dsc_array(cont, col_dsc, 0);
     lv_obj_set_style_grid_row_dsc_array(cont, row_dsc, 0);
 
-    lv_obj_t *img0 = lv_img_create(cont);
-    lv_img_set_src(img0, &img_logo);
-    lv_obj_set_size(img0, img_logo.header.w, img_logo.header.h);
-    lv_obj_set_grid_cell(img0, LV_GRID_ALIGN_CENTER, 0, 1,
+    img_logo_obj = lv_img_create(cont);
+    lv_obj_set_grid_cell(img_logo_obj, LV_GRID_ALIGN_CENTER, 0, 1,
                          LV_GRID_ALIGN_CENTER, 0, 1);
+    statusbar_update_logo();
 
     img_sdc = lv_img_create(cont);
     lv_img_set_src(img_sdc, &img_sdcard);

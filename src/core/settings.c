@@ -294,6 +294,9 @@ const setting_t g_setting_defaults = {
         .calib_min = 1600,
         .calib_max = 2100,
     },
+    .logo = {
+        .mode = SETTING_LOGO_BUILTIN_CUSTOM,
+    },
     .has_all_features = true,
 };
 
@@ -690,6 +693,11 @@ void settings_load(void) {
 
     // storage
     g_setting.storage.logging = settings_get_bool("storage", "logging", g_setting_defaults.storage.logging);
+
+    // status bar logo
+    g_setting.logo.mode = ini_getl("logo", "mode", g_setting_defaults.logo.mode, SETTING_INI);
+    if (g_setting.logo.mode > SETTING_LOGO_SDCARD)
+        g_setting.logo.mode = g_setting_defaults.logo.mode;
 
     // analog rssi
     g_setting.analog_rssi.calib_min = ini_getl("analog_rssi", "calib_min", g_setting_defaults.analog_rssi.calib_min, SETTING_INI);
