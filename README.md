@@ -97,42 +97,47 @@ Free as in "here's the source, go nuts".
   subtitles and Record Mode *Arm*. Turn on **Backpack telemetry (ESP-NOW)** on
   your ELRS transmitter to feed it.
 
-### Phone web app
+### Your DVR, on your phone
 
-With Wi-Fi on (Settings > Wi-Fi Module), open `http://<goggle address>/`
-(the address shown on the Wi-Fi page, 192.168.2.122 by default in host mode)
-in a phone browser to browse, play, download, star and delete DVR clips and
-change the Record Options, without taking the SD card out. `.ts` clips play
-in the browser through an HLS playlist of the original file (natively on
-Safari and newer Chrome; other browsers use the bundled hls.js), so nothing
-is converted on the goggles. Clips still being recorded are left alone,
-transfers slow to 2 MB/s while recording so the recorder keeps the SD card,
-and the server runs at low priority.
+Turn on Wi-Fi, open the address from the Wi-Fi page (`http://192.168.2.122/`
+on the hotspot) in your phone's browser, and the SD card can stay where it is.
 
-The first time, the phone asks for the 6-digit PIN shown on the Wi-Fi page
-next to the address, then stays signed in. Five wrong PINs lock it for a
-minute. To make a new PIN and sign every phone out, delete `pin` and
-`token` under `[web]` in `setting.ini`. The default hotspot password is
-public, so changing it is still a good idea. Turn the web app off with
-`web_app=0` under `[wifi]` in `setting.ini`. In the emulator it listens on
-port 8080.
+- **Browse and play clips** in the browser, `.ts` included. No app, no
+  converting: the goggles hand the original file to the phone as an HLS
+  stream. Safari and newer Chrome play it natively; everything else gets the
+  bundled hls.js, so it works on the field with no internet.
+- **Star, download, delete.** Stars are the same `hot_` favourites the goggles
+  use. Download the clip, its `.osd` and its `.srt`. Star marks you set
+  in flight show up as chips you can jump to.
+- **Record Options from the couch.** Record Mode, format, bitrate, rate
+  control, Record OSD, naming, rolling recording and stop delay.
+- **A PIN, because the hotspot password is printed on the internet.** The
+  first visit asks for the 6-digit PIN shown on the Wi-Fi page, then that
+  phone stays signed in. Five wrong guesses and it sulks for a minute. Delete
+  `pin` and `token` under `[web]` in `setting.ini` to get a new PIN and sign
+  every phone out. Other websites can't poke it through your browser either.
+- **It knows its place.** Clips still being recorded are off-limits, transfers
+  drop to 2 MB/s while recording so the recorder keeps the SD card, and the
+  server runs at low priority. Don't want it? `[wifi] web_app=0`.
 
-### Wi-Fi
+### Wi-Fi that isn't from 2009
 
-- The modes are called **Hotspot** (the goggles make their own network) and
-  **Join Wi-Fi** (the goggles join yours).
-- In Join Wi-Fi mode, clicking SSID opens a list of nearby networks with
-  their signal, plus your saved networks. Pick a saved network to rejoin it
-  without typing the password; pick a new one and only the password is
-  asked for; open networks need nothing. "Hidden network..." lets you type a
-  name. Up to 10 networks are saved (Func click on one, twice, forgets it),
-  and the goggles join whichever saved network is in range.
-- Hotspot uses WPA2-CCMP only (TKIP limited phones to 54 Mbit/s), 802.11n
-  short guard interval, DTIM 1, and keeps phones connected at the edge of
-  range. If the Wi-Fi driver refuses any of that, the old settings are used.
-  Phones that joined before may need to forget the HDZero network once.
-- The Wi-Fi chip (XR819) is 2.4 GHz only, single antenna, 20 MHz channels,
-  so 5 GHz and 40/80 MHz channels are not possible on this hardware.
+- **Hotspot** and **Join Wi-Fi**, because "Host" and "Client" meant nothing to
+  anyone.
+- **Pick a network from a list.** In Join Wi-Fi mode, click SSID: nearby
+  networks with signal bars, plus your saved ones. Saved networks rejoin
+  without the password, new ones ask only for the password, open ones ask for
+  nothing, and "Hidden network..." is there for the paranoid. Up to 10 are
+  remembered, the goggles join whichever is in range, and Func-click twice
+  forgets one. All on the scroll wheel, no phone needed (typing a password
+  with a dial builds character).
+- **A faster, steadier hotspot.** WPA2-CCMP only (TKIP capped phones at
+  54 Mbit/s), 802.11n short guard interval, DTIM 1, bigger network buffers,
+  and phones stay connected at the edge of range. If the driver refuses any
+  of it, the old settings come back. Phones that joined before may need to
+  forget the HDZero network once.
+- **Physics still applies.** The XR819 chip is 2.4 GHz, one antenna, 20 MHz
+  channels. No 5 GHz, no 40 MHz, no matter how nicely you ask.
 
 ### Still cooking
 
