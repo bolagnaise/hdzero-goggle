@@ -33,6 +33,18 @@ static size_t stars_timestamps_s[MAX_STARS] = {
 };
 static lv_obj_t *play_error_label = NULL;
 
+// Scrubbing: dial ticks move the time bar at once and the seek itself runs
+// once the dial rests, so a fast spin costs one seek instead of one per tick.
+// Quick successive ticks also take bigger steps.
+#define SEEK_SETTLE_MS     250
+#define SEEK_FAST_TICK_MS  350
+#define SEEK_BASE_STEP_MS  5000
+#define SEEK_MAX_SHIFT     3 // 5 s, 10 s, 20 s, 40 s
+static lv_timer_t *seek_timer = NULL;
+static bool seek_pending = false;
+static uint32_t seek_last_tick = 0;
+static int seek_streak = 0;
+
 ///////////////////////////////////////////////////////////////////////////////
 static void time2str(uint32_t t1, uint32_t t2, char *s) {
     int m1, s1, m2, s2;
@@ -45,7 +57,8 @@ static void time2str(uint32_t t1, uint32_t t2, char *s) {
 }
 
 void mplayer_set_time(uint32_t now, uint32_t duration) {
-    controller.value = (int32_t)now;
+    if (!seek_pending) // keep the scrub position until the seek has run
+        controller.value = (int32_t)now;
     controller.range = (int32_t)duration;
 }
 
@@ -215,6 +228,48 @@ void media_pause();
 void media_seek(uint32_t seekto);
 void mplayer_exit();
 
+static void seek_timer_cb(lv_timer_t *timer) {
+    (void)timer;
+    seek_timer = NULL; // one-shot: LVGL deletes it after this call
+    if (!seek_pending)
+        return;
+    uint32_t const begin = lv_tick_get();
+    media_seek(controller.value);
+    seek_pending = false;
+    LOGI("playback: seek to %d ms took %u ms", (int)controller.value, (unsigned)lv_tick_elaps(begin));
+}
+
+static void seek_cancel(void) {
+    if (seek_timer) {
+        lv_timer_del(seek_timer);
+        seek_timer = NULL;
+    }
+    seek_pending = false;
+    seek_streak = 0;
+}
+
+static int32_t seek_step_ms(void) {
+    if (lv_tick_elaps(seek_last_tick) < SEEK_FAST_TICK_MS)
+        seek_streak++;
+    else
+        seek_streak = 0;
+    seek_last_tick = lv_tick_get();
+    int shift = seek_streak / 3;
+    if (shift > SEEK_MAX_SHIFT)
+        shift = SEEK_MAX_SHIFT;
+    return SEEK_BASE_STEP_MS << shift;
+}
+
+static void seek_schedule(void) {
+    seek_pending = true;
+    if (seek_timer) {
+        lv_timer_reset(seek_timer);
+        return;
+    }
+    seek_timer = lv_timer_create(seek_timer_cb, SEEK_SETTLE_MS, NULL);
+    lv_timer_set_repeat_count(seek_timer, 1);
+}
+
 uint8_t mplayer_on_key(uint8_t key) {
     if (!controller.enable)
         return 0;
@@ -236,19 +291,19 @@ uint8_t mplayer_on_key(uint8_t key) {
         break;
 
     case DIAL_KEY_UP:
-        controller.value += 5000;
+        controller.value += seek_step_ms();
         if (controller.value > controller.range)
             controller.value = controller.range;
 
-        media_seek(controller.value);
+        seek_schedule();
         break;
 
     case DIAL_KEY_DOWN:
-        controller.value -= 5000;
+        controller.value -= seek_step_ms();
         if (controller.value < 0)
             controller.value = 0;
 
-        media_seek(controller.value);
+        seek_schedule();
         break;
 
     case RIGHT_KEY_CLICK:
@@ -371,6 +426,8 @@ void media_seek(uint32_t seekto) {
 // interface func
 void mplayer_file(char *fname) {
     LOGI("mplayer %s", fname);
+    uint32_t const begin = lv_tick_get();
+    seek_cancel();
     load_stars(fname);
     init_mplayer();
     media_init(fname);
@@ -380,9 +437,12 @@ void mplayer_file(char *fname) {
     }
     media_start();
     update_mplayer();
+    LOGI("playback: open took %u ms", (unsigned)lv_tick_elaps(begin));
 }
 
 void mplayer_exit() {
+    uint32_t const begin = lv_tick_get();
+    seek_cancel();
     if (play_error_label) {
         lv_obj_del(play_error_label);
         play_error_label = NULL;
@@ -394,4 +454,5 @@ void mplayer_exit() {
     }
     pthread_mutex_lock(&lvgl_mutex);
     free_mplayer();
+    LOGI("playback: exit took %u ms", (unsigned)lv_tick_elaps(begin));
 }
