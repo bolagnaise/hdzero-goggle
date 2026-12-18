@@ -129,6 +129,38 @@ void osd_resource_path(char *buf, const char *fmt, osd_resource_t osd_resource_t
     buf[1] = ':';
 }
 
+// Whether a goggle OSD element is drawn now. On HDMI In there is no receiver,
+// so [osd] hdmi limits the elements to the ones that still mean something.
+bool osd_element_shown(int element) {
+    if (!g_setting.osd.element[element].show)
+        return false;
+    if (g_source_info.source != SOURCE_HDMI_IN)
+        return true;
+    switch (g_setting.osd.hdmi) {
+    case SETTING_OSD_HDMI_ALL:
+        return true;
+    case SETTING_OSD_HDMI_OFF:
+        return false;
+    case SETTING_OSD_HDMI_BASIC:
+    default:
+        switch (element) {
+        case OSD_GOGGLE_TOPFAN_SPEED:
+        case OSD_GOGGLE_VRX_TEMP:
+        case OSD_GOGGLE_BATTERY_LOW:
+        case OSD_GOGGLE_BATTERY_VOLTAGE:
+        case OSD_GOGGLE_CLOCK_DATE:
+        case OSD_GOGGLE_CLOCK_TIME:
+        case OSD_GOGGLE_SD_REC:
+        case OSD_GOGGLE_TEMP_TOP:
+        case OSD_GOGGLE_TEMP_LEFT:
+        case OSD_GOGGLE_TEMP_RIGHT:
+            return true;
+        default:
+            return false;
+        }
+    }
+}
+
 void osd_toggle() {
     g_setting.osd.is_visible = !g_setting.osd.is_visible;
     if (g_setting.osd.is_visible) {
@@ -175,38 +207,6 @@ void osd_hdmi_in_dvr_update() {
     osd_show_hdmi_in_dvr(dvr_is_recording);
 
     last_dvr_is_recording = dvr_is_recording;
-}
-
-// Whether a goggle OSD element is drawn now. On HDMI In there is no receiver,
-// so [osd] hdmi limits the elements to the ones that still mean something.
-bool osd_element_shown(int element) {
-    if (!g_setting.osd.element[element].show)
-        return false;
-    if (g_source_info.source != SOURCE_HDMI_IN)
-        return true;
-    switch (g_setting.osd.hdmi) {
-    case SETTING_OSD_HDMI_ALL:
-        return true;
-    case SETTING_OSD_HDMI_OFF:
-        return false;
-    case SETTING_OSD_HDMI_BASIC:
-    default:
-        switch (element) {
-        case OSD_GOGGLE_TOPFAN_SPEED:
-        case OSD_GOGGLE_VRX_TEMP:
-        case OSD_GOGGLE_BATTERY_LOW:
-        case OSD_GOGGLE_BATTERY_VOLTAGE:
-        case OSD_GOGGLE_CLOCK_DATE:
-        case OSD_GOGGLE_CLOCK_TIME:
-        case OSD_GOGGLE_SD_REC:
-        case OSD_GOGGLE_TEMP_TOP:
-        case OSD_GOGGLE_TEMP_LEFT:
-        case OSD_GOGGLE_TEMP_RIGHT:
-            return true;
-        default:
-            return false;
-        }
-    }
 }
 #endif
 ///////////////////////////////////////////////////////////////////////////////
