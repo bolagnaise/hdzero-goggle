@@ -143,6 +143,7 @@ typedef struct {
 typedef enum {
     SETTING_IMAGE_SOURCE_ANALOG = 0,
     SETTING_IMAGE_SOURCE_HDZERO,
+    SETTING_IMAGE_SOURCE_HDMI, // HDMI In keeps its own brightness/saturation/contrast
 } setting_image_source_t;
 
 typedef struct {
@@ -156,6 +157,7 @@ typedef struct {
     uint8_t auto_off; // 0=1min,1=3min,2=4min,3=5min,4=never,
     setting_image_video_t analog;
     setting_image_video_t hdzero;
+    setting_image_video_t hdmi;
 } setting_image_t;
 
 typedef struct {
@@ -249,9 +251,18 @@ typedef enum {
     OSD_GOGGLE_NUM,
 } osd_goggle_element_e;
 
+// Goggle OSD while on HDMI In: everything, only the elements that mean
+// something without a receiver (battery, clock, fan, temperatures, DVR), or none.
+typedef enum {
+    SETTING_OSD_HDMI_ALL = 0,
+    SETTING_OSD_HDMI_BASIC,
+    SETTING_OSD_HDMI_OFF,
+} setting_osd_hdmi_t;
+
 typedef struct {
     int orbit;
     setting_osd_embedded_mode_t embedded_mode;
+    setting_osd_hdmi_t hdmi; // goggle OSD elements on HDMI In
     setting_osd_show_at_startup_t startup_visibility;
     bool is_visible;
     setting_osd_goggle_element_t element[OSD_GOGGLE_NUM];

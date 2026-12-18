@@ -130,6 +130,8 @@ void load_fc_osd_font(uint8_t);
 void *thread_osd(void *ptr);
 void osd_resource_path(char *buf, const char *fmt, osd_resource_t osd_resource_type, ...);
 void osd_toggle();
+// Element enabled and allowed for the current source (HDMI In: [osd] hdmi).
+bool osd_element_shown(int element); // element: osd_goggle_element_e
 void osd_analog_rssi_update_location();
 #if defined(HDZBOXPRO) || defined(HDZGOGGLE2)
 // Editor preview only: while the OSD element position UI is open, selects

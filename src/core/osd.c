@@ -176,6 +176,38 @@ void osd_hdmi_in_dvr_update() {
 
     last_dvr_is_recording = dvr_is_recording;
 }
+
+// Whether a goggle OSD element is drawn now. On HDMI In there is no receiver,
+// so [osd] hdmi limits the elements to the ones that still mean something.
+bool osd_element_shown(int element) {
+    if (!g_setting.osd.element[element].show)
+        return false;
+    if (g_source_info.source != SOURCE_HDMI_IN)
+        return true;
+    switch (g_setting.osd.hdmi) {
+    case SETTING_OSD_HDMI_ALL:
+        return true;
+    case SETTING_OSD_HDMI_OFF:
+        return false;
+    case SETTING_OSD_HDMI_BASIC:
+    default:
+        switch (element) {
+        case OSD_GOGGLE_TOPFAN_SPEED:
+        case OSD_GOGGLE_VRX_TEMP:
+        case OSD_GOGGLE_BATTERY_LOW:
+        case OSD_GOGGLE_BATTERY_VOLTAGE:
+        case OSD_GOGGLE_CLOCK_DATE:
+        case OSD_GOGGLE_CLOCK_TIME:
+        case OSD_GOGGLE_SD_REC:
+        case OSD_GOGGLE_TEMP_TOP:
+        case OSD_GOGGLE_TEMP_LEFT:
+        case OSD_GOGGLE_TEMP_RIGHT:
+            return true;
+        default:
+            return false;
+        }
+    }
+}
 #endif
 ///////////////////////////////////////////////////////////////////////////////
 // these are local for OSD controlling
@@ -195,7 +227,7 @@ bool osd_element_preview_analog = false;
 void osd_llock_show(bool bShow) {
     char buf[128];
 
-    if (!bShow || !g_setting.osd.element[OSD_GOGGLE_LATENCY_LOCK].show) {
+    if (!bShow || !osd_element_shown(OSD_GOGGLE_LATENCY_LOCK)) {
         lv_obj_add_flag(g_osd_hdzero.latency_lock[is_fhd], LV_OBJ_FLAG_HIDDEN);
         return;
     }
@@ -211,7 +243,7 @@ void osd_llock_show(bool bShow) {
 void osd_rec_show(bool bShow) {
     char buf[128];
 
-    if (!bShow || !g_setting.osd.element[OSD_GOGGLE_SD_REC].show) {
+    if (!bShow || !osd_element_shown(OSD_GOGGLE_SD_REC)) {
         lv_obj_add_flag(g_osd_hdzero.sd_rec[is_fhd], LV_OBJ_FLAG_HIDDEN);
         return;
     }
@@ -250,7 +282,7 @@ void osd_battery_low_show() {
     } else
         show_gif = battery_is_low();
 
-    if (show_gif && !blink && g_setting.osd.element[OSD_GOGGLE_BATTERY_LOW].show) {
+    if (show_gif && !blink && osd_element_shown(OSD_GOGGLE_BATTERY_LOW)) {
         osd_resource_path(buf, "%s", is_fhd, lowBattery_gif);
         osd_gif_set_src_cached(g_osd_hdzero.battery_low[is_fhd], osd_gif_src_battery_low[is_fhd],
                                sizeof(osd_gif_src_battery_low[is_fhd]), buf);
@@ -265,7 +297,7 @@ void osd_battery_voltage_show(bool bShow) {
     // The critical stage flashes the voltage and overrides a center-press OSD-off
     // (is_visible) so a dying pack still warns visually; it never overrides the
     // per-element OSD show setting.
-    if (!g_setting.osd.element[OSD_GOGGLE_BATTERY_VOLTAGE].show ||
+    if (!osd_element_shown(OSD_GOGGLE_BATTERY_VOLTAGE) ||
         (!bShow && lvl != BATTERY_WARN_CRITICAL)) {
         lv_obj_add_flag(g_osd_hdzero.battery_voltage[is_fhd], LV_OBJ_FLAG_HIDDEN);
         return;
@@ -302,7 +334,7 @@ void osd_battery_voltage_show(bool bShow) {
 }
 
 void osd_clock_date_show(bool bShow) {
-    if (!bShow || !g_setting.osd.element[OSD_GOGGLE_CLOCK_DATE].show) {
+    if (!bShow || !osd_element_shown(OSD_GOGGLE_CLOCK_DATE)) {
         lv_obj_add_flag(g_osd_hdzero.clock[is_fhd][OSD_CLOCK_DATE], LV_OBJ_FLAG_HIDDEN);
         return;
     }
@@ -313,7 +345,7 @@ void osd_clock_date_show(bool bShow) {
 }
 
 void osd_clock_time_show(bool bShow) {
-    if (!bShow || !g_setting.osd.element[OSD_GOGGLE_CLOCK_TIME].show) {
+    if (!bShow || !osd_element_shown(OSD_GOGGLE_CLOCK_TIME)) {
         lv_obj_add_flag(g_osd_hdzero.clock[is_fhd][OSD_CLOCK_TIME], LV_OBJ_FLAG_HIDDEN);
         lv_obj_add_flag(g_osd_hdzero.clock[is_fhd][OSD_CLOCK_FORMAT], LV_OBJ_FLAG_HIDDEN);
         return;
@@ -339,7 +371,7 @@ void osd_clock_show(bool bShow) {
 
 void osd_topfan_show(bool bShow) {
     char buf[128];
-    if (!bShow || !g_setting.osd.element[OSD_GOGGLE_TOPFAN_SPEED].show) {
+    if (!bShow || !osd_element_shown(OSD_GOGGLE_TOPFAN_SPEED)) {
         lv_obj_add_flag(g_osd_hdzero.topfan_speed[is_fhd], LV_OBJ_FLAG_HIDDEN);
         return;
     }
@@ -353,7 +385,7 @@ void osd_topfan_show(bool bShow) {
 
 void osd_vrxtemp_show() {
     char buf[128];
-    if (g_temperature.is_overheat && g_setting.osd.element[OSD_GOGGLE_VRX_TEMP].show) {
+    if (g_temperature.is_overheat && osd_element_shown(OSD_GOGGLE_VRX_TEMP)) {
         osd_resource_path(buf, "%s", is_fhd, VrxTemp7_gif);
         osd_gif_set_src_cached(g_osd_hdzero.vrx_temp[is_fhd], osd_gif_src_vrx_temp[is_fhd],
                                sizeof(osd_gif_src_vrx_temp[is_fhd]), buf);
@@ -364,7 +396,7 @@ void osd_vrxtemp_show() {
 
 void osd_vlq_show(bool bShow) {
     char buf[128];
-    if (!bShow || !g_setting.osd.element[OSD_GOGGLE_VLQ].show) {
+    if (!bShow || !osd_element_shown(OSD_GOGGLE_VLQ)) {
         lv_obj_add_flag(g_osd_hdzero.vlq[is_fhd], LV_OBJ_FLAG_HIDDEN);
         return;
     }
@@ -415,7 +447,7 @@ void osd_analog_rssi_show(bool bShow) {
     char buf[128];
     // static uint8_t cnt = 0;
 
-    if (!bShow || !g_setting.osd.element[OSD_GOGGLE_ANALOG_RSSI].show) {
+    if (!bShow || !osd_element_shown(OSD_GOGGLE_ANALOG_RSSI)) {
         lv_obj_add_flag(analog_rssi_bar, LV_OBJ_FLAG_HIDDEN);
         return;
     }
@@ -593,7 +625,7 @@ void osd_channel_show(bool bShow) {
         }
     }
 
-    if (channel_osd_mode & 0x80 || (bShow && channel_osd_mode && g_setting.osd.element[OSD_GOGGLE_CHANNEL].show)) {
+    if (channel_osd_mode & 0x80 || (bShow && channel_osd_mode && osd_element_shown(OSD_GOGGLE_CHANNEL))) {
         lv_label_set_text(g_osd_hdzero.channel[is_fhd], buf);
         lv_obj_set_style_text_color(g_osd_hdzero.channel[is_fhd], color, 0);
         lv_obj_clear_flag(g_osd_hdzero.channel[is_fhd], LV_OBJ_FLAG_HIDDEN);

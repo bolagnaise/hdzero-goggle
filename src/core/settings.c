@@ -113,6 +113,15 @@ const setting_t g_setting_defaults = {
             .saturation = 47,
             .contrast = 30,
 #endif
+        },        .hdmi = {
+            .brightness = 39,
+#if defined(HDZGOGGLE) || defined(HDZGOGGLE2)
+            .saturation = 28,
+            .contrast = 25,
+#elif defined(HDZBOXPRO)
+            .saturation = 47,
+            .contrast = 30,
+#endif
         },
     },
     .ht = {
@@ -144,6 +153,7 @@ const setting_t g_setting_defaults = {
     .osd = {
         .orbit = 2,
         .embedded_mode = EMBEDDED_4x3,
+        .hdmi = SETTING_OSD_HDMI_BASIC,
         .startup_visibility = SETTING_OSD_SHOW_AT_STARTUP_SHOW,
         .is_visible = true,
         .element = {
@@ -312,6 +322,8 @@ setting_image_video_t *settings_image_video(setting_image_source_t source) {
     switch (source) {
     case SETTING_IMAGE_SOURCE_ANALOG:
         return &g_setting.image.analog;
+    case SETTING_IMAGE_SOURCE_HDMI:
+        return &g_setting.image.hdmi;
     case SETTING_IMAGE_SOURCE_HDZERO:
     default:
         return &g_setting.image.hdzero;
@@ -322,6 +334,8 @@ const setting_image_video_t *settings_image_video_defaults(setting_image_source_
     switch (source) {
     case SETTING_IMAGE_SOURCE_ANALOG:
         return &g_setting_defaults.image.analog;
+    case SETTING_IMAGE_SOURCE_HDMI:
+        return &g_setting_defaults.image.hdmi;
     case SETTING_IMAGE_SOURCE_HDZERO:
     default:
         return &g_setting_defaults.image.hdzero;
@@ -509,6 +523,7 @@ void settings_load(void) {
     // osd
     g_setting.osd.orbit = ini_getl("osd", "orbit", g_setting_defaults.osd.orbit, SETTING_INI);
     g_setting.osd.embedded_mode = ini_getl("osd", "embedded_mode", g_setting_defaults.osd.embedded_mode, SETTING_INI);
+    g_setting.osd.hdmi = settings_get_long_bounded("osd", "hdmi", g_setting_defaults.osd.hdmi, SETTING_OSD_HDMI_ALL, SETTING_OSD_HDMI_OFF);
     g_setting.osd.startup_visibility = ini_getl("osd", "startup_visibility", g_setting_defaults.osd.startup_visibility, SETTING_INI);
 
     switch (g_setting.osd.startup_visibility) {
@@ -625,6 +640,10 @@ void settings_load(void) {
     g_setting.image.hdzero.brightness = ini_getl("image", "hdzero_brightness", brightness, SETTING_INI);
     g_setting.image.hdzero.saturation = ini_getl("image", "hdzero_saturation", saturation, SETTING_INI);
     g_setting.image.hdzero.contrast = ini_getl("image", "hdzero_contrast", contrast, SETTING_INI);
+    // HDMI In starts from the HDZero values until it is tuned on its own.
+    g_setting.image.hdmi.brightness = ini_getl("image", "hdmi_brightness", g_setting.image.hdzero.brightness, SETTING_INI);
+    g_setting.image.hdmi.saturation = ini_getl("image", "hdmi_saturation", g_setting.image.hdzero.saturation, SETTING_INI);
+    g_setting.image.hdmi.contrast = ini_getl("image", "hdmi_contrast", g_setting.image.hdzero.contrast, SETTING_INI);
     // head tracker
     g_setting.ht.enable = settings_get_bool("ht", "enable", g_setting_defaults.ht.enable);
     g_setting.ht.max_angle = ini_getl("ht", "max_angle", g_setting_defaults.ht.max_angle, SETTING_INI);

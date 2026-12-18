@@ -48,6 +48,8 @@ static const char *ims_source_name(setting_image_source_t source) {
     switch (source) {
     case SETTING_IMAGE_SOURCE_ANALOG:
         return _lang("Analog");
+    case SETTING_IMAGE_SOURCE_HDMI:
+        return "HDMI In";
     case SETTING_IMAGE_SOURCE_HDZERO:
     default:
         return _lang("HDZero");
@@ -250,6 +252,9 @@ static void save_image_source(setting_image_source_t source, const setting_image
     case SETTING_IMAGE_SOURCE_ANALOG:
         prefix = "analog_";
         break;
+    case SETTING_IMAGE_SOURCE_HDMI:
+        prefix = "hdmi_";
+        break;
     case SETTING_IMAGE_SOURCE_HDZERO:
     default:
         prefix = "hdzero_";
@@ -263,7 +268,10 @@ static void save_image_source(setting_image_source_t source, const setting_image
     snprintf(key, sizeof(key), "%scontrast", prefix);
     ini_putl("image", key, video->contrast, SETTING_INI);
 
-    // Keep the legacy values current for older firmware versions.
+    // Keep the legacy values current for older firmware versions
+    // (which have no HDMI profile, so HDMI changes stay out of them).
+    if (source == SETTING_IMAGE_SOURCE_HDMI)
+        return;
     ini_putl("image", "brightness", video->brightness, SETTING_INI);
     ini_putl("image", "saturation", video->saturation, SETTING_INI);
     ini_putl("image", "contrast", video->contrast, SETTING_INI);
@@ -274,6 +282,10 @@ static void ims_switch_input(setting_image_source_t source) {
     case SETTING_IMAGE_SOURCE_ANALOG:
         app_switch_to_analog(ims_analog_is_av_in);
         g_source_info.source = ims_analog_is_av_in ? SOURCE_AV_IN : SOURCE_AV_MODULE;
+        break;
+    case SETTING_IMAGE_SOURCE_HDMI:
+        app_switch_to_hdmi_in();
+        g_source_info.source = SOURCE_HDMI_IN;
         break;
     case SETTING_IMAGE_SOURCE_HDZERO:
     default:
@@ -411,8 +423,10 @@ uint8_t ims_key(uint8_t key) {
             } else if (ims_page.selection == IMS_RESET) { //"Reset All"
                 g_setting.image.analog = g_setting_defaults.image.analog;
                 g_setting.image.hdzero = g_setting_defaults.image.hdzero;
+                g_setting.image.hdmi = g_setting_defaults.image.hdmi;
                 save_image_source(SETTING_IMAGE_SOURCE_ANALOG, &g_setting.image.analog);
                 save_image_source(SETTING_IMAGE_SOURCE_HDZERO, &g_setting.image.hdzero);
+                save_image_source(SETTING_IMAGE_SOURCE_HDMI, &g_setting.image.hdmi);
                 ims_page.items[IMS_PANEL].value = g_setting_defaults.image.oled;
                 ims_page.items[IMS_BRIGHTNESS].value = settings_image_video_defaults(ims_source)->brightness;
                 ims_page.items[IMS_SATURATION].value = settings_image_video_defaults(ims_source)->saturation;
@@ -436,14 +450,14 @@ uint8_t ims_key(uint8_t key) {
 
         if (ims_page.selection == IMS_SOURCE) {
             if (key == DIAL_KEY_DOWN) {
-                if (ims_source == SETTING_IMAGE_SOURCE_HDZERO)
+                if (ims_source == SETTING_IMAGE_SOURCE_HDMI)
                     ims_switch_source(SETTING_IMAGE_SOURCE_ANALOG);
                 else
                     ims_switch_source((setting_image_source_t)(ims_source + 1));
                 ims_page.items[IMS_SOURCE].state = 2;
             } else if (key == DIAL_KEY_UP) {
                 if (ims_source == SETTING_IMAGE_SOURCE_ANALOG)
-                    ims_switch_source(SETTING_IMAGE_SOURCE_HDZERO);
+                    ims_switch_source(SETTING_IMAGE_SOURCE_HDMI);
                 else
                     ims_switch_source((setting_image_source_t)(ims_source - 1));
                 ims_page.items[IMS_SOURCE].state = 2;

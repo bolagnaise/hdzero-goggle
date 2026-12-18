@@ -22,6 +22,7 @@ enum {
     ROW_OSD_ORBIT = 0,
     ROW_OSD_MODE,
     ROW_OSD_STARTUP_VISIBILITY,
+    ROW_OSD_HDMI,
     ROW_ADJUST_OSD_ELEMENTS,
     ROW_BACK,
 
@@ -35,6 +36,7 @@ static lv_coord_t row_dsc[] = {UI_OSD_ROWS};
 static btn_group_t btn_group_osd_orbit;
 static btn_group_t btn_group_osd_mode;
 static btn_group_t btn_group_osd_startup_visibility;
+static btn_group_t btn_group_osd_hdmi;
 
 static lv_obj_t *page_osd_create(lv_obj_t *parent, panel_arr_t *arr) {
     char buf[640];
@@ -68,6 +70,7 @@ static lv_obj_t *page_osd_create(lv_obj_t *parent, panel_arr_t *arr) {
     snprintf(buf, sizeof(buf), "OSD %s", _lang("Mode"));
     create_btn_group_item(&btn_group_osd_mode, cont, 2, buf, "4x3", "16x9", "", "", ROW_OSD_MODE);
     create_btn_group_item(&btn_group_osd_startup_visibility, cont, 3, _lang("At Startup"), _lang("Show"), _lang("Hide"), _lang("Last"), "", ROW_OSD_STARTUP_VISIBILITY);
+    create_btn_group_item(&btn_group_osd_hdmi, cont, 3, "On HDMI In", _lang("All"), _lang("Basic"), _lang("Off"), "", ROW_OSD_HDMI);
     snprintf(buf, sizeof(buf), "< %s", _lang("Back"));
     create_label_item(cont, buf, 1, ROW_BACK, 1);
 
@@ -91,6 +94,7 @@ static lv_obj_t *page_osd_create(lv_obj_t *parent, panel_arr_t *arr) {
     btn_group_set_sel(&btn_group_osd_orbit, g_setting.osd.orbit);
     btn_group_set_sel(&btn_group_osd_mode, g_setting.osd.embedded_mode);
     btn_group_set_sel(&btn_group_osd_startup_visibility, g_setting.osd.startup_visibility);
+    btn_group_set_sel(&btn_group_osd_hdmi, g_setting.osd.hdmi);
 
     // Set OSD orbit
     lvgl_screen_orbit(g_setting.osd.orbit > 0);
@@ -131,6 +135,14 @@ static void on_click(uint8_t key, int sel) {
         btn_group_toggle_sel(&btn_group_osd_startup_visibility);
         g_setting.osd.startup_visibility = btn_group_get_sel(&btn_group_osd_startup_visibility);
         ini_putl("osd", "startup_visibility", g_setting.osd.startup_visibility, SETTING_INI);
+        break;
+
+    case ROW_OSD_HDMI:
+        // Basic keeps battery, clock, fan, temperatures and DVR; it drops the
+        // receiver elements (channel, link quality, antennas, latency).
+        btn_group_toggle_sel(&btn_group_osd_hdmi);
+        g_setting.osd.hdmi = btn_group_get_sel(&btn_group_osd_hdmi);
+        ini_putl("osd", "hdmi", g_setting.osd.hdmi, SETTING_INI);
         break;
 
     case ROW_OSD_MODE:
