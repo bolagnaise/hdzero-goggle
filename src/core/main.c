@@ -1,3 +1,4 @@
+// Licensing: this firmware as built and distributed is GPL-3.0-or-later; upstream HDZero code in this file stays MIT. See LICENSING.md.
 #include <fcntl.h>
 #include <pthread.h>
 #include <stdio.h>

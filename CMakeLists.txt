@@ -1,3 +1,4 @@
+# Licensing: this firmware as built and distributed is GPL-3.0-or-later; upstream HDZero code stays MIT. See LICENSING.md.
 cmake_minimum_required(VERSION 3.10)
 
 project(HDZGOGGLE VERSION 1.1)

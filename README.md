@@ -1,5 +1,7 @@
 # HDZero Goggles Custom Firmware
 
+**Licence: GPL-3.0-or-later** for this firmware as a whole (the HDZero base code stays MIT). See [LICENSING.md](LICENSING.md).
+
 Custom firmware for the HDZero Goggles, Goggles 2 and BoxPro, built from the open-source HDZero goggle project (MIT licence).
 
 ## Licence

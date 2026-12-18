@@ -1,5 +1,6 @@
 #!/bin/bash
 set -e
+# Licensing: the firmware this script packages is GPL-3.0-or-later; upstream HDZero code stays MIT. See LICENSING.md.
 
 function make_img_md5() {
     md5sum $1 | awk '{print $1}' > $1.md5

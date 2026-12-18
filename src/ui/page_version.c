@@ -742,6 +742,9 @@ static lv_obj_t *page_version_create(lv_obj_t *parent, panel_arr_t *arr) {
     snprintf(buf, sizeof(buf), "< %s", _lang("Back"));
     create_label_item(cont, buf, 1, ROW_BACK, 1);
 
+    // Licence notice (not selectable: below the last menu row).
+    create_label_item(cont, "Free software: GPL-3.0-or-later (HDZero base code: MIT). Source: github.com/bolagnaise/hdzero-goggle", 1, ROW_COUNT, 4);
+
     snprintf(buf, sizeof(buf), "%s.\n%s.",
              _lang("Goggle update completed successfully"),
              _lang("Please repower goggle now"));
