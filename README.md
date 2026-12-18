@@ -16,6 +16,11 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/bolagnaise/hdzero-goggle/releases/latest"><img src="https://img.shields.io/github/v/release/bolagnaise/hdzero-goggle?style=for-the-badge&label=Download&color=2ea043" alt="Download the latest release"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/bolagnaise/hdzero-goggle/releases/latest"><b>Download</b></a> ·
   <a href="#features"><b>Features</b></a> ·
   <a href="#see-it"><b>Screenshots</b></a> ·
   <a href="#install"><b>Install</b></a> ·
@@ -244,11 +249,16 @@ on the hotspot) in your phone's browser, and the SD card can stay where it is.
 
 ### 1. Get the firmware
 
-Every push to the `custom-fw` branch builds the firmware in GitHub Actions.
-Open the [Actions tab](../../actions), pick the latest green
-**Build Google2 Firmware** run (or Google / BoxPro for the others), and
-download the `HDZERO_GOGGLE2-…-9.6.0-<commit>.bin` artifact from the bottom of
-the page. You need to be signed in to GitHub to download artifacts.
+**[Download the latest release](https://github.com/bolagnaise/hdzero-goggle/releases/latest)** and pick the file for your goggles:
+
+- Goggles 2: `HDZERO_GOGGLE2-….bin`
+- Original Goggles: `HDZERO_GOGGLE-….bin`
+- BoxPro: `HDZERO_BOXPRO-….bin`
+
+Want the newest untested build? Every push to `custom-fw` also builds in
+[GitHub Actions](../../actions): open the latest green **Build Google2
+Firmware** run (or Google / BoxPro) and download the `.bin` artifact from the
+bottom of the page (you need to be signed in to GitHub).
 
 ### 2. Coming from a closed or paywalled build? Reset first.
 
