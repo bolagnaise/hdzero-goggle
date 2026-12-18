@@ -112,7 +112,9 @@ void wifi_saved_load(void) {
 
     // First boot with this firmware: keep the network that was set before.
     // An empty list the user emptied by forgetting networks stays empty.
-    if (count < 0 && g_setting.wifi.ssid[WIFI_MODE_STA][0])
+    // The factory placeholder ("MySSID") is not a real network.
+    if (count < 0 && g_setting.wifi.ssid[WIFI_MODE_STA][0] &&
+        strcmp(g_setting.wifi.ssid[WIFI_MODE_STA], g_setting_defaults.wifi.ssid[WIFI_MODE_STA]) != 0)
         wifi_saved_remember(g_setting.wifi.ssid[WIFI_MODE_STA], g_setting.wifi.passwd[WIFI_MODE_STA], WIFI_SEC_AUTO);
 }
 
@@ -207,6 +209,16 @@ void wifi_write_wpa_conf(FILE *fp) {
         if (sec == WIFI_SEC_AUTO)
             sec = n->passwd[0] ? WIFI_SEC_WPA : WIFI_SEC_OPEN;
 
+        // wpa_supplicant rejects the whole file over one bad key, so a
+        // network whose key it would refuse is left out instead.
+        const size_t plen = strlen(n->passwd);
+        if (sec == WIFI_SEC_WEP && plen != 5 && plen != 13 && !is_hex_string(n->passwd, 10) &&
+            !is_hex_string(n->passwd, 26))
+            continue;
+        if (sec != WIFI_SEC_OPEN && sec != WIFI_SEC_WEP && (plen < 8 || plen > 64 ||
+                                                            (plen == 64 && !is_hex_string(n->passwd, 64))))
+            continue;
+
         hex_encode(n->ssid, hex, sizeof(hex));
         fprintf(fp, "network={\n");
         fprintf(fp, "\tssid=%s\n", hex); // unquoted = hex: any characters work
@@ -229,7 +241,10 @@ void wifi_write_wpa_conf(FILE *fp) {
             // is not listed: an older wpa_supplicant without it would
             // reject the whole file.
             fprintf(fp, "\tkey_mgmt=WPA-PSK\n\tpsk=");
-            write_quoted(fp, n->passwd);
+            if (plen == 64)
+                fprintf(fp, "%s", n->passwd); // raw 256-bit key in hex
+            else
+                write_quoted(fp, n->passwd);
             fprintf(fp, "\n");
             break;
         }
@@ -260,17 +275,21 @@ static int scan_count = 0;
 static bool scan_started_radio = false;  // guarded by scan_lock
 static bool scan_release_pending = false; // release asked while a scan ran
 
-static void radio_down_if_unused(void);
+static void radio_down_if_unused(bool wait);
 
 static void scan_finish(wifi_scan_state_t state, const char *error) {
     pthread_mutex_lock(&scan_lock);
-    scan_state = state;
-    scan_err = error ? error : "";
     bool release = scan_release_pending;
     scan_release_pending = false;
     pthread_mutex_unlock(&scan_lock);
+    // The picker closed while this scan ran. Take the radio down before the
+    // scan counts as finished, so a deferred Apply starts after it.
     if (release)
-        radio_down_if_unused(); // the picker closed while this scan ran
+        radio_down_if_unused(true);
+    pthread_mutex_lock(&scan_lock);
+    scan_state = state;
+    scan_err = error ? error : "";
+    pthread_mutex_unlock(&scan_lock);
 }
 
 static wifi_security_t security_from_flags(const char *flags) {
@@ -368,7 +387,7 @@ static void *scan_thread(void *arg) {
     return NULL;
 }
 
-static void radio_down_if_unused(void) {}
+static void radio_down_if_unused(bool wait) { (void)wait; }
 void wifi_scan_release(void) {}
 
 #else
@@ -482,14 +501,14 @@ static void *scan_thread(void *arg) {
     return NULL;
 }
 
-static void radio_down_if_unused(void) {
+static void radio_down_if_unused(bool wait) {
     pthread_mutex_lock(&scan_lock);
     bool started = scan_started_radio;
     scan_started_radio = false;
     pthread_mutex_unlock(&scan_lock);
     if (started && !g_setting.wifi.enable) {
         // Same teardown as turning Wi-Fi off; it sleeps, so run it detached.
-        system_exec(WIFI_OFF " > /dev/null 2>&1 &");
+        system_exec(wait ? WIFI_OFF " > /dev/null 2>&1" : WIFI_OFF " > /dev/null 2>&1 &");
     }
 }
 
@@ -503,7 +522,7 @@ void wifi_scan_release(void) {
         return;
     }
     pthread_mutex_unlock(&scan_lock);
-    radio_down_if_unused();
+    radio_down_if_unused(false);
 }
 
 #endif

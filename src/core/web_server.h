@@ -21,15 +21,28 @@ extern "C" {
  *                               the phone browser without converting them
  *    POST /api/clip/star|unstar|delete   name=<clip file>
  *    GET  /api/settings, POST /api/settings  key=value
+ *    POST /api/login            pin=<6 digits>; sets the hdz_auth cookie
  *
- *  Runs at low priority with a few connections at most, and never touches a
- *  clip that is still being recorded. Turn it off with [wifi] web_app=0 in
- *  setting.ini.
+ *  Everything but the page itself, its static files and /api/login needs
+ *  the hdz_auth cookie, which the phone gets by entering the PIN shown on the
+ *  goggles' Wi-Fi page (stored in setting.ini [web] pin/token; delete both
+ *  to make a new PIN and sign every phone out). POSTs must carry
+ *  "X-HDZ: 1" and come from the page's own origin, so other web pages can't
+ *  make changes through the phone's browser.
+ *
+ *  Runs at low priority with a few connections at most, never touches a
+ *  clip that is still being recorded, and slows transfers to 2 MB/s while
+ *  recording so the recorder keeps the SD card. Turn it off with
+ *  [wifi] web_app=0 in setting.ini.
  */
 
 // Start the server thread (once, at boot). It listens on port 80
 // (8080 in the emulator); without Wi-Fi there is no interface to reach it.
 void web_server_start(void);
+
+// The 6-digit PIN a phone enters once to use the web app ("" if the web app
+// is off). Shown on the Wi-Fi page.
+const char *web_server_pin(void);
 
 #ifdef __cplusplus
 }

@@ -110,10 +110,18 @@ With Wi-Fi on (Settings > Wi-Fi Module), open `http://<goggle address>/`
 in a phone browser to browse, play, download, star and delete DVR clips and
 change the Record Options, without taking the SD card out. `.ts` clips play
 in the browser through an HLS playlist of the original file (natively on
-Safari; other browsers fetch hls.js from the internet once), so nothing is
-converted on the goggles. Clips still being recorded are left alone, and the
-server runs at low priority. Turn it off with `web_app=0` under `[wifi]` in
-`setting.ini`. In the emulator it listens on port 8080.
+Safari and newer Chrome; other browsers use the bundled hls.js), so nothing
+is converted on the goggles. Clips still being recorded are left alone,
+transfers slow to 2 MB/s while recording so the recorder keeps the SD card,
+and the server runs at low priority.
+
+The first time, the phone asks for the 6-digit PIN shown on the Wi-Fi page
+next to the address, then stays signed in. Five wrong PINs lock it for a
+minute. To make a new PIN and sign every phone out, delete `pin` and
+`token` under `[web]` in `setting.ini`. The default hotspot password is
+public, so changing it is still a good idea. Turn the web app off with
+`web_app=0` under `[wifi]` in `setting.ini`. In the emulator it listens on
+port 8080.
 
 ## Wi-Fi
 

@@ -53,11 +53,13 @@
 #include "core/web_settings.h"
 #include "platform/paths.h"
 #include "record/record_definitions.h"
+#include "ui/page_common.h"
 #include "util/sdcard.h"
 
 #if defined(_WIN32)
 // The Windows emulator has no BSD sockets; the web app is device-only there.
 void web_server_start(void) {}
+const char *web_server_pin(void) { return ""; }
 #else
 
 #ifdef EMULATOR_BUILD
@@ -74,6 +76,12 @@ void web_server_start(void) {}
 #define WEB_HLS_SEGMENT_S 4     // target length of one HLS segment
 #define WEB_NAME_MAX 128
 #define TS_PACKET 188
+#define WEB_PIN_LEN 6
+#define WEB_TOKEN_HEX 32           // 128-bit session cookie
+#define WEB_LOGIN_MAX_FAILS 5      // wrong PINs in a row before a lockout
+#define WEB_LOGIN_LOCK_S 60
+#define WEB_RECORDING_RATE (2 << 20) // bytes/s for all transfers while recording
+#define WEB_COOKIE "hdz_auth"
 
 #ifndef MSG_NOSIGNAL
 #define MSG_NOSIGNAL 0 // macOS: SO_NOSIGPIPE is set on each socket instead
@@ -81,6 +89,107 @@ void web_server_start(void) {}
 
 static atomic_int web_clients = 0;
 static __thread bool head_only; // HEAD request: headers, no body
+
+/* ------------------------------------------------------------------ */
+/* PIN and session cookie                                              */
+/* ------------------------------------------------------------------ */
+
+static pthread_once_t cred_once = PTHREAD_ONCE_INIT;
+static char web_pin[WEB_PIN_LEN + 1];
+static char web_token[WEB_TOKEN_HEX + 1];
+static pthread_mutex_t login_lock = PTHREAD_MUTEX_INITIALIZER;
+static int login_fails = 0;
+static time_t login_locked_until = 0;
+
+static void random_bytes(uint8_t *out, size_t n) {
+    size_t got = 0;
+    int fd = open("/dev/urandom", O_RDONLY);
+    if (fd >= 0) {
+        while (got < n) {
+            ssize_t r = read(fd, out + got, n - got);
+            if (r <= 0)
+                break;
+            got += (size_t)r;
+        }
+        close(fd);
+    }
+    if (got < n) {
+        srand((unsigned)time(NULL) ^ (unsigned)getpid());
+        for (; got < n; got++)
+            out[got] = (uint8_t)rand();
+    }
+}
+
+static bool all_chars(const char *s, size_t len, const char *allowed) {
+    return strlen(s) == len && strspn(s, allowed) == len;
+}
+
+static void load_credentials(void) {
+    ini_gets("web", "pin", "", web_pin, sizeof(web_pin), SETTING_INI);
+    ini_gets("web", "token", "", web_token, sizeof(web_token), SETTING_INI);
+    if (!all_chars(web_pin, WEB_PIN_LEN, "0123456789")) {
+        uint8_t r[WEB_PIN_LEN];
+        random_bytes(r, sizeof(r));
+        for (int i = 0; i < WEB_PIN_LEN; i++)
+            web_pin[i] = (char)('0' + r[i] % 10);
+        web_pin[WEB_PIN_LEN] = 0;
+        ini_puts("web", "pin", web_pin, SETTING_INI);
+        web_token[0] = 0; // a new PIN signs every phone out
+    }
+    if (!all_chars(web_token, WEB_TOKEN_HEX, "0123456789abcdef")) {
+        uint8_t r[WEB_TOKEN_HEX / 2];
+        random_bytes(r, sizeof(r));
+        for (size_t i = 0; i < sizeof(r); i++)
+            snprintf(web_token + 2 * i, 3, "%02x", r[i]);
+        ini_puts("web", "token", web_token, SETTING_INI);
+    }
+}
+
+const char *web_server_pin(void) {
+    if (!settings_get_bool("wifi", "web_app", true))
+        return "";
+    pthread_once(&cred_once, load_credentials);
+    return web_pin;
+}
+
+// Compare without an early exit, so timing doesn't leak the secret.
+static bool secret_equal(const char *a, const char *b, size_t len) {
+    if (strlen(a) != len || strlen(b) != len)
+        return false;
+    unsigned char diff = 0;
+    for (size_t i = 0; i < len; i++)
+        diff |= (unsigned char)(a[i] ^ b[i]);
+    return diff == 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Sharing the SD card with the recorder                               */
+/* ------------------------------------------------------------------ */
+
+static pthread_mutex_t pace_lock = PTHREAD_MUTEX_INITIALIZER;
+static double pace_next = 0;
+
+static double mono_now(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec + ts.tv_nsec / 1e9;
+}
+
+// While recording, keep all transfers together under WEB_RECORDING_RATE
+// so the recorder's writes keep the SD card.
+static void pace_transfer(size_t bytes) {
+    if (!atomic_load(&dvr_is_recording))
+        return;
+    pthread_mutex_lock(&pace_lock);
+    double now = mono_now();
+    if (pace_next < now)
+        pace_next = now;
+    double wait = pace_next - now;
+    pace_next += (double)bytes / WEB_RECORDING_RATE;
+    pthread_mutex_unlock(&pace_lock);
+    if (wait > 0)
+        usleep((useconds_t)(wait * 1e6));
+}
 
 /* ------------------------------------------------------------------ */
 /* Small growable text buffer                                          */
@@ -321,7 +430,9 @@ static bool clip_is_recording(const struct stat *st) {
 static bool send_file_range(int sock, int fd, off_t start, off_t count) {
 #if defined(__linux__)
     while (count > 0) {
-        size_t chunk = count > (1 << 20) ? (1 << 20) : (size_t)count;
+        const size_t max = atomic_load(&dvr_is_recording) ? (64 << 10) : (1 << 20);
+        size_t chunk = count > (off_t)max ? max : (size_t)count;
+        pace_transfer(chunk);
         ssize_t n = sendfile(sock, fd, &start, chunk);
         if (n < 0 && errno == EINTR)
             continue;
@@ -336,7 +447,9 @@ static bool send_file_range(int sock, int fd, off_t start, off_t count) {
     if (lseek(fd, start, SEEK_SET) < 0)
         return false;
     while (count > 0) {
-        ssize_t n = read(fd, block, count > (off_t)sizeof(block) ? sizeof(block) : (size_t)count);
+        size_t want = count > (off_t)sizeof(block) ? sizeof(block) : (size_t)count;
+        pace_transfer(want);
+        ssize_t n = read(fd, block, want);
         if (n <= 0 || !send_all(sock, block, (size_t)n))
             return false;
         count -= n;
@@ -719,7 +832,8 @@ static void api_clip_star(int sock, const char *form, bool star) {
     send_ok(sock);
 }
 
-// Delete <label>.* like the goggles' playback page does.
+// Delete a clip and the files that belong to it (thumbnail, star markers,
+// OSD and subtitles): exact names only, so "a.ts" never takes "a.b.ts".
 static void api_clip_delete(int sock, const char *form) {
     char dir[256], name[WEB_NAME_MAX] = "";
     struct stat st;
@@ -728,24 +842,25 @@ static void api_clip_delete(int sock, const char *form) {
     if (!clip_for_change(sock, name, dir, &st))
         return;
 
-    char prefix[WEB_NAME_MAX];
-    snprintf(prefix, sizeof(prefix), "%.*s.", (int)(strrchr(name, '.') - name), name);
-    size_t plen = strlen(prefix);
-
-    DIR *d = opendir(dir);
-    if (!d) {
-        send_error(sock, 500, "Internal Server Error", "no DVR folder");
+    char label[WEB_NAME_MAX];
+    snprintf(label, sizeof(label), "%.*s", (int)(strrchr(name, '.') - name), name);
+    char path[512];
+    snprintf(path, sizeof(path), "%s%s", dir, name);
+    if (unlink(path) != 0) {
+        send_error(sock, 500, "Internal Server Error", "delete failed");
         return;
     }
-    struct dirent *e;
-    while ((e = readdir(d))) {
-        if (strncmp(e->d_name, prefix, plen) == 0) {
-            char path[512];
-            snprintf(path, sizeof(path), "%s%s", dir, e->d_name);
+    snprintf(path, sizeof(path), "%s%s" REC_starSUFFIX, dir, name);
+    unlink(path);
+    // Thumbnail, OSD and subtitles are named by label: keep them if a clip
+    // with the same label in the other format is still there.
+    if (!sibling_exists(dir, label, REC_packTS) && !sibling_exists(dir, label, REC_packMP4)) {
+        static const char *const sibling_ext[] = {REC_packJPG, REC_osdFileTYPE, REC_srtFileTYPE};
+        for (size_t i = 0; i < sizeof(sibling_ext) / sizeof(sibling_ext[0]); i++) {
+            snprintf(path, sizeof(path), "%s%s.%s", dir, label, sibling_ext[i]);
             unlink(path);
         }
     }
-    closedir(d);
 
     pthread_mutex_lock(&lvgl_mutex);
     sdcard_update_free_size(); // status bar free space
@@ -800,8 +915,34 @@ typedef struct {
     char path[WEB_REQ_MAX];
     char query[WEB_REQ_MAX];
     char range[96];
+    char origin[128];
+    char host[128];
+    char token[WEB_TOKEN_HEX + 1]; // hdz_auth cookie
+    bool xhdz;                     // "X-HDZ: 1" header (POSTs from the app)
     long content_length;
 } request_t;
+
+// Copy a header value (after "Name:") up to the end of its line.
+static void header_value(const char *v, char *out, size_t size) {
+    while (*v == ' ' || *v == '\t')
+        v++;
+    snprintf(out, size, "%.*s", (int)strcspn(v, "\r\n"), v);
+}
+
+static void cookie_token(const char *v, char *out, size_t size) {
+    out[0] = 0;
+    const size_t klen = strlen(WEB_COOKIE "=");
+    for (const char *p = v; *p && *p != '\r' && *p != '\n';) {
+        while (*p == ' ' || *p == ';')
+            p++;
+        if (strncmp(p, WEB_COOKIE "=", klen) == 0) {
+            p += klen;
+            snprintf(out, size, "%.*s", (int)strcspn(p, "; \r\n"), p);
+            return;
+        }
+        p += strcspn(p, ";\r\n");
+    }
+}
 
 // Read headers (and any bytes of the body that came with them).
 static bool read_request(int sock, request_t *req, char *body, size_t body_size) {
@@ -836,15 +977,24 @@ static bool read_request(int sock, request_t *req, char *body, size_t body_size)
     snprintf(req->path, sizeof(req->path), "%s", target);
     url_decode(req->path);
 
-    req->range[0] = 0;
+    req->range[0] = req->origin[0] = req->host[0] = req->token[0] = 0;
+    req->xhdz = false;
     req->content_length = 0;
     for (char *line = strstr(raw, "\r\n"); line; line = strstr(line, "\r\n")) {
         line += 2;
         if (strncasecmp(line, "Range:", 6) == 0) {
-            const char *v = line + 6;
-            while (*v == ' ')
-                v++;
-            snprintf(req->range, sizeof(req->range), "%.*s", (int)strcspn(v, "\r\n"), v);
+            header_value(line + 6, req->range, sizeof(req->range));
+        } else if (strncasecmp(line, "Origin:", 7) == 0) {
+            header_value(line + 7, req->origin, sizeof(req->origin));
+        } else if (strncasecmp(line, "Host:", 5) == 0) {
+            header_value(line + 5, req->host, sizeof(req->host));
+        } else if (strncasecmp(line, "Cookie:", 7) == 0) {
+            if (!req->token[0])
+                cookie_token(line + 7, req->token, sizeof(req->token));
+        } else if (strncasecmp(line, "X-HDZ:", 6) == 0) {
+            char v[8];
+            header_value(line + 6, v, sizeof(v));
+            req->xhdz = strcmp(v, "1") == 0;
         } else if (strncasecmp(line, "Content-Length:", 15) == 0) {
             req->content_length = atol(line + 15);
         }
@@ -867,6 +1017,50 @@ static bool read_request(int sock, request_t *req, char *body, size_t body_size)
     return true;
 }
 
+static void api_login(int sock, const char *form) {
+    char pin[16] = "";
+    form_get(form, "pin", pin, sizeof(pin));
+    time_t now = time(NULL);
+
+    pthread_mutex_lock(&login_lock);
+    if (now < login_locked_until) {
+        pthread_mutex_unlock(&login_lock);
+        send_error(sock, 429, "Too Many Requests", "too many tries, wait a minute");
+        return;
+    }
+    bool ok = secret_equal(pin, web_pin, WEB_PIN_LEN);
+    if (ok) {
+        login_fails = 0;
+    } else if (++login_fails >= WEB_LOGIN_MAX_FAILS) {
+        login_fails = 0;
+        login_locked_until = now + WEB_LOGIN_LOCK_S;
+    }
+    pthread_mutex_unlock(&login_lock);
+
+    if (!ok) {
+        send_error(sock, 403, "Forbidden", "wrong PIN");
+        return;
+    }
+    char cookie[160];
+    snprintf(cookie, sizeof(cookie),
+             "Set-Cookie: " WEB_COOKIE "=%s; Path=/; Max-Age=31536000; HttpOnly; SameSite=Strict\r\n",
+             web_token);
+    send_response(sock, 200, "OK", "application/json", "{\"ok\":true}", 11, cookie);
+}
+
+// A POST must come from the app itself: the custom header can't be sent
+// cross-origin without a CORS preflight (which is never answered), and a
+// browser's Origin, when sent, must name this host.
+static bool post_is_same_origin(const request_t *req) {
+    if (!req->xhdz)
+        return false;
+    if (!req->origin[0])
+        return true;
+    char expect[160];
+    snprintf(expect, sizeof(expect), "http://%s", req->host);
+    return req->host[0] && strcasecmp(req->origin, expect) == 0;
+}
+
 static void handle_request(int sock) {
     static __thread request_t req;
     char body[WEB_BODY_MAX];
@@ -877,12 +1071,25 @@ static void handle_request(int sock) {
     head_only = strcmp(req.method, "HEAD") == 0;
     const bool get = strcmp(req.method, "GET") == 0 || head_only;
     const bool post = strcmp(req.method, "POST") == 0;
-    // POST forms may come in the body or the query string.
-    const char *form = body[0] ? body : req.query;
+    const char *form = body; // changes are taken from POST bodies only
     const char *p = req.path;
     char path[512], dir[256];
 
-    if (get && (strcmp(p, "/") == 0 || strcmp(p, "/index.html") == 0)) {
+    if (post && !post_is_same_origin(&req)) {
+        send_error(sock, 403, "Forbidden", "cross-origin request");
+        return;
+    }
+    const bool is_public = (get && (strcmp(p, "/") == 0 || strcmp(p, "/index.html") == 0 ||
+                                    strncmp(p, "/static/", 8) == 0)) ||
+                           (post && strcmp(p, "/api/login") == 0);
+    if (!is_public && !secret_equal(req.token, web_token, WEB_TOKEN_HEX)) {
+        send_error(sock, 401, "Unauthorized", "pin");
+        return;
+    }
+
+    if (post && strcmp(p, "/api/login") == 0) {
+        api_login(sock, form);
+    } else if (get && (strcmp(p, "/") == 0 || strcmp(p, "/index.html") == 0)) {
         web_dir(dir, sizeof(dir));
         snprintf(path, sizeof(path), "%sindex.html", dir);
         serve_file(sock, path, "index.html", NULL, false, false);
@@ -1025,6 +1232,7 @@ void web_server_start(void) {
         LOGI("web: phone web app off ([wifi] web_app=0)");
         return;
     }
+    pthread_once(&cred_once, load_credentials);
     pthread_t tid;
     if (pthread_create(&tid, NULL, server_thread, NULL) == 0)
         pthread_detach(tid);

@@ -29,6 +29,7 @@
 #include "ui/ui_keyboard.h"
 #include "ui/ui_style.h"
 #include "ui/ui_wifi_picker.h"
+#include "core/web_server.h"
 #include "util/filesystem.h"
 #include "util/strings.h"
 #include "util/system.h"
@@ -471,7 +472,8 @@ static void page_wifi_update_page_1_notes() {
 
     static char buf[1024];
     const char *shown = address ? address : page_wifi.page_2.ip_addr.text;
-    snprintf(buf, sizeof(buf), "%s:\n    %s,%s.\n%s:\n    1. %s.\n    2. %s:\n        rtsp://%s:8554/hdzero\n%s:\n    http://%s/\n",
+    const char *pin = web_server_pin();
+    snprintf(buf, sizeof(buf), "%s:\n    %s,%s.\n%s:\n    1. %s.\n    2. %s:\n        rtsp://%s:8554/hdzero\n%s:\n    http://%s/%s%s\n",
              _lang("Password Requirements"),
              _lang("Minimum 8 characters"),
              _lang("maximum 64 characters"),
@@ -480,7 +482,7 @@ static void page_wifi_update_page_1_notes() {
              _lang("Use VLC Player to open a Network Stream"),
              shown,
              _lang("DVR clips and settings in a phone browser"),
-             shown);
+             shown, pin[0] ? "   PIN " : "", pin);
     lv_label_set_text(page_wifi.page_1.note, buf);
 }
 
@@ -702,6 +704,13 @@ static void page_wifi_apply_settings_pending_cb(struct _lv_timer_t *timer) {
  * Callback invoked once `Apply Settings` is triggered and confirmed via the menu.
  */
 static void page_wifi_apply_settings_timer_cb(struct _lv_timer_t *timer) {
+    // A picker scan may be bringing the radio up right now: wait for it,
+    // or Wi-Fi would be started twice (scan-only and the applied mode).
+    if (wifi_scan_state() == WIFI_SCAN_RUNNING) {
+        page_wifi_apply_settings_timer = lv_timer_create(page_wifi_apply_settings_timer_cb, 250, NULL);
+        lv_timer_set_repeat_count(page_wifi_apply_settings_timer, 1);
+        return;
+    }
     page_wifi_update_settings();
     page_wifi_dirty_flag_reset();
     page_wifi_apply_settings_reset();

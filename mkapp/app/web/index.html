@@ -83,6 +83,12 @@ h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var
   opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 20; max-width: 90vw; }
 .toast.show { opacity: 1; }
 .toast.err { background: #5a1f1f; }
+.login { position: fixed; inset: 0; background: var(--bg); z-index: 30; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
+.login[hidden] { display: none; }
+.login p { color: var(--dim); margin: 0; max-width: 320px; }
+.login input { font: inherit; font-size: 28px; letter-spacing: 8px; text-align: center; width: 220px;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
 </style>
 </head>
 <body>
@@ -136,6 +142,13 @@ h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var
   <div class="info" id="p-info"></div>
 </section>
 
+<form class="login" id="login" hidden>
+  <h2>Enter the PIN</h2>
+  <p>Find it on the goggles under Wi-Fi, next to the web app address. This phone stays signed in.</p>
+  <input id="pin" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+  <button class="btn primary" type="submit">Unlock</button>
+</form>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -152,14 +165,34 @@ function toast(msg, err) {
   toast.timer = setTimeout(() => { t.className = "toast"; }, 2600);
 }
 
+// Changes are POSTs with the X-HDZ header; the goggles refuse them otherwise.
 async function api(path, form) {
-  const opts = form ? { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+  const opts = form ? { method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", "X-HDZ": "1" },
     body: new URLSearchParams(form).toString() } : {};
   const r = await fetch(path, opts);
   const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { showLogin(); throw new Error("PIN needed"); }
   if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
   return j;
 }
+
+function showLogin() {
+  if (!$("login").hidden) return;
+  $("login").hidden = false;
+  $("pin").value = "";
+  $("pin").focus();
+}
+$("login").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    await api("/api/login", { pin: $("pin").value.trim() });
+    location.reload();
+  } catch (err) {
+    toast(err.message === "wrong PIN" ? "Wrong PIN" : err.message, true);
+    $("pin").select();
+  }
+});
 
 const fmtSize = (b) => b >= 1 << 30 ? (b / (1 << 30)).toFixed(2) + " GB" : (b / (1 << 20)).toFixed(0) + " MB";
 const fmtTime = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
@@ -293,15 +326,18 @@ function stopVideo() {
 }
 
 // Browsers without native HLS (Chrome on Android, desktop) need hls.js
-// (Apache-2.0). It isn't stored on the goggles, to keep the firmware image
-// small: it loads from the phone's own internet (mobile data or the network
-// the goggles joined). Safari on iPhone/iPad/Mac plays .ts clips natively.
+// (Apache-2.0), which the goggles serve themselves. The jsDelivr copy is only
+// a fallback; both must match the pinned SRI hash. Safari on iPhone/iPad/Mac
+// plays .ts clips natively.
 const HLS_JS = ["/static/hls.light.min.js",
   "https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.light.min.js"];
+const HLS_JS_SRI = "sha384-/BeMujhYypqhHfF/9NoUd/mu4azOqthJxhAorPzxz/v+J/NBslwnsuXAKDjKNGMv";
 function loadScript(src) {
   return new Promise((ok, fail) => {
     const s = document.createElement("script");
     s.src = src;
+    s.integrity = HLS_JS_SRI;
+    s.crossOrigin = "anonymous";
     s.onload = ok;
     s.onerror = () => { s.remove(); fail(); };
     document.head.append(s);
@@ -311,7 +347,7 @@ function loadHlsJs() {
   if (window.Hls) return Promise.resolve();
   if (!hlsLoading) {
     hlsLoading = HLS_JS.reduce((p, src) => p.catch(() => loadScript(src)), Promise.reject())
-      .catch(() => { hlsLoading = null; throw new Error("this browser needs internet once to play .ts clips"); });
+      .catch(() => { hlsLoading = null; throw new Error("could not load the .ts player"); });
   }
   return hlsLoading;
 }

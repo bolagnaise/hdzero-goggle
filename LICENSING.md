@@ -31,6 +31,12 @@ License, version 3 or (at your option) any later version (GPL-3.0-or-later).**
   that project's repository at the tag named in the script, plus our patches
   in `scripts/backpack/` (GPL-3.0-or-later), which forward the radio's CRSF
   telemetry to the goggles.
+- **hls.js 1.7.5** (Apache-2.0, <https://github.com/video-dev/hls.js>):
+  `mkapp/app/web/hls.light.min.js` is the unmodified `dist/hls.light.min.js`
+  from the npm package. The phone web app loads it to play `.ts` clips in
+  browsers without native HLS. Its licence is in
+  `mkapp/app/web/LICENSE-hls.js.txt`; Apache-2.0 code may be combined into a
+  GPL-3.0 work.
 
 ## What this means if you redistribute it
 
