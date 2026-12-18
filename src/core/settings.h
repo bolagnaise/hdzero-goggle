@@ -122,6 +122,7 @@ typedef enum {
 typedef struct {
     bool mode_manual;
     bool screen; // screen recorder: manual start, keeps recording through source and menu changes
+    bool on_arm; // auto-record on arm/disarm (radio telemetry), falling back to the video signal
     bool format_ts;
     setting_record_bitrate_scale_t bitrate_scale;
     bool osd;

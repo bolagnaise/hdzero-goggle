@@ -161,7 +161,9 @@ static lv_obj_t *page_record_create(lv_obj_t *parent, panel_arr_t *arr) {
 
     // Screen: started by hand like Manual, and keeps recording (as new clips)
     // through source changes and while the menu is open.
-    create_btn_group_item(&btn_group_record_mode, cont, 3, _lang("Record Mode"), _lang("Auto"), _lang("Manual"), _lang("Screen"), "", ROW_RECORD_MODE);
+    // Arm: starts on arm and stops on disarm (radio telemetry through the
+    // backpack), and works like Auto when there is no arm telemetry.
+    create_btn_group_item(&btn_group_record_mode, cont, 4, _lang("Record Mode"), _lang("Auto"), _lang("Manual"), _lang("Screen"), _lang("Arm"), ROW_RECORD_MODE);
     create_btn_group_item(&btn_group_format, cont, 2, _lang("Record Format"), "MP4", "TS", "", "", ROW_RECORD_FORMAT);
     create_btn_group_item2(&btn_group_bitrate_scale, cont, BITRATE_BTN_COUNT,
                            _lang("Record Bitrate"), _lang("Normal"), "1/4", "1/2", "1.5x", "2x", " ", ROW_RECORD_BITRATE);
@@ -198,7 +200,10 @@ static lv_obj_t *page_record_create(lv_obj_t *parent, panel_arr_t *arr) {
                          LV_GRID_ALIGN_START, ROW_RECORD_NOTE, 2);
     lv_obj_clear_flag(arr->panel[ROW_RECORD_NOTE], FLAG_SELECTABLE);
 
-    btn_group_set_sel(&btn_group_record_mode, g_setting.record.screen ? 2 : g_setting.record.mode_manual ? 1 : 0);
+    btn_group_set_sel(&btn_group_record_mode, g_setting.record.screen        ? 2
+                                              : g_setting.record.mode_manual ? 1
+                                              : g_setting.record.on_arm      ? 3
+                                                                             : 0);
     btn_group_set_sel(&btn_group_format, g_setting.record.format_ts ? 1 : 0);
     btn_group_set_sel(&btn_group_bitrate_scale, bitrate_setting_to_btn(g_setting.record.bitrate_scale));
     btn_group_set_sel(&btn_group_rate_control, g_setting.record.rc_mode);
@@ -328,10 +333,12 @@ static void page_record_on_click(uint8_t key, int sel) {
     if (sel == ROW_RECORD_MODE) {
         btn_group_toggle_sel(&btn_group_record_mode);
         int const mode = btn_group_get_sel(&btn_group_record_mode);
-        g_setting.record.mode_manual = mode != 0;
+        g_setting.record.mode_manual = mode == 1 || mode == 2;
         g_setting.record.screen = mode == 2;
+        g_setting.record.on_arm = mode == 3;
         settings_put_bool("record", "mode_manual", g_setting.record.mode_manual);
         settings_put_bool("record", "screen", g_setting.record.screen);
+        settings_put_bool("record", "on_arm", g_setting.record.on_arm);
     } else if (sel == ROW_RECORD_FORMAT) {
         btn_group_toggle_sel(&btn_group_format);
         g_setting.record.format_ts = btn_group_get_sel(&btn_group_format);

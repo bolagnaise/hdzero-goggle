@@ -26,6 +26,11 @@ void telemetry_on_crsf(const uint8_t *frame, size_t size);
 // 54km/h 87m"). Returns false, with an empty string, when nothing is fresh.
 bool telemetry_summary(char *out, size_t size);
 
+// Armed state from the CRSF flight mode (Betaflight and others add '*' to
+// the mode name while disarmed): 1 armed, 0 disarmed, -1 unknown (no flight
+// mode telemetry in the last 10 s).
+int telemetry_armed(void);
+
 #ifdef __cplusplus
 }
 #endif

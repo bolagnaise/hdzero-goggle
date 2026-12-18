@@ -2,14 +2,30 @@ SPDX-License-Identifier: GPL-3.0-or-later
 Copyright (c) 2026 bolagnaise. Patch to ExpressLRS Backpack (GPL-3.0).
 
 HDZero goggle backpack: forward the TX's CRSF telemetry (link statistics,
-battery, GPS) to the goggles as MSP_ELRS_BACKPACK_CRSF_TLM, so the goggle
+battery, GPS, flight mode) to the goggles as MSP_ELRS_BACKPACK_CRSF_TLM, so the goggle
 firmware can write per-clip .srt subtitles. Applied by scripts/build_backpack.sh.
 
+diff --git a/src/Vrx_main.cpp b/src/Vrx_main.cpp
+index e992127..dad9ad8 100644
+--- a/src/Vrx_main.cpp
++++ b/src/Vrx_main.cpp
+@@ -270,6 +270,11 @@ void ProcessMSPPacket(mspPacket_t *packet)
+     case CRSF_FRAMETYPE_LINK_STATISTICS:
+       vrxModule.SendLinkTelemetry(packet->payload);
+       break;
++#if defined(HDZERO_BACKPACK)
++    case 0x21: // CRSF_FRAMETYPE_FLIGHT_MODE: armed/disarmed for auto-record
++      vrxModule.SendFlightModeTelemetry(packet->payload);
++      break;
++#endif
+     }
+     break;
+   default:
 diff --git a/src/hdzero.cpp b/src/hdzero.cpp
-index 12802e8..aee972c 100644
+index 12802e8..33f36b5 100644
 --- a/src/hdzero.cpp
 +++ b/src/hdzero.cpp
-@@ -139,3 +139,38 @@ HDZero::SetRTC()
+@@ -139,3 +139,44 @@ HDZero::SetRTC()
  
      msp.sendPacket(&packet, m_port);
  }
@@ -48,11 +64,17 @@ index 12802e8..aee972c 100644
 +{
 +    forwardCrsf((const uint8_t *)packet);
 +}
++
++void
++HDZero::SendFlightModeTelemetry(uint8_t *rawCrsfPacket)
++{
++    forwardCrsf(rawCrsfPacket);
++}
 diff --git a/src/hdzero.h b/src/hdzero.h
-index cf9fee2..407060f 100644
+index cf9fee2..5cf3e46 100644
 --- a/src/hdzero.h
 +++ b/src/hdzero.h
-@@ -26,4 +26,12 @@ public:
+@@ -26,4 +26,13 @@ public:
      void SendHeadTrackingEnableCmd(bool enable);
      void SetOSD(mspPacket_t *packet);
      void SetRTC();
@@ -61,6 +83,7 @@ index cf9fee2..407060f 100644
 +    void SendLinkTelemetry(uint8_t *rawCrsfPacket);
 +    void SendBatteryTelemetry(uint8_t *rawCrsfPacket);
 +    void SendGpsTelemetry(crsf_packet_gps_t *packet);
++    void SendFlightModeTelemetry(uint8_t *rawCrsfPacket);
 +
 +private:
 +    void forwardCrsf(const uint8_t *rawCrsfPacket);

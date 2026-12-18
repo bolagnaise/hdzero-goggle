@@ -10,6 +10,8 @@
 #define CRSF_FRAMETYPE_GPS             0x02
 #define CRSF_FRAMETYPE_BATTERY_SENSOR  0x08
 #define CRSF_FRAMETYPE_LINK_STATISTICS 0x14
+#define CRSF_FRAMETYPE_FLIGHT_MODE     0x21
+#define TLM_ARM_FRESH_MS               10000
 #define TLM_FRESH_MS                   3000
 
 typedef struct {
@@ -27,6 +29,9 @@ typedef struct {
     uint16_t heading_cd;  // degrees * 100
     int32_t alt_m;
     uint8_t sats;
+    // flight mode
+    uint64_t mode_ms;
+    bool armed;
 } telemetry_t;
 
 static telemetry_t tlm;
@@ -84,10 +89,26 @@ void telemetry_on_crsf(const uint8_t *frame, size_t size) {
             tlm.gps_ms = now;
         }
         break;
+    case CRSF_FRAMETYPE_FLIGHT_MODE: {
+        size_t n = strnlen((const char *)p, len);
+        if (n > 0) {
+            tlm.armed = p[n - 1] != '*';
+            tlm.mode_ms = now;
+        }
+        break;
+    }
     default:
         break;
     }
     pthread_mutex_unlock(&tlm_mutex);
+}
+
+int telemetry_armed(void) {
+    uint64_t now = now_ms();
+    pthread_mutex_lock(&tlm_mutex);
+    int armed = (tlm.mode_ms && now - tlm.mode_ms <= TLM_ARM_FRESH_MS) ? tlm.armed : -1;
+    pthread_mutex_unlock(&tlm_mutex);
+    return armed;
 }
 
 static bool fresh(uint64_t at, uint64_t now) {
