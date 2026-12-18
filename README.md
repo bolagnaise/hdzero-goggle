@@ -1,5 +1,13 @@
 # HDZero Goggles Custom Firmware
 
+<p align="center">
+  <a href="docs/showcase/hdzero-custom-fw-showcase.mp4">
+    <img src="docs/showcase/thumbnail.jpg" alt="Feature tour video (4:24)" width="720">
+  </a>
+  <br>
+  <sub><b><a href="docs/showcase/hdzero-custom-fw-showcase.mp4">▶ Watch the feature tour (4:24)</a></b></sub>
+</p>
+
 > **Licence: GPL-3.0-or-later.** Free to use, free to change, free to share.
 > If you ship a build of it, you ship the source too. That's the deal.
 > (The HDZero base code stays MIT. See [Licence](#licence-the-important-bit).)
