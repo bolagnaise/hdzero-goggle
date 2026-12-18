@@ -49,6 +49,13 @@ static lv_obj_t *page_logo_create(lv_obj_t *parent, panel_arr_t *arr) {
     lv_obj_clear_flag(cont, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_add_style(cont, &style_context, LV_PART_MAIN);
 
+    // "FPV Rebels" sits in column 3 and is wider than the stock column, so
+    // widen it to keep the next option's arrow clear of the text
+    static bool widened = false;
+    if (!widened) {
+        col_dsc[3] = col_dsc[3] * 3 / 2;
+        widened = true;
+    }
     lv_obj_set_style_grid_column_dsc_array(cont, col_dsc, 0);
     lv_obj_set_style_grid_row_dsc_array(cont, row_dsc, 0);
 
