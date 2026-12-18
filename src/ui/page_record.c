@@ -14,8 +14,6 @@
 #include "page_common.h"
 #include "ui/ui_style.h"
 
-#define STOP_DELAY_MAX 30
-#define STOP_DELAY_STEP 5
 
 static btn_group_t btn_group_record_mode;
 static btn_group_t btn_group_format;
@@ -58,6 +56,7 @@ static int record_osd_to_btn(void) {
     return RECORD_OSD_OFF;
 }
 
+static bool page_created = false;
 static bool stop_delay_focused = false;
 static bool stop_delay_changed = false;
 static bool vbr_quality_focused = false;
@@ -200,6 +199,15 @@ static lv_obj_t *page_record_create(lv_obj_t *parent, panel_arr_t *arr) {
                          LV_GRID_ALIGN_START, ROW_RECORD_NOTE, 2);
     lv_obj_clear_flag(arr->panel[ROW_RECORD_NOTE], FLAG_SELECTABLE);
 
+    page_created = true;
+    page_record_refresh();
+
+    return page;
+}
+
+void page_record_refresh(void) {
+    if (!page_created)
+        return;
     btn_group_set_sel(&btn_group_record_mode, g_setting.record.screen        ? 2
                                               : g_setting.record.mode_manual ? 1
                                               : g_setting.record.on_arm      ? 3
@@ -215,8 +223,6 @@ static lv_obj_t *page_record_create(lv_obj_t *parent, panel_arr_t *arr) {
     update_stop_delay_label();
 
     update_visibility();
-
-    return page;
 }
 
 static void page_record_exit_stop_delay() {

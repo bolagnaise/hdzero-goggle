@@ -97,6 +97,43 @@ Free as in "here's the source, go nuts".
   subtitles and Record Mode *Arm*. Turn on **Backpack telemetry (ESP-NOW)** on
   your ELRS transmitter to feed it.
 
+### Phone web app
+
+With Wi-Fi on (Settings > Wi-Fi Module), open `http://<goggle address>/`
+(the address shown on the Wi-Fi page, 192.168.2.122 by default in host mode)
+in a phone browser to browse, play, download, star and delete DVR clips and
+change the Record Options, without taking the SD card out. `.ts` clips play
+in the browser through an HLS playlist of the original file (natively on
+Safari and newer Chrome; other browsers use the bundled hls.js), so nothing
+is converted on the goggles. Clips still being recorded are left alone,
+transfers slow to 2 MB/s while recording so the recorder keeps the SD card,
+and the server runs at low priority.
+
+The first time, the phone asks for the 6-digit PIN shown on the Wi-Fi page
+next to the address, then stays signed in. Five wrong PINs lock it for a
+minute. To make a new PIN and sign every phone out, delete `pin` and
+`token` under `[web]` in `setting.ini`. The default hotspot password is
+public, so changing it is still a good idea. Turn the web app off with
+`web_app=0` under `[wifi]` in `setting.ini`. In the emulator it listens on
+port 8080.
+
+### Wi-Fi
+
+- The modes are called **Hotspot** (the goggles make their own network) and
+  **Join Wi-Fi** (the goggles join yours).
+- In Join Wi-Fi mode, clicking SSID opens a list of nearby networks with
+  their signal, plus your saved networks. Pick a saved network to rejoin it
+  without typing the password; pick a new one and only the password is
+  asked for; open networks need nothing. "Hidden network..." lets you type a
+  name. Up to 10 networks are saved (Func click on one, twice, forgets it),
+  and the goggles join whichever saved network is in range.
+- Hotspot uses WPA2-CCMP only (TKIP limited phones to 54 Mbit/s), 802.11n
+  short guard interval, DTIM 1, and keeps phones connected at the edge of
+  range. If the Wi-Fi driver refuses any of that, the old settings are used.
+  Phones that joined before may need to forget the HDZero network once.
+- The Wi-Fi chip (XR819) is 2.4 GHz only, single antenna, 20 MHz channels,
+  so 5 GHz and 40/80 MHz channels are not possible on this hardware.
+
 ### Still cooking
 
 These are in the code and built by CI, but haven't been flown and checked on
@@ -108,6 +145,7 @@ real goggles yet. Report back, and be nice about it.
 - HDMI In image settings.
 - Boot speed-ups round 2 (background tuner/HDMI start).
 - Clock drift correction.
+- Phone web app and the Wi-Fi picker/hotspot tuning.
 
 ---
 

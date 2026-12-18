@@ -1,0 +1,577 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (c) 2026 bolagnaise. Phone web app served by the goggles (src/core/web_server.c). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Goggle DVR</title>
+<style>
+:root {
+  --bg: #101114; --panel: #1a1c21; --line: #2a2d34; --text: #eceef2; --dim: #9096a1;
+  --accent: #ff8a1f; --star: #ffc93c; --danger: #ff5a5a; --ok: #4cd28a;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+header { position: sticky; top: 0; z-index: 5; background: rgba(16,17,20,.94);
+  backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+  padding: calc(env(safe-area-inset-top) + 10px) 14px 0; }
+.top { display: flex; align-items: center; gap: 10px; }
+.top h1 { font-size: 18px; margin: 0; flex: 1; letter-spacing: .3px; }
+.pill { font-size: 12px; color: var(--dim); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 99px; padding: 3px 9px; white-space: nowrap; }
+.pill.rec { color: #fff; background: var(--danger); border-color: var(--danger); animation: blink 1.2s infinite; }
+@keyframes blink { 50% { opacity: .55; } }
+.storage { height: 4px; background: var(--line); border-radius: 2px; margin: 10px 0 0; overflow: hidden; }
+.storage div { height: 100%; background: var(--accent); width: 0; transition: width .4s; }
+nav { display: flex; gap: 4px; margin-top: 8px; }
+nav button { flex: 1; background: none; border: 0; color: var(--dim); font: inherit; font-weight: 600;
+  padding: 10px 0; border-bottom: 2px solid transparent; }
+nav button.on { color: var(--text); border-color: var(--accent); }
+main { padding: 12px 12px calc(env(safe-area-inset-bottom) + 24px); max-width: 900px; margin: 0 auto; }
+.bar { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; }
+.seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px; flex-wrap: wrap; }
+.seg button { background: none; border: 0; color: var(--dim); font: inherit; font-size: 14px;
+  padding: 6px 12px; border-radius: 7px; }
+.seg button.on { background: var(--accent); color: #111; font-weight: 600; }
+.count { margin-left: auto; color: var(--dim); font-size: 13px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  position: relative; cursor: pointer; }
+.thumb { aspect-ratio: 16/9; background: #000 center/cover no-repeat; display: flex;
+  align-items: center; justify-content: center; color: var(--dim); font-size: 12px; }
+.card .meta { padding: 7px 9px 9px; }
+.card .name { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card .sub { font-size: 12px; color: var(--dim); display: flex; gap: 6px; flex-wrap: wrap; }
+.badge { position: absolute; top: 6px; left: 6px; font-size: 11px; font-weight: 700; background: rgba(0,0,0,.65);
+  border-radius: 5px; padding: 1px 6px; text-transform: uppercase; }
+.badge.recb { background: var(--danger); }
+.starbtn { position: absolute; top: 2px; right: 2px; background: none; border: 0; font-size: 22px;
+  color: rgba(255,255,255,.55); padding: 4px 7px; text-shadow: 0 1px 3px #000; }
+.starbtn.on { color: var(--star); }
+.empty { text-align: center; color: var(--dim); padding: 50px 10px; }
+.player { position: fixed; inset: 0; background: var(--bg); z-index: 10; display: none; flex-direction: column;
+  padding-top: env(safe-area-inset-top); overflow-y: auto; }
+.player.open { display: flex; }
+.player .head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
+.player .head h2 { flex: 1; margin: 0; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+video { width: 100%; max-height: 70vh; background: #000; display: block; }
+.actions { display: flex; gap: 8px; padding: 12px; flex-wrap: wrap; }
+.btn { background: var(--panel); border: 1px solid var(--line); color: var(--text); font: inherit; font-size: 14px;
+  border-radius: 10px; padding: 9px 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 600; }
+.btn.danger { color: var(--danger); }
+.btn.star.on { color: var(--star); }
+.markers { padding: 0 12px 4px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.markers span { color: var(--dim); font-size: 13px; }
+.chip { background: none; border: 1px solid var(--star); color: var(--star); border-radius: 99px;
+  padding: 3px 10px; font: inherit; font-size: 13px; }
+.info { padding: 4px 12px 16px; color: var(--dim); font-size: 13px; }
+.note { padding: 10px 12px; margin: 0 12px; border-radius: 10px; background: #2b2410; color: #f3d48a; font-size: 13px; display: none; }
+.settings .row { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+.settings .row label { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 8px; }
+.settings .row label span { color: var(--accent); }
+.settings .row.disabled { opacity: .45; pointer-events: none; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); margin: 6px 2px 10px; }
+.hint { color: var(--dim); font-size: 13px; margin: 14px 2px; }
+.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 20px); transform: translateX(-50%);
+  background: #2c2f36; color: var(--text); padding: 9px 16px; border-radius: 10px; font-size: 14px;
+  opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 20; max-width: 90vw; }
+.toast.show { opacity: 1; }
+.toast.err { background: #5a1f1f; }
+.login { position: fixed; inset: 0; background: var(--bg); z-index: 30; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
+.login[hidden] { display: none; }
+.login p { color: var(--dim); margin: 0; max-width: 320px; }
+.login input { font: inherit; font-size: 28px; letter-spacing: 8px; text-align: center; width: 220px;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Goggle DVR</h1>
+    <span id="rec" class="pill" hidden>REC</span>
+    <span id="space" class="pill">…</span>
+  </div>
+  <div class="storage"><div id="spacebar"></div></div>
+  <nav>
+    <button id="tab-clips" class="on">Clips</button>
+    <button id="tab-settings">Settings</button>
+  </nav>
+</header>
+
+<main id="view-clips">
+  <div class="bar">
+    <div class="seg" id="filter">
+      <button data-f="all" class="on">All</button>
+      <button data-f="hot">★ Starred</button>
+    </div>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>No clips on the SD card yet.</div>
+</main>
+
+<main id="view-settings" class="settings" hidden>
+  <h3 id="settings-group">Record Option</h3>
+  <div id="settings"></div>
+  <p class="hint">Changes are saved on the goggles straight away and show up in the goggle menu too. New recording settings apply from the next clip.</p>
+  <p class="hint" id="fw"></p>
+</main>
+
+<section class="player" id="player">
+  <div class="head">
+    <button class="btn" id="close">‹ Back</button>
+    <h2 id="p-title"></h2>
+  </div>
+  <video id="video" controls playsinline preload="metadata"></video>
+  <div class="note" id="p-note"></div>
+  <div class="markers" id="p-markers"></div>
+  <div class="actions">
+    <a class="btn primary" id="p-dl">Download</a>
+    <a class="btn" id="p-osd">Download OSD</a>
+    <a class="btn" id="p-srt">Download SRT</a>
+    <button class="btn star" id="p-star">☆ Star</button>
+    <button class="btn danger" id="p-del">Delete</button>
+  </div>
+  <div class="info" id="p-info"></div>
+</section>
+
+<form class="login" id="login" hidden>
+  <h2>Enter the PIN</h2>
+  <p>Find it on the goggles under Wi-Fi, next to the web app address. This phone stays signed in.</p>
+  <input id="pin" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+  <button class="btn primary" type="submit">Unlock</button>
+</form>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let clips = [], filter = "all", current = null, hls = null, hlsLoading = null, settingsData = null;
+let playToken = 0; // bumped whenever the player changes clip or stops
+
+function toast(msg, err) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "toast show" + (err ? " err" : "");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => { t.className = "toast"; }, 2600);
+}
+
+// Changes are POSTs with the X-HDZ header; the goggles refuse them otherwise.
+async function api(path, form) {
+  const opts = form ? { method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", "X-HDZ": "1" },
+    body: new URLSearchParams(form).toString() } : {};
+  const r = await fetch(path, opts);
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { showLogin(); throw new Error("PIN needed"); }
+  if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+  return j;
+}
+
+function showLogin() {
+  if (!$("login").hidden) return;
+  $("login").hidden = false;
+  $("pin").value = "";
+  $("pin").focus();
+}
+$("login").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    await api("/api/login", { pin: $("pin").value.trim() });
+    location.reload();
+  } catch (err) {
+    toast(err.message === "wrong PIN" ? "Wrong PIN" : err.message, true);
+    $("pin").select();
+  }
+});
+
+const fmtSize = (b) => b >= 1 << 30 ? (b / (1 << 30)).toFixed(2) + " GB" : (b / (1 << 20)).toFixed(0) + " MB";
+const fmtTime = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+function fmtDate(t) {
+  const d = new Date(t * 1000);
+  return d.toLocaleDateString(undefined, { day: "numeric", month: "short" }) + " " +
+         d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+}
+const media = (name) => "/media/" + encodeURIComponent(name);
+const shown = (c) => c.label.replace(/^hot_/, ""); // the star already says it's a favourite
+
+/* ---------- status ---------- */
+async function loadStatus() {
+  try {
+    const s = await api("/api/status");
+    $("rec").hidden = !s.recording;
+    $("rec").className = "pill rec";
+    if (s.sd) {
+      $("space").textContent = (s.free_mb / 1024).toFixed(1) + " GB free";
+      $("spacebar").style.width = s.total_mb ? (100 * (1 - s.free_mb / s.total_mb)).toFixed(1) + "%" : "0";
+    } else {
+      $("space").textContent = "No SD card";
+      $("spacebar").style.width = "0";
+    }
+    $("fw").textContent = s.version ? "Firmware " + s.version : "";
+    return s;
+  } catch (e) {
+    $("space").textContent = "Offline";
+  }
+}
+
+/* ---------- clips ---------- */
+async function loadClips() {
+  try {
+    const j = await api("/api/clips");
+    // Starred first (like the goggles), then newest first.
+    clips = j.clips.sort((a, b) => (b.hot - a.hot) || (b.mtime - a.mtime));
+    renderClips();
+  } catch (e) {
+    toast("Couldn't load clips: " + e.message, true);
+  }
+}
+
+function renderClips() {
+  const list = clips.filter((c) => filter === "all" || c.hot);
+  const grid = $("grid");
+  grid.textContent = "";
+  $("empty").hidden = list.length > 0;
+  $("empty").textContent = filter === "hot" ? "No starred clips." : "No clips on the SD card yet.";
+  const total = list.reduce((n, c) => n + c.size, 0);
+  $("count").textContent = list.length ? list.length + " clips · " + fmtSize(total) : "";
+  for (const c of list) {
+    const card = document.createElement("div");
+    card.className = "card";
+    const th = document.createElement("div");
+    th.className = "thumb";
+    if (c.thumb) th.style.backgroundImage = "url(\"" + media(c.label + ".jpg") + "\")";
+    else th.textContent = "No preview";
+    const badge = document.createElement("span");
+    badge.className = "badge" + (c.recording ? " recb" : "");
+    badge.textContent = c.recording ? "● rec" : c.type;
+    const star = document.createElement("button");
+    star.className = "starbtn" + (c.hot ? " on" : "");
+    star.textContent = c.hot ? "★" : "☆";
+    star.setAttribute("aria-label", c.hot ? "Unstar" : "Star");
+    star.addEventListener("click", (ev) => { ev.stopPropagation(); toggleStar(c); });
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const name = document.createElement("div");
+    name.className = "name";
+    name.textContent = shown(c);
+    const sub = document.createElement("div");
+    sub.className = "sub";
+    sub.textContent = fmtDate(c.mtime) + " · " + fmtSize(c.size) + (c.markers.length ? " · ★" + c.markers.length : "");
+    meta.append(name, sub);
+    card.append(th, badge, star, meta);
+    card.addEventListener("click", () => openClip(c));
+    grid.append(card);
+  }
+}
+
+async function toggleStar(c) {
+  if (c.recording) return toast("That clip is still recording", true);
+  try {
+    await api(c.hot ? "/api/clip/unstar" : "/api/clip/star", { name: c.name });
+    toast(c.hot ? "Unstarred" : "Starred");
+    const wasOpen = current && current.name === c.name;
+    await loadClips();
+    if (wasOpen) {
+      const label = c.hot ? c.label.replace(/^hot_/, "") : "hot_" + c.label;
+      const n = clips.find((x) => x.label === label);
+      if (n) {
+        // The file was renamed: reload the player from the new name and
+        // carry on from the same place.
+        const v = $("video");
+        const at = v.currentTime, playing = !v.paused;
+        await openClip(n);
+        const resume = () => { v.currentTime = at; if (playing) v.play().catch(() => {}); };
+        if (v.readyState >= 1) resume(); else v.addEventListener("loadedmetadata", resume, { once: true });
+      }
+    }
+  } catch (e) {
+    toast("Couldn't change the star: " + e.message, true);
+  }
+}
+
+/* ---------- player ---------- */
+// The goggles save telemetry as .srt; video elements want WebVTT.
+async function addSubtitles(c) {
+  if (!c.srt) return;
+  try {
+    const r = await fetch(media(c.label + ".srt"));
+    if (!r.ok || current !== c) return;
+    const vtt = "WEBVTT\n\n" + (await r.text()).replace(/\r/g, "")
+      .replace(/(\d\d:\d\d:\d\d),(\d\d\d)/g, "$1.$2");
+    const t = document.createElement("track");
+    t.kind = "subtitles"; t.label = "Telemetry"; t.srclang = "en";
+    t.src = URL.createObjectURL(new Blob([vtt], { type: "text/vtt" }));
+    $("video").append(t);
+  } catch (e) { /* subtitles are optional */ }
+}
+
+function stopVideo() {
+  playToken++;
+  const v = $("video");
+  v.querySelectorAll("track").forEach((t) => { URL.revokeObjectURL(t.src); t.remove(); });
+  if (hls) { hls.destroy(); hls = null; }
+  v.pause();
+  v.removeAttribute("src");
+  v.load();
+}
+
+// Browsers without native HLS (Chrome on Android, desktop) need hls.js
+// (Apache-2.0, full build: the light one can't demux the H.265 that TS
+// recordings use), which the goggles serve themselves. The jsDelivr copy is only
+// a fallback; both must match the pinned SRI hash. Safari on iPhone/iPad/Mac
+// plays .ts clips natively.
+const HLS_JS = ["/static/hls.min.js",
+  "https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js"];
+const HLS_JS_SRI = "sha384-OYXwUsBNRex9vwWB4Qxhv5BJQXmysScivKT6Q/AC3xiCOcczxtUcVMrTZ4DbM7M2";
+function loadScript(src) {
+  return new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.integrity = HLS_JS_SRI;
+    s.crossOrigin = "anonymous";
+    s.onload = ok;
+    s.onerror = () => { s.remove(); fail(); };
+    document.head.append(s);
+  });
+}
+function loadHlsJs() {
+  if (window.Hls) return Promise.resolve();
+  if (!hlsLoading) {
+    hlsLoading = HLS_JS.reduce((p, src) => p.catch(() => loadScript(src)), Promise.reject())
+      .catch(() => { hlsLoading = null; throw new Error("could not load the .ts player"); });
+  }
+  return hlsLoading;
+}
+
+async function playWithHlsJs(url) {
+  const token = playToken;
+  await loadHlsJs();
+  if (token !== playToken) return; // closed or switched clip while loading
+  if (!window.Hls || !Hls.isSupported()) throw new Error("this browser can't play .ts clips");
+  hls = new Hls({ maxBufferLength: 20, enableWorker: true });
+  hls.on(Hls.Events.ERROR, (_, d) => {
+    if (d.details === "bufferAddCodecError")
+      showNote("This browser can't decode this clip (H.265). Try Safari, or download it.");
+    else if (d.fatal) showNote("Playback failed (" + d.details + "). Download the clip instead.");
+  });
+  hls.loadSource(url);
+  hls.attachMedia($("video"));
+}
+
+function showNote(text) {
+  const n = $("p-note");
+  n.textContent = text || "";
+  n.style.display = text ? "block" : "none";
+}
+
+async function openClip(c) {
+  current = c;
+  $("player").classList.add("open");
+  document.body.style.overflow = "hidden";
+  renderPlayerMeta();
+  stopVideo();
+  showNote("");
+  const v = $("video");
+  if (c.recording) {
+    showNote("This clip is still being recorded. Stop recording to play or download it.");
+    return;
+  }
+  if (c.thumb) v.poster = media(c.label + ".jpg"); else v.removeAttribute("poster");
+  addSubtitles(c);
+  if (c.type === "mp4") {
+    v.src = media(c.name);
+    v.onerror = () => showNote("This browser couldn't play the clip. Download it instead.");
+    return;
+  }
+  // .ts clips play as an HLS playlist of byte ranges of the original file.
+  const url = "/hls/" + encodeURIComponent(c.name) + ".m3u8";
+  const native = v.canPlayType("application/vnd.apple.mpegurl");
+  const fallback = () => {
+    v.onerror = null;
+    stopVideo();
+    playWithHlsJs(url).catch((e) => showNote("Can't play here: " + e.message + ". Download the clip instead."));
+  };
+  if (native) {
+    v.onerror = fallback;
+    v.src = url;
+  } else {
+    v.onerror = null;
+    fallback();
+  }
+}
+
+function renderPlayerMeta() {
+  const c = current;
+  $("p-title").textContent = shown(c);
+  const dl = $("p-dl");
+  dl.href = media(c.name) + "?dl=1";
+  dl.setAttribute("download", c.name);
+  dl.style.display = c.recording ? "none" : "";
+  const osd = $("p-osd");
+  osd.style.display = c.osd && !c.recording ? "" : "none";
+  osd.href = media(c.label + ".osd") + "?dl=1";
+  osd.setAttribute("download", c.label + ".osd");
+  const srt = $("p-srt");
+  srt.style.display = c.srt && !c.recording ? "" : "none";
+  srt.href = media(c.label + ".srt") + "?dl=1";
+  srt.setAttribute("download", c.label + ".srt");
+  const star = $("p-star");
+  star.textContent = c.hot ? "★ Starred" : "☆ Star";
+  star.classList.toggle("on", c.hot);
+  $("p-del").style.display = c.recording ? "none" : "";
+  const m = $("p-markers");
+  m.textContent = "";
+  if (c.markers.length) {
+    const label = document.createElement("span");
+    label.textContent = "Star marks:";
+    m.append(label);
+    for (const s of c.markers) {
+      const chip = document.createElement("button");
+      chip.className = "chip";
+      chip.textContent = "★ " + fmtTime(s);
+      chip.addEventListener("click", () => {
+        const v = $("video");
+        v.currentTime = s;
+        v.play().catch(() => {});
+      });
+      m.append(chip);
+    }
+  }
+  $("p-info").textContent = c.name + " · " + fmtSize(c.size) + " · " + fmtDate(c.mtime) +
+    (c.osd ? " · OSD file saved" : "") + (c.srt ? " · telemetry subtitles (CC button)" : "");
+}
+
+function closePlayer() {
+  stopVideo();
+  current = null;
+  $("player").classList.remove("open");
+  document.body.style.overflow = "";
+  if (refreshPending) { refreshPending = false; loadClips(); }
+}
+
+$("close").addEventListener("click", closePlayer);
+$("p-star").addEventListener("click", () => current && toggleStar(current));
+$("p-del").addEventListener("click", async () => {
+  const c = current;
+  if (!c || !confirm("Delete " + shown(c) + " from the SD card? This can't be undone.")) return;
+  try {
+    stopVideo();
+    await api("/api/clip/delete", { name: c.name });
+    toast("Deleted " + shown(c));
+    closePlayer();
+    loadClips();
+    loadStatus();
+  } catch (e) {
+    toast("Couldn't delete: " + e.message, true);
+  }
+});
+
+/* ---------- settings ---------- */
+async function loadSettings() {
+  try {
+    settingsData = await api("/api/settings");
+    renderSettings();
+  } catch (e) {
+    toast("Couldn't load settings: " + e.message, true);
+  }
+}
+
+function settingValue(key) {
+  const s = settingsData.settings.find((x) => x.key === key);
+  return s ? s.value : null;
+}
+
+function renderSettings() {
+  $("settings-group").textContent = settingsData.group;
+  const box = $("settings");
+  box.textContent = "";
+  const vbr = settingValue("rate_control") === 1;
+  for (const s of settingsData.settings) {
+    const row = document.createElement("div");
+    row.className = "row";
+    if ((s.key === "vbr_quality" || s.key === "vbr_max_qp") && !vbr) row.classList.add("disabled");
+    const label = document.createElement("label");
+    label.textContent = s.label;
+    row.append(label);
+    if (s.options) {
+      const seg = document.createElement("div");
+      seg.className = "seg";
+      s.options.forEach((o, i) => {
+        const b = document.createElement("button");
+        b.textContent = o;
+        if (i === s.value) b.className = "on";
+        b.addEventListener("click", () => setSetting(s, i));
+        seg.append(b);
+      });
+      row.append(seg);
+    } else {
+      const val = document.createElement("span");
+      const show = (v) => { val.textContent = s.key === "stop_delay" && v === 0 ? "Off" : v + (s.unit || ""); };
+      show(s.value);
+      label.append(val);
+      const r = document.createElement("input");
+      r.type = "range";
+      r.min = s.min; r.max = s.max; r.step = s.step; r.value = s.value;
+      r.addEventListener("input", () => show(+r.value));
+      r.addEventListener("change", () => setSetting(s, +r.value));
+      row.append(r);
+    }
+    box.append(row);
+  }
+}
+
+async function setSetting(s, value) {
+  if (value === s.value) return;
+  try {
+    settingsData = await api("/api/settings", { key: s.key, value });
+    renderSettings();
+    toast(s.label + " saved");
+  } catch (e) {
+    toast("Couldn't save: " + e.message, true);
+    renderSettings();
+  }
+}
+
+/* ---------- tabs and refresh ---------- */
+function showTab(name) {
+  $("tab-clips").classList.toggle("on", name === "clips");
+  $("tab-settings").classList.toggle("on", name === "settings");
+  $("view-clips").hidden = name !== "clips";
+  $("view-settings").hidden = name !== "settings";
+  if (name === "settings") loadSettings(); else loadClips();
+}
+$("tab-clips").addEventListener("click", () => showTab("clips"));
+$("tab-settings").addEventListener("click", () => showTab("settings"));
+document.querySelectorAll("#filter button").forEach((b) => b.addEventListener("click", () => {
+  filter = b.dataset.f;
+  document.querySelectorAll("#filter button").forEach((x) => x.classList.toggle("on", x === b));
+  renderClips();
+}));
+
+let lastRecording = null, refreshPending = false;
+async function poll() {
+  const s = await loadStatus();
+  // Refresh the list when a recording starts or stops (after the player
+  // closes, if a clip is open).
+  if (s && lastRecording !== null && s.recording !== lastRecording) {
+    if (current) refreshPending = true; else loadClips();
+  }
+  if (s) lastRecording = s.recording;
+}
+loadStatus().then((s) => { if (s) lastRecording = s.recording; });
+loadClips();
+setInterval(() => { if (!document.hidden) poll(); }, 5000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !current) { loadStatus(); loadClips(); } });
+</script>
+</body>
+</html>
