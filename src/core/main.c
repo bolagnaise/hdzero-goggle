@@ -33,6 +33,7 @@ SDL_mutex *global_sdl_mutex;
 #include "core/settings.h"
 #include "core/sleep_mode.h"
 #include "core/thread.h"
+#include "core/time_sync.h"
 #include "platform/paths.h"
 #include "driver/beep.h"
 #include "driver/dm5680.h"
@@ -310,6 +311,7 @@ int main(int argc, char *argv[]) {
     g_bootup_sdcard_state = sdcard_mounted() ? 1 : 0;
     start_running();
     create_threads();
+    time_sync_start();
 
     // 8. Synthetic counter for gif refresh
     gif_cnt = 0;

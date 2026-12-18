@@ -1,4 +1,5 @@
 #include "elrs.h"
+#include "core/time_sync.h"
 
 #include <assert.h>
 #include <errno.h>
@@ -563,7 +564,8 @@ void msp_process_packet() {
             }
             break;
         case MSP_SET_RTC:
-            if (packet.payload_size > 0) {
+            // Wi-Fi time (NTP + automatic time zone) wins over backpack time.
+            if (packet.payload_size > 0 && !time_sync_done()) {
                 struct rtc_date rd;
                 rd.year = packet.payload[0] + 1900;
                 rd.month = packet.payload[1] + 1;
