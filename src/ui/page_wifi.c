@@ -22,11 +22,13 @@
 #include "core/app_state.h"
 #include "core/common.hh"
 #include "core/dvr.h"
+#include "core/wifi_networks.h"
 #include "lang/language.h"
 #include "ui/page_common.h"
 #include "ui/ui_attribute.h"
 #include "ui/ui_keyboard.h"
 #include "ui/ui_style.h"
+#include "ui/ui_wifi_picker.h"
 #include "util/filesystem.h"
 #include "util/strings.h"
 #include "util/system.h"
@@ -131,6 +133,17 @@ static page_options_t page_wifi = {0};
 static lv_timer_t *page_wifi_apply_settings_timer = NULL;
 static lv_timer_t *page_wifi_apply_settings_pending_timer = NULL;
 static bool page_wifi_bootup_pending = true;
+// Security of the network picked from the scan list, until it is applied.
+static wifi_security_t pending_security = WIFI_SEC_AUTO;
+
+// Applied in both Wi-Fi modes: larger socket send buffers so bursts of
+// stream packets queue instead of being dropped.
+#define WIFI_STREAM_TUNING                                                    \
+    "echo 1048576 > /proc/sys/net/core/wmem_max 2>/dev/null\n"              \
+    "echo 262144 > /proc/sys/net/core/wmem_default 2>/dev/null\n"           \
+    "echo 1048576 > /proc/sys/net/core/rmem_max 2>/dev/null\n"
+
+#define WIFI_AP_CFG_BASIC "/tmp/hostapd_basic.conf"
 
 /**
  * Refresh WiFi service configuration parameters.
@@ -140,7 +153,7 @@ static void page_wifi_update_services() {
 
     if (!page_wifi_bootup_pending) {
         /**
-         *  Host <-> Client switching
+         *  Hotspot <-> Join Wi-Fi switching
          *  must wipe previous settings.
          */
         unlink(WIFI_AP_ON);
@@ -162,8 +175,13 @@ static void page_wifi_update_services() {
         fprintf(fp, " netmask ");
         str_write_shell_arg(fp, g_setting.wifi.netmask);
         fprintf(fp, " up\n");
-        fprintf(fp, "hostapd /tmp/hostapd.conf&\n");
-        fprintf(fp, "udhcpd /tmp/udhcpd.conf&\n");
+        fprintf(fp, "%s", WIFI_STREAM_TUNING);
+        // Tuned config first; if this driver rejects an option, fall back to
+        // the plain one so the hotspot always comes up.
+        fprintf(fp, "hostapd -B " WIFI_AP_CFG " || hostapd -B " WIFI_AP_CFG_BASIC "\n");
+        // -a: answer DHCP after a 200 ms ARP check instead of 2 s, so phones
+        // get an address sooner. Older udhcpd without -a: plain start.
+        fprintf(fp, "(udhcpd -a 200 " WIFI_DHCP_CFG " || udhcpd " WIFI_DHCP_CFG ") &\n");
         fprintf(fp, "route add default gw ");
         str_write_shell_arg(fp, g_setting.wifi.gateway);
         fprintf(fp, "\n");
@@ -178,6 +196,14 @@ static void page_wifi_update_services() {
         fprintf(fp, "insmod /mnt/app/ko/xradio_core.ko\n");
         fprintf(fp, "insmod /mnt/app/ko/xradio_wlan.ko\n");
         fprintf(fp, "ifconfig wlan0 up\n");
+        fprintf(fp, "%s", WIFI_STREAM_TUNING);
+        // No Wi-Fi power saving while joined: it adds latency to the stream.
+        fprintf(fp, "(iw dev wlan0 set power_save off || iwconfig wlan0 power off) > /dev/null 2>&1\n");
+
+        // Join first, then ask for an address: DHCP retries every second for
+        // the first 10 s instead of the default 3 s x 3 then a 20 s pause.
+        fprintf(fp, "mkdir -p /var/log\n");
+        fprintf(fp, "wpa_supplicant -B -Dnl80211 -iwlan0 -c" WIFI_STA_CFG "\n");
 
         if (g_setting.wifi.dhcp) {
             fprintf(fp, "udhcpc -x hostname:");
@@ -186,13 +212,8 @@ static void page_wifi_update_services() {
             str_write_shell_arg(fp, g_setting.wifi.clientid);
             fprintf(fp, " -r ");
             str_write_shell_arg(fp, g_setting.wifi.ip_addr);
-            fprintf(fp, " -i wlan0 -b&\n");
-        }
-
-        fprintf(fp, "mkdir /var/log\n");
-        fprintf(fp, "wpa_supplicant -Dnl80211 -iwlan0 -c/tmp/wpa_supplicant.conf&\n");
-
-        if (!g_setting.wifi.dhcp) {
+            fprintf(fp, " -i wlan0 -t 10 -T 1 -A 3 -b&\n");
+        } else {
             fprintf(fp, "ifconfig wlan0 ");
             str_write_shell_arg(fp, g_setting.wifi.ip_addr);
             fprintf(fp, "\nroute add default gw ");
@@ -206,7 +227,14 @@ static void page_wifi_update_services() {
         system_exec("chmod +x " WIFI_STA_ON);
     }
 
-    if ((fp = fopen(WIFI_AP_CFG, "w"))) {
+    // Hotspot. The XR819 radio is 2.4 GHz, 1x1, 20 MHz only, so the gains
+    // come from using what it has: 802.11n rates with short guard interval
+    // (72 Mbit/s), WPA2-CCMP only (TKIP limits every client to 54 Mbit/s
+    // legacy rates), WMM, DTIM 1 for low latency, and not dropping phones
+    // that miss a few ACKs at range.
+    for (int basic = 0; basic < 2; basic++) {
+        if (!(fp = fopen(basic ? WIFI_AP_CFG_BASIC : WIFI_AP_CFG, "w")))
+            continue;
         fprintf(fp, "interface=wlan0\n");
         fprintf(fp, "driver=nl80211\n");
         fprintf(fp, "ssid=%s\n", g_setting.wifi.ssid[WIFI_MODE_AP]);
@@ -216,11 +244,25 @@ static void page_wifi_update_services() {
         fprintf(fp, "wmm_enabled=1\n");
         fprintf(fp, "ignore_broadcast_ssid=0\n");
         fprintf(fp, "auth_algs=1\n");
-        fprintf(fp, "wpa=3\n");
-        fprintf(fp, "wpa_passphrase=%s\n", g_setting.wifi.passwd[WIFI_MODE_AP]);
-        fprintf(fp, "wpa_key_mgmt=WPA-PSK\n");
-        fprintf(fp, "wpa_pairwise=TKIP\n");
-        fprintf(fp, "rsn_pairwise=CCMP\n");
+        if (basic) {
+            // The original settings, used only if the tuned set is refused.
+            fprintf(fp, "wpa=3\n");
+            fprintf(fp, "wpa_passphrase=%s\n", g_setting.wifi.passwd[WIFI_MODE_AP]);
+            fprintf(fp, "wpa_key_mgmt=WPA-PSK\n");
+            fprintf(fp, "wpa_pairwise=TKIP\n");
+            fprintf(fp, "rsn_pairwise=CCMP\n");
+        } else {
+            fprintf(fp, "wpa=2\n");
+            fprintf(fp, "wpa_passphrase=%s\n", g_setting.wifi.passwd[WIFI_MODE_AP]);
+            fprintf(fp, "wpa_key_mgmt=WPA-PSK\n");
+            fprintf(fp, "rsn_pairwise=CCMP\n");
+            fprintf(fp, "ht_capab=[SHORT-GI-20]\n");
+            fprintf(fp, "beacon_int=100\n");
+            fprintf(fp, "dtim_period=1\n");
+            fprintf(fp, "disassoc_low_ack=0\n");
+            fprintf(fp, "ap_max_inactivity=600\n");
+            fprintf(fp, "wpa_group_rekey=0\n");
+        }
         fclose(fp);
     }
 
@@ -241,11 +283,12 @@ static void page_wifi_update_services() {
 
     if ((fp = fopen(WIFI_STA_CFG, "w"))) {
         fprintf(fp, "ctrl_interface=/var/log/wpa_supplicant\n");
-        fprintf(fp, "update_config=1\n");
-        fprintf(fp, "network={\n");
-        fprintf(fp, "ssid=\"%s\"\n", g_setting.wifi.ssid[WIFI_MODE_STA]);
-        fprintf(fp, "psk=\"%s\"\n", g_setting.wifi.passwd[WIFI_MODE_STA]);
-        fprintf(fp, "}\n");
+        fprintf(fp, "update_config=0\n");
+        fprintf(fp, "ap_scan=1\n");
+        fprintf(fp, "fast_reauth=1\n");
+        // Every saved network, most recent first: the goggles join whichever
+        // one is in range without asking again.
+        wifi_write_wpa_conf(fp);
         fclose(fp);
     }
 
@@ -315,6 +358,13 @@ static void page_wifi_update_settings() {
     snprintf(g_setting.wifi.dns, WIFI_NETWORK_MAX, "%s", page_wifi.page_2.dns.text);
 
     snprintf(g_setting.wifi.root_pw, sizeof(g_setting.wifi.root_pw), "%s", page_wifi.page_3.root_pw.text);
+
+    // Joining a network adds it to the top of the saved list.
+    if (g_setting.wifi.mode == WIFI_MODE_STA && g_setting.wifi.ssid[WIFI_MODE_STA][0] &&
+        !page_wifi_bootup_pending) {
+        wifi_saved_remember(g_setting.wifi.ssid[WIFI_MODE_STA], g_setting.wifi.passwd[WIFI_MODE_STA], pending_security);
+        pending_security = WIFI_SEC_AUTO;
+    }
 
     if (0 == strlen(g_setting.wifi.clientid)) {
         page_wifi_generate_clientid(g_setting.wifi.clientid, WIFI_CLIENTID_MAX);
@@ -408,14 +458,17 @@ static void page_wifi_update_page_1_notes() {
     }
 
     static char buf[1024];
-    snprintf(buf, sizeof(buf), "%s:\n    %s,%s.\n%s:\n    1. %s.\n    2. %s:\n        rtsp://%s:8554/hdzero\n",
+    const char *shown = address ? address : page_wifi.page_2.ip_addr.text;
+    snprintf(buf, sizeof(buf), "%s:\n    %s,%s.\n%s:\n    1. %s.\n    2. %s:\n        rtsp://%s:8554/hdzero\n%s:\n    http://%s/\n",
              _lang("Password Requirements"),
              _lang("Minimum 8 characters"),
              _lang("maximum 64 characters"),
              _lang("Live stream"),
              _lang("Connect to the WiFi network identified above"),
              _lang("Use VLC Player to open a Network Stream"),
-             address ? address : page_wifi.page_2.ip_addr.text);
+             shown,
+             _lang("DVR clips and settings in a phone browser"),
+             shown);
     lv_label_set_text(page_wifi.page_1.note, buf);
 }
 
@@ -694,7 +747,7 @@ static void page_wifi_create_page_1(lv_obj_t *parent) {
     create_btn_group_item(&page_wifi.page_1.enable.button, parent, 2, _lang("Enable"), _lang("On"), _lang("Off"), "", "", 1);
     btn_group_set_sel(&page_wifi.page_1.enable.button, !g_setting.wifi.enable);
 
-    create_btn_group_item(&page_wifi.page_1.mode.button, parent, 2, _lang("Mode"), _lang("Host"), _lang("Client"), "", "", 2);
+    create_btn_group_item(&page_wifi.page_1.mode.button, parent, 2, _lang("Mode"), _lang("Hotspot"), _lang("Join Wi-Fi"), "", "", 2);
     btn_group_set_sel(&page_wifi.page_1.mode.button, g_setting.wifi.mode);
 
     page_wifi.page_1.ssid.label = create_label_item(parent, "SSID", 1, 3, 1);
@@ -853,6 +906,9 @@ static void page_wifi_exit() {
     page_wifi_apply_settings_reset();
 
     keyboard_close();
+    wifi_picker_close();
+    wifi_scan_release();
+    pending_security = WIFI_SEC_AUTO;
     page_wifi.item_select = 0;
 }
 
@@ -873,7 +929,9 @@ static void page_wifi_on_roller(uint8_t key) {
     }
 
     // Focused Scroll Wheel
-    if (keyboard_active()) {
+    if (wifi_picker_active()) {
+        wifi_picker_roller(key);
+    } else if (keyboard_active()) {
         keyboard_scroll(key);
     } else if (page_wifi.page_2.rf_channel.active) {
         int32_t value = lv_slider_get_value(page_wifi.page_2.rf_channel.input.slider);
@@ -912,10 +970,72 @@ static void page_wifi_handle_apply_button(lv_obj_t *apply_button) {
 }
 
 /**
+ * Put the network chosen in the picker into the SSID and password rows.
+ */
+static void page_wifi_apply_pick(const wifi_pick_t *pick) {
+    const int mode = WIFI_MODE_STA;
+    switch (pick->kind) {
+    case WIFI_PICK_CANCEL:
+        return;
+    case WIFI_PICK_HIDDEN:
+        // Type the hidden network's name; saved networks are always probed
+        // by name, so it is found once applied.
+        page_wifi.item_select = 3;
+        pending_security = WIFI_SEC_AUTO;
+        keyboard_set_text("");
+        keyboard_open();
+        return;
+    case WIFI_PICK_SAVED:
+    case WIFI_PICK_NEW:
+        break;
+    }
+
+    snprintf(page_wifi.page_1.ssid.text[mode], WIFI_SSID_MAX, "%s", pick->ssid);
+    lv_label_set_text(page_wifi.page_1.ssid.input, page_wifi.page_1.ssid.text[mode]);
+    page_wifi.page_1.ssid.dirty = strcmp(page_wifi.page_1.ssid.text[mode], g_setting.wifi.ssid[mode]) != 0;
+    pending_security = pick->security;
+    lv_label_set_text(page_wifi.page_1.passwd.status, "");
+
+    if (pick->kind == WIFI_PICK_SAVED || pick->security == WIFI_SEC_OPEN) {
+        // Saved: no password to type again. Open: none needed.
+        snprintf(page_wifi.page_1.passwd.text[mode], WIFI_PASSWD_MAX, "%s", pick->passwd);
+        page_wifi_mask_password(page_wifi.page_1.passwd.input, strlen(page_wifi.page_1.passwd.text[mode]));
+        page_wifi.page_1.passwd.dirty = strcmp(page_wifi.page_1.passwd.text[mode], g_setting.wifi.passwd[mode]) != 0;
+        if (!page_wifi.page_1.ssid.dirty && !page_wifi.page_1.passwd.dirty)
+            page_wifi.page_1.ssid.dirty = true; // re-join the same network
+        return;
+    }
+
+    // New secured network: only the password is left to type.
+    if (pick->security == WIFI_SEC_SAE)
+        lv_label_set_text(page_wifi.page_1.passwd.status, "#FFFF00 WPA3#");
+    page_wifi.page_1.passwd.text[mode][0] = 0;
+    page_wifi_mask_password(page_wifi.page_1.passwd.input, 0);
+    page_wifi.item_select = 4;
+    keyboard_set_text("");
+    keyboard_open();
+}
+
+static void page_wifi_after_picker(void) {
+    pp_wifi.p_arr.max =
+        keyboard_active() || wifi_picker_active() || page_wifi.page_2.rf_channel.active
+            ? 0
+            : page_wifi_get_current_page_max();
+    page_wifi_update_dirty_flag();
+}
+
+/**
  * Main input selection routine for this page.
  */
 static void page_wifi_on_click(uint8_t key, int sel) {
     char buf[128];
+    if (wifi_picker_active()) {
+        wifi_pick_t pick;
+        if (wifi_picker_click(&pick))
+            page_wifi_apply_pick(&pick);
+        page_wifi_after_picker();
+        return;
+    }
     page_wifi.item_select = sel;
 
     switch (page_wifi.item_select) {
@@ -974,12 +1094,15 @@ static void page_wifi_on_click(uint8_t key, int sel) {
     case 3:
         switch (btn_group_get_sel(&page_wifi.page_select.button)) {
         case 0: // Page Basic: SSID
-            if (!keyboard_active()) {
+            if (keyboard_active()) {
+                keyboard_press();
+            } else if (btn_group_get_sel(&page_wifi.page_1.mode.button) == WIFI_MODE_STA) {
+                // Join Wi-Fi: choose from nearby and saved networks.
+                wifi_picker_open();
+            } else {
                 int mode = btn_group_get_sel(&page_wifi.page_1.mode.button);
                 keyboard_set_text(page_wifi.page_1.ssid.text[mode]);
                 keyboard_open();
-            } else {
-                keyboard_press();
             }
             break;
         case 1: // Page Advance: Netmask
@@ -1057,15 +1180,15 @@ static void page_wifi_on_click(uint8_t key, int sel) {
     }
 
     // Enable/Disable panel scrolling when elements are in focus
-    pp_wifi.p_arr.max =
-        keyboard_active() || page_wifi.page_2.rf_channel.active
-            ? 0
-            : page_wifi_get_current_page_max();
-
-    page_wifi_update_dirty_flag();
+    page_wifi_after_picker();
 }
 
 static void page_wifi_on_right_button(bool is_short) {
+    if (wifi_picker_active()) {
+        wifi_picker_right_button(is_short);
+        page_wifi_after_picker();
+        return;
+    }
     if (is_short) {
         if (keyboard_active()) {
             switch (page_wifi.item_select) {
@@ -1131,7 +1254,9 @@ static void page_wifi_on_right_button(bool is_short) {
                     int written = keyboard_get_text(page_wifi.page_1.passwd.text[mode], WIFI_PASSWD_MAX);
                     if (0 < written) {
                         page_wifi_mask_password(page_wifi.page_1.passwd.input, strlen(page_wifi.page_1.passwd.text[mode]));
-                        if (written < 8) {
+                        bool wep = mode == WIFI_MODE_STA && pending_security == WIFI_SEC_WEP &&
+                                   (written == 5 || written == 13 || written == 10 || written == 26);
+                        if (written < 8 && !wep) {
                             lv_label_set_text(page_wifi.page_1.passwd.status, INVALID_TOO_SHORT_STR);
                         } else {
                             lv_label_set_text(page_wifi.page_1.passwd.status, "");
