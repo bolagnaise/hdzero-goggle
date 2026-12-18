@@ -582,8 +582,8 @@ void msp_process_packet() {
                     rtc_rd2tv(&rd, &tv);
                     clock_drift_on_trusted_set(tv.tv_sec, "ELRS");
                     rtc_set_clock(&rd);
-                    LOGI("ELRS: clock set from backpack");
-                    rtc_print(&rd);
+                    LOGI("ELRS: clock set from backpack to %d-%02d-%02d %02d:%02d:%02d",
+                         rd.year, rd.month, rd.day, rd.hour, rd.min, rd.sec);
                 } else {
                     LOGW("ELRS: ignoring invalid backpack time %d-%02d-%02d %02d:%02d:%02d",
                          rd.year, rd.month, rd.day, rd.hour, rd.min, rd.sec);
