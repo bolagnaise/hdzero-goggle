@@ -117,46 +117,108 @@ FFPack_t* ffpack_openFile(char* sName, void* context)
 }
 
 #define FFPACK_SYNC_INTERVAL_MS 2000
+#define FFPACK_SYNC_STOP_WAIT_MS 3000 // how long a stop waits for a slow fsync
+
+typedef struct FFPackSync {
+    pthread_mutex_t mutex;
+    int fd;
+    bool stop;      // stop requested
+    bool done;      // thread has finished
+    bool abandoned; // the stop gave up waiting: the thread cleans up itself
+} FFPackSync_t;
+
+static void ffpack_syncFree(FFPackSync_t* sync)
+{
+    close(sync->fd);
+    pthread_mutex_destroy(&sync->mutex);
+    free(sync);
+}
+
+static bool ffpack_syncStopping(FFPackSync_t* sync)
+{
+    pthread_mutex_lock(&sync->mutex);
+    bool stop = sync->stop;
+    pthread_mutex_unlock(&sync->mutex);
+    return stop;
+}
 
 static void* ffpack_syncThread(void* arg)
 {
-    FFPack_t* ff = (FFPack_t*)arg;
-    while (!ff->syncStop)
+    FFPackSync_t* sync = (FFPackSync_t*)arg;
+    while (!ffpack_syncStopping(sync))
     {
-        for (int waited = 0; waited < FFPACK_SYNC_INTERVAL_MS && !ff->syncStop; waited += 100)
+        for (int waited = 0; waited < FFPACK_SYNC_INTERVAL_MS && !ffpack_syncStopping(sync); waited += 100)
             usleep(100 * 1000);
-        if (!ff->syncStop)
-            fsync(ff->syncFd); // flushes the file's data, whichever fd wrote it
+        if (!ffpack_syncStopping(sync))
+            fsync(sync->fd); // flushes the file's data, whichever fd wrote it; can block on a bad card
     }
+    pthread_mutex_lock(&sync->mutex);
+    sync->done = true;
+    bool abandoned = sync->abandoned;
+    pthread_mutex_unlock(&sync->mutex);
+    if (abandoned)
+        ffpack_syncFree(sync);
     return NULL;
 }
 
 static void ffpack_syncBegin(FFPack_t* ff)
 {
     AVFormatContext* fmt = ff->ofmtContext;
+    ff->sync = NULL;
     if ((fmt->oformat && (fmt->oformat->flags & AVFMT_NOFILE)) || !fmt->url || !fmt->url[0])
         return;
-    int fd = open(fmt->url, O_RDONLY);
-    if (fd < 0)
+    FFPackSync_t* sync = calloc(1, sizeof(*sync));
+    if (!sync)
         return;
-    ff->syncFd = fd;
-    ff->syncStop = false;
-    if (pthread_create(&ff->syncThread, NULL, ffpack_syncThread, ff) != 0)
+    sync->fd = open(fmt->url, O_RDONLY);
+    if (sync->fd < 0)
     {
-        close(fd);
+        free(sync);
         return;
     }
-    ff->syncActive = true;
+    pthread_mutex_init(&sync->mutex, NULL);
+    pthread_t thread;
+    if (pthread_create(&thread, NULL, ffpack_syncThread, sync) != 0)
+    {
+        ffpack_syncFree(sync);
+        return;
+    }
+    pthread_detach(thread);
+    ff->sync = sync;
 }
 
+// Stop the fsync helper. Waits up to FFPACK_SYNC_STOP_WAIT_MS: a card that has
+// died or stalls in fsync must not hang the recording stop.
 static void ffpack_syncEnd(FFPack_t* ff)
 {
-    if (!ff->syncActive)
+    FFPackSync_t* sync = ff->sync;
+    if (!sync)
         return;
-    ff->syncStop = true;
-    pthread_join(ff->syncThread, NULL);
-    close(ff->syncFd);
-    ff->syncActive = false;
+    ff->sync = NULL;
+    pthread_mutex_lock(&sync->mutex);
+    sync->stop = true;
+    pthread_mutex_unlock(&sync->mutex);
+    for (int waited = 0; waited < FFPACK_SYNC_STOP_WAIT_MS; waited += 20)
+    {
+        pthread_mutex_lock(&sync->mutex);
+        bool done = sync->done;
+        pthread_mutex_unlock(&sync->mutex);
+        if (done)
+        {
+            ffpack_syncFree(sync);
+            return;
+        }
+        usleep(20 * 1000);
+    }
+    pthread_mutex_lock(&sync->mutex);
+    bool done = sync->done;
+    if (!done)
+        sync->abandoned = true;
+    pthread_mutex_unlock(&sync->mutex);
+    if (done)
+        ffpack_syncFree(sync);
+    else
+        LOGE("ffpack: fsync stuck for %d ms (card too slow or gone), not waiting for it", FFPACK_SYNC_STOP_WAIT_MS);
 }
 
 int ffpack_discard(FFPack_t* ff)
@@ -466,7 +528,7 @@ int ffpack_input(FFPack_t* ff, int streamIndex, uint8_t* frameData, int frameLen
 
 	nRet = av_interleaved_write_frame(ff->ofmtContext, &pkt);
 	//nRet = av_write_frame(ff->ofmtContext, &pkt);
-	if (keyFrame && ff->syncActive && ff->ofmtContext->pb &&
+	if (keyFrame && ff->sync && ff->ofmtContext->pb &&
 	    st->codecpar->codec_type == AVMEDIA_TYPE_VIDEO)
 		avio_flush(ff->ofmtContext->pb); // hand buffered bytes to the kernel for the next fsync
 

@@ -427,7 +427,8 @@ static void mark_video_file(int const seq) {
 
     const int index = find_next_available_hot_index();
 
-    char cmd[256];
+    // Room for three full paths: a long ELRS label must not cut a command short.
+    char cmd[1024];
     char newLabel[68];
     snprintf(newLabel, sizeof(newLabel), "%s%s", REC_hotPREFIX, pnode->label);
 
