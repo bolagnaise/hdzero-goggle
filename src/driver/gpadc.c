@@ -10,18 +10,13 @@
 #include <log/log.h>
 
 #include "../core/common.hh"
+#include "util/mem_reg.h"
 #include "util/system.h"
 
 void gpadc_init() {
-    char buf[128];
-
-    // open gpadc clock
-    sprintf(buf, "aww 0x030019ec 0x00010001");
-    system_exec(buf);
-
-    // open adc channel 0
-    sprintf(buf, "aww 0x05070008 0x00000001");
-    system_exec(buf);
+    // open gpadc clock, then adc channel 0 (direct writes: no shell per poke)
+    hw_reg_write(0x030019ec, 0x00010001);
+    hw_reg_write(0x05070008, 0x00000001);
 }
 
 void gpadc_on(uint8_t is_on) {

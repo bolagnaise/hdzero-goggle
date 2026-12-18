@@ -122,6 +122,77 @@ static void boot_progress_start(void) {
         pthread_detach(pid);
 }
 
+// Boot-stage timestamps in the log, to measure boot time on the goggles:
+// seconds since the kernel started, and ms since this app started.
+static void boot_mark(const char *stage) {
+    static struct timespec app_start;
+    struct timespec now, up;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    if (app_start.tv_sec == 0 && app_start.tv_nsec == 0)
+        app_start = now;
+#ifdef CLOCK_BOOTTIME
+    clock_gettime(CLOCK_BOOTTIME, &up);
+#else
+    up = now;
+#endif
+    long app_ms = (now.tv_sec - app_start.tv_sec) * 1000L + (now.tv_nsec - app_start.tv_nsec) / 1000000L;
+    LOGI("boot: %-24s %6.2f s since power-on, %5ld ms in app", stage,
+         up.tv_sec + up.tv_nsec / 1e9, app_ms);
+}
+
+// Background bring-up at boot. The HDZero tuners (thousands of SPI bridge
+// writes) and the HDMI input chip (fixed settle waits) start while the menus
+// are built, and are joined before anything else uses them. The SPI bridge
+// transactions are serialised in dm6302.c; the I2C layer serialises each
+// register access.
+static pthread_t boot_hdz_tid, boot_hdmi_tid;
+static bool boot_hdz_started, boot_hdmi_started;
+
+static int boot_source(void) {
+    if (g_setting.autoscan.source == SETTING_AUTOSCAN_SOURCE_LAST)
+        return g_setting.autoscan.last_source;
+    return g_setting.autoscan.source;
+}
+
+// True when start_running() will go straight into HDZero video (no scan).
+static bool boot_enters_hdzero_directly(void) {
+    if (boot_source() != SETTING_AUTOSCAN_SOURCE_HDZERO)
+        return false;
+    if (g_setting.autoscan.status == SETTING_AUTOSCAN_STATUS_LAST)
+        return true;
+    return g_setting.autoscan.status == SETTING_AUTOSCAN_STATUS_ON && g_setting.autoscan.load_from_boot;
+}
+
+static void *boot_hdz_thread(void *arg) {
+    (void)arg;
+    HDZero_open(hdzero_effective_bw());
+    boot_mark("HDZero tuners ready");
+    return NULL;
+}
+
+static void *boot_hdmi_thread(void *arg) {
+    (void)arg;
+    IT66021_init();
+    boot_mark("HDMI input chip ready");
+    return NULL;
+}
+
+static void boot_background_start(void) {
+    boot_hdmi_started = pthread_create(&boot_hdmi_tid, NULL, boot_hdmi_thread, NULL) == 0;
+    if (!boot_hdmi_started)
+        IT66021_init();
+    if (boot_enters_hdzero_directly())
+        boot_hdz_started = pthread_create(&boot_hdz_tid, NULL, boot_hdz_thread, NULL) == 0;
+}
+
+static void boot_background_join(void) {
+    if (boot_hdz_started)
+        pthread_join(boot_hdz_tid, NULL);
+    if (boot_hdmi_started)
+        pthread_join(boot_hdmi_tid, NULL);
+    boot_hdz_started = boot_hdmi_started = false;
+}
+
 void start_running(void) {
     int source;
     if (g_setting.autoscan.source == SETTING_AUTOSCAN_SOURCE_LAST)
@@ -223,7 +294,7 @@ void start_running(void) {
 static void device_init(void) {
     self_test();
     enable_bmi270();
-    IT66021_init();
+    // IT66021_init() runs in the background: see boot_background_start().
     IT66121_init();
     TP2825_init(1, g_setting.source.analog_format);
     DM5680_req_ver();
@@ -256,6 +327,7 @@ int main(int argc, char *argv[]) {
     // Resolve emulator filesystem roots before settings/resources are read.
     // On hardware this keeps the compiled-in /mnt/app and /mnt/extsd paths.
     paths_init();
+    boot_mark("app start");
 
     // 1. Recall configuration
     settings_init();
@@ -284,6 +356,8 @@ int main(int argc, char *argv[]) {
     input_device_init();
     hw_stat_init();
     device_init();
+    boot_background_start();
+    boot_mark("devices initialised");
     esp32_init();
     elrs_init();
     ht_init();
@@ -294,8 +368,12 @@ int main(int argc, char *argv[]) {
     main_menu_init();
     statusbar_init();
     lv_timer_handler();
+    boot_mark("menus built");
 
-    // 5. Prepare Display
+    // 5. Prepare Display. Wait for the background bring-up first: the display
+    // setup also talks to the tuners (Display_VO_SWITCH).
+    boot_background_join();
+    boot_mark("background bring-up joined");
     screen.start_up();
     Display_UI_init();
     screen.pattern(0, 0, 0);
@@ -312,7 +390,9 @@ int main(int argc, char *argv[]) {
 
     // 7. Start threads
     g_bootup_sdcard_state = sdcard_mounted() ? 1 : 0;
+    boot_mark("display ready");
     start_running();
+    boot_mark("source started");
     create_threads();
     time_sync_start();
 
@@ -327,6 +407,7 @@ int main(int argc, char *argv[]) {
 
     // 10. Execute main loop
     g_init_done = 1;
+    boot_mark("boot complete");
 
 #ifdef EMULATOR_BUILD
     input_device_print_help();

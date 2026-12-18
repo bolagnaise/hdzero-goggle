@@ -1,3 +1,5 @@
+#include <time.h>
+#include <pthread.h>
 #include "dm6302.h"
 
 #include <stdbool.h>
@@ -17,9 +19,15 @@
 
 #define WAIT(ms) usleep((ms) * 1000)
 
+// One SPI bridge transaction is several FPGA register writes in a row; keep
+// them together when the tuner is brought up in the background at boot.
+static pthread_mutex_t spi_mutex = PTHREAD_MUTEX_INITIALIZER;
+
 void SPI_Read(uint8_t page, uint16_t addr, uint32_t *dat0, uint32_t *dat1) {
     uint8_t val;
     uint32_t rdat;
+
+    pthread_mutex_lock(&spi_mutex);
 
     // spi_addr
     val = addr & 0xFF;
@@ -48,6 +56,7 @@ void SPI_Read(uint8_t page, uint16_t addr, uint32_t *dat0, uint32_t *dat1) {
     rdat <<= 8;
     rdat |= I2C_Read(ADDR_FPGA, 0x9c);
     *dat1 = rdat;
+    pthread_mutex_unlock(&spi_mutex);
 
 #ifdef _DEBUG_DM6300
     LOGI("SPI READ: addr=%x  data=  %x  %x", addr, (*dat1), (*dat0));
@@ -58,6 +67,7 @@ void SPI_Write(uint8_t sel, uint8_t page, uint16_t addr, uint32_t dat) {
     uint8_t val;
     uint32_t r1 = 0, r0 = 0;
 
+    pthread_mutex_lock(&spi_mutex);
     // spi_addr
     val = addr & 0xFF;
     I2C_Write(ADDR_FPGA, 0x91, val);
@@ -79,6 +89,7 @@ void SPI_Write(uint8_t sel, uint8_t page, uint16_t addr, uint32_t dat) {
         I2C_Write(ADDR_FPGA, 0x90, 0x03);
     else
         I2C_Write(ADDR_FPGA, 0x90, sel);
+    pthread_mutex_unlock(&spi_mutex);
 
 #ifdef _DEBUG_DM6300
     SPI_Read(page, addr, &r0, &r1);
@@ -1242,17 +1253,33 @@ static bool efuse_rx_band(const RX_CAL_T *rx) {
     return rx->freq_start >= 5000 && rx->freq_start < rx->freq_stop && rx->freq_stop <= 6000;
 }
 
+// Read only the low byte of one chip's SPI read result (chip 1: 0x98,
+// chip 2: 0x9c) instead of all 8 result bytes: a third of the I2C traffic.
+static uint8_t spi_read_low_byte(uint8_t chip, uint8_t page, uint16_t addr) {
+    pthread_mutex_lock(&spi_mutex);
+    I2C_Write(ADDR_FPGA, 0x91, addr & 0xFF);
+    I2C_Write(ADDR_FPGA, 0x92, (page << 4) | (addr >> 8));
+    I2C_Write(ADDR_FPGA, 0x90, 0x10);
+    uint8_t val = I2C_Read(ADDR_FPGA, chip == 1 ? 0x98 : 0x9c);
+    pthread_mutex_unlock(&spi_mutex);
+    return val;
+}
+
+static long efuse_elapsed_us(const struct timespec *start) {
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    return (now.tv_sec - start->tv_sec) * 1000000L + (now.tv_nsec - start->tv_nsec) / 1000;
+}
+
 // Read one byte through the FPGA SPI bridge. Do not hang source entry if the
-// selected chip never clears busy.
+// selected chip never clears busy: give up after at least 32 polls and 20 ms.
 static bool efuse_read_byte(uint8_t chip, int macro, int byte, uint8_t *out) {
-    uint32_t r0, r1, rdat_sel;
+    struct timespec start;
     SPI_Write(chip, 0x3, 0x7D0, (macro << 11) | (byte << 4) | 1);
-    for (int poll = 0; poll < 32; poll++) {
-        SPI_Read(0x3, 0x7D4, &r0, &r1);
-        rdat_sel = chip == 1 ? r0 : r1;
-        if (!(rdat_sel & 1)) {
-            SPI_Read(0x3, 0x7D8, &r0, &r1);
-            *out = (uint8_t)(chip == 1 ? r0 : r1);
+    clock_gettime(CLOCK_MONOTONIC, &start);
+    for (int poll = 0; poll < 32 || efuse_elapsed_us(&start) < 20000; poll++) {
+        if (!(spi_read_low_byte(chip, 0x3, 0x7D4) & 1)) {
+            *out = spi_read_low_byte(chip, 0x3, 0x7D8);
             return true;
         }
     }
