@@ -6,6 +6,7 @@
 #include <dirent.h>
 #include <errno.h>
 #include <pthread.h>
+#include <stdatomic.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -455,7 +456,11 @@ static int wpa_request(const char *cmd, char *reply, size_t size, int timeout_s)
         return -1;
     struct sockaddr_un local = {0}, dest = {0};
     local.sun_family = AF_UNIX;
-    snprintf(local.sun_path, sizeof(local.sun_path), "/tmp/hdz_wpa_%d", (int)getpid());
+    // One path per request: the scan thread and the UI (forget) can talk to
+    // wpa_supplicant at the same time, and a shared path misroutes replies.
+    static atomic_uint seq = 0;
+    snprintf(local.sun_path, sizeof(local.sun_path), "/tmp/hdz_wpa_%d_%u", (int)getpid(),
+             atomic_fetch_add(&seq, 1));
     unlink(local.sun_path);
     dest.sun_family = AF_UNIX;
     snprintf(dest.sun_path, sizeof(dest.sun_path), "%s", WPA_CTRL_PATH);
