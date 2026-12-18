@@ -21,6 +21,15 @@ License, version 3 or (at your option) any later version (GPL-3.0-or-later).**
 - MIT code can be combined into a GPL-3.0 work, so the firmware as a whole is
   GPL-3.0-or-later.
 
+## Third-party firmware bundled in the build
+
+- **ExpressLRS Backpack** (GPL-3.0, <https://github.com/ExpressLRS/Backpack>):
+  the goggle builds include a Backpack release built from its source by
+  `scripts/build_backpack.sh` (target `HDZero_Goggle_ESP32_Backpack_via_UART`),
+  installed to `/mnt/app/backpack/` and flashed by "Update ESP32" on the
+  Firmware page when the SD card has no `ELRS/firmware.bin`. Its source is
+  that project's repository at the tag named in the script.
+
 ## What this means if you redistribute it
 
 If you distribute this firmware, or any firmware built from this source or

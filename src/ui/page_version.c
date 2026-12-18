@@ -152,10 +152,21 @@ static void page_version_on_click(uint8_t key, int sel);
 static void page_version_on_roller_fw_select(uint8_t key);
 static void page_version_on_click_fw_select(uint8_t key, int sel);
 
+// Backpack files come from the SD card's ELRS folder when it has a
+// firmware.bin there, otherwise from the ExpressLRS Backpack build bundled
+// with this firmware (mkapp/app/backpack, built by scripts/build_backpack.sh).
+#define ESP32_FW_SD_DIR      "/mnt/extsd/ELRS/"
+#define ESP32_FW_BUNDLED_DIR "/mnt/app/backpack/"
+
+static const char *esp32_fw_dir(void) {
+    if (access(ESP32_FW_SD_DIR "firmware.bin", F_OK) == 0)
+        return ESP32_FW_SD_DIR;
+    return ESP32_FW_BUNDLED_DIR;
+}
+
 static esp_loader_error_t flash_esp32_file(char *path, uint32_t offset) {
-    char fpath[80];
-    strcpy(fpath, "/mnt/extsd/ELRS/");
-    strcat(fpath, path);
+    char fpath[96];
+    snprintf(fpath, sizeof(fpath), "%s%s", esp32_fw_dir(), path);
 
     FILE *image = fopen(fpath, "r");
     if (image == NULL) {

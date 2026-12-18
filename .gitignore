@@ -32,3 +32,4 @@ emu-out/
 /test/record/test_dvr_trace
 /test/record/test_dvr_naming
 /test/record/test_record_control
+mkapp/app/backpack/

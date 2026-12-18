@@ -11,6 +11,13 @@ jobs:
         with:
           submodules: true
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Build ExpressLRS Backpack (bundled for Update ESP32)
+        run: bash scripts/build_backpack.sh
+
       - name: Build Firmware
         run: |
           bash setup.sh automated_build
