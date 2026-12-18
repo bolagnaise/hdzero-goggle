@@ -135,6 +135,9 @@ static lv_timer_t *page_wifi_apply_settings_pending_timer = NULL;
 static bool page_wifi_bootup_pending = true;
 // Security of the network picked from the scan list, until it is applied.
 static wifi_security_t pending_security = WIFI_SEC_AUTO;
+// Set when a network is picked from the list, so Apply saves it even when
+// the name and password match what is already configured.
+static bool pending_remember = false;
 
 // Applied in both Wi-Fi modes: larger socket send buffers so bursts of
 // stream packets queue instead of being dropped.
@@ -349,6 +352,12 @@ static void page_wifi_update_settings() {
     g_setting.wifi.dhcp = btn_group_get_sel(&page_wifi.page_2.dhcp.button) == 0;
     g_setting.wifi.ssh = btn_group_get_sel(&page_wifi.page_3.ssh.button) == 0;
 
+    // Only an explicit pick or a changed name/password counts as joining a
+    // network; applying other settings must not bring back a forgotten one.
+    const bool sta_creds_changed =
+        strcmp(g_setting.wifi.ssid[WIFI_MODE_STA], page_wifi.page_1.ssid.text[WIFI_MODE_STA]) != 0 ||
+        strcmp(g_setting.wifi.passwd[WIFI_MODE_STA], page_wifi.page_1.passwd.text[WIFI_MODE_STA]) != 0;
+
     snprintf(g_setting.wifi.ssid[g_setting.wifi.mode], WIFI_SSID_MAX, "%s", page_wifi.page_1.ssid.text[g_setting.wifi.mode]);
     snprintf(g_setting.wifi.passwd[g_setting.wifi.mode], WIFI_PASSWD_MAX, "%s", page_wifi.page_1.passwd.text[g_setting.wifi.mode]);
 
@@ -361,9 +370,12 @@ static void page_wifi_update_settings() {
 
     // Joining a network adds it to the top of the saved list.
     if (g_setting.wifi.mode == WIFI_MODE_STA && g_setting.wifi.ssid[WIFI_MODE_STA][0] &&
-        !page_wifi_bootup_pending) {
+        !page_wifi_bootup_pending && (pending_remember || sta_creds_changed)) {
         wifi_saved_remember(g_setting.wifi.ssid[WIFI_MODE_STA], g_setting.wifi.passwd[WIFI_MODE_STA], pending_security);
+    }
+    if (!page_wifi_bootup_pending) {
         pending_security = WIFI_SEC_AUTO;
+        pending_remember = false;
     }
 
     if (0 == strlen(g_setting.wifi.clientid)) {
@@ -909,6 +921,7 @@ static void page_wifi_exit() {
     wifi_picker_close();
     wifi_scan_release();
     pending_security = WIFI_SEC_AUTO;
+    pending_remember = false;
     page_wifi.item_select = 0;
 }
 
@@ -994,6 +1007,7 @@ static void page_wifi_apply_pick(const wifi_pick_t *pick) {
     lv_label_set_text(page_wifi.page_1.ssid.input, page_wifi.page_1.ssid.text[mode]);
     page_wifi.page_1.ssid.dirty = strcmp(page_wifi.page_1.ssid.text[mode], g_setting.wifi.ssid[mode]) != 0;
     pending_security = pick->security;
+    pending_remember = true;
     lv_label_set_text(page_wifi.page_1.passwd.status, "");
 
     if (pick->kind == WIFI_PICK_SAVED || pick->security == WIFI_SEC_OPEN) {
