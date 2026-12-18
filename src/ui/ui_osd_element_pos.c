@@ -19,9 +19,9 @@
 
 #define CANVAS_WIDTH 445
 #if defined(HDZBOXPRO) || defined(HDZGOGGLE2)
-#define CANVAS_HEIGHT 405
+#define CANVAS_HEIGHT 435 // tall enough for the "Reset all elements" row
 #else
-#define CANVAS_HEIGHT 365
+#define CANVAS_HEIGHT 395
 #endif
 
 #define OSD_ELEMENT_MIN_X_POS 0

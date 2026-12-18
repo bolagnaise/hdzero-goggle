@@ -1,6 +1,11 @@
 #include "ui/ui_statusbar.h"
 
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+
+#include <log/log.h>
 
 #include "../conf/ui.h"
 
@@ -8,6 +13,7 @@
 #include "core/common.hh"
 #include "core/osd.h"
 #include "core/scan_core.h"
+#include "core/settings.h"
 #include "driver/beep.h"
 #include "lang/language.h"
 #include "ui/page_common.h"
@@ -16,6 +22,7 @@
 #include "ui/page_wifi.h"
 #include "ui/ui_porting.h"
 #include "ui/ui_style.h"
+#include "ui/ui_theme.h"
 #include "util/sdcard.h"
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -103,10 +110,140 @@ LV_IMG_DECLARE(img_bat);
 LV_IMG_DECLARE(img_esp);
 LV_IMG_DECLARE(img_ic);
 LV_IMG_DECLARE(img_logo);
+LV_IMG_DECLARE(img_logo_rebels);
 LV_IMG_DECLARE(img_lowBattery);
 LV_IMG_DECLARE(img_sdcard);
 LV_IMG_DECLARE(img_noSdcard);
 LV_IMG_DECLARE(img_wifi);
+
+static lv_obj_t *img_logo_obj = NULL;
+
+#ifdef EMULATOR_BUILD
+#define LOGO_SDCARD_FILE "A:logo.png"
+#else
+#define LOGO_SDCARD_FILE "A:/mnt/extsd/logo.png"
+#endif
+#define LOGO_SDCARD_MAX_BYTES (512 * 1024)
+#define LOGO_SDCARD_MAX_DIM   1024
+
+// SD card logo, decoded once and scaled down to fit the logo box, so the
+// status bar redraws from memory and never touches the card or the decoder.
+static lv_img_dsc_t sd_logo_dsc;
+static uint8_t *sd_logo_buf = NULL;
+
+static void sd_logo_free(void) {
+    free(sd_logo_buf);
+    sd_logo_buf = NULL;
+    memset(&sd_logo_dsc, 0, sizeof(sd_logo_dsc));
+}
+
+static bool sd_logo_load(lv_coord_t box_w, lv_coord_t box_h) {
+    sd_logo_free();
+
+    struct stat st;
+    if (stat(LOGO_SDCARD_FILE + 2, &st) != 0)
+        return false;
+    if (st.st_size <= 0 || st.st_size > LOGO_SDCARD_MAX_BYTES) {
+        LOGW("custom logo %s is %ld bytes, limit is %d", LOGO_SDCARD_FILE, (long)st.st_size, LOGO_SDCARD_MAX_BYTES);
+        return false;
+    }
+
+    lv_img_header_t header;
+    if (lv_img_decoder_get_info(LOGO_SDCARD_FILE, &header) != LV_RES_OK || header.w == 0 || header.h == 0 ||
+        header.w > LOGO_SDCARD_MAX_DIM || header.h > LOGO_SDCARD_MAX_DIM) {
+        LOGW("custom logo %s unreadable or larger than %dx%d", LOGO_SDCARD_FILE, LOGO_SDCARD_MAX_DIM, LOGO_SDCARD_MAX_DIM);
+        return false;
+    }
+
+    lv_img_decoder_dsc_t dec;
+    if (lv_img_decoder_open(&dec, LOGO_SDCARD_FILE, lv_color_black(), 0) != LV_RES_OK)
+        return false;
+    if (!dec.img_data || dec.header.cf != LV_IMG_CF_TRUE_COLOR_ALPHA) {
+        lv_img_decoder_close(&dec);
+        return false;
+    }
+
+    // scale up or down to fill the box, keeping the aspect ratio
+    const int sw = dec.header.w, sh = dec.header.h;
+    int dw, dh;
+    if ((long)sw * box_h > (long)sh * box_w) {
+        dw = box_w;
+        dh = (int)((long)sh * box_w / sw);
+    } else {
+        dh = box_h;
+        dw = (int)((long)sw * box_h / sh);
+    }
+    if (dw < 1)
+        dw = 1;
+    if (dh < 1)
+        dh = 1;
+
+    const int px = LV_IMG_PX_SIZE_ALPHA_BYTE;
+    sd_logo_buf = malloc((size_t)dw * dh * px);
+    if (!sd_logo_buf) {
+        lv_img_decoder_close(&dec);
+        return false;
+    }
+
+    // box filter: average every source pixel that falls into each target pixel
+    for (int y = 0; y < dh; y++) {
+        int y0 = y * sh / dh, y1 = (y + 1) * sh / dh;
+        if (y1 <= y0)
+            y1 = y0 + 1;
+        for (int x = 0; x < dw; x++) {
+            int x0 = x * sw / dw, x1 = (x + 1) * sw / dw;
+            if (x1 <= x0)
+                x1 = x0 + 1;
+            uint32_t acc[8] = {0};
+            uint32_t n = 0;
+            for (int yy = y0; yy < y1; yy++) {
+                const uint8_t *row = dec.img_data + ((size_t)yy * sw + x0) * px;
+                for (int xx = x0; xx < x1; xx++, row += px, n++)
+                    for (int c = 0; c < px; c++)
+                        acc[c] += row[c];
+            }
+            uint8_t *out = sd_logo_buf + ((size_t)y * dw + x) * px;
+            for (int c = 0; c < px; c++)
+                out[c] = (uint8_t)(acc[c] / n);
+        }
+    }
+    lv_img_decoder_close(&dec);
+
+    sd_logo_dsc.header.cf = LV_IMG_CF_TRUE_COLOR_ALPHA;
+    sd_logo_dsc.header.w = dw;
+    sd_logo_dsc.header.h = dh;
+    sd_logo_dsc.data_size = (uint32_t)dw * dh * px;
+    sd_logo_dsc.data = sd_logo_buf;
+    return true;
+}
+
+// Shows the logo picked in Settings > Theme in the top-left of the status bar.
+// Called at boot, when the Theme page opens or changes, and when the SD card
+// mounts. If the SD card logo is missing or unusable, the FPV Rebels logo is shown.
+void statusbar_update_logo(void) {
+    if (!img_logo_obj)
+        return;
+
+    const lv_coord_t box_w = img_logo.header.w;
+    const lv_coord_t box_h = img_logo.header.h;
+    const lv_img_dsc_t *src = &img_logo_rebels;
+
+    if (g_setting.logo.mode == SETTING_LOGO_HDZERO) {
+        src = &img_logo;
+    } else if (g_setting.logo.mode == SETTING_LOGO_SDCARD) {
+        // detach before freeing the old buffer
+        lv_img_set_src(img_logo_obj, &img_logo_rebels);
+        if (sd_logo_load(box_w, box_h))
+            src = &sd_logo_dsc;
+        else
+            LOGW("custom logo %s not used, showing FPV Rebels logo", LOGO_SDCARD_FILE);
+    }
+
+    lv_img_set_src(img_logo_obj, src);
+    if (src != &sd_logo_dsc)
+        sd_logo_free();
+    lv_obj_set_size(img_logo_obj, src->header.w, src->header.h);
+}
 
 int statusbar_init(void) {
     char buf[128];
@@ -121,8 +258,14 @@ int statusbar_init(void) {
     lv_obj_set_layout(cont, LV_LAYOUT_GRID);
     lv_obj_clear_flag(cont, LV_OBJ_FLAG_SCROLLABLE);
 
-    lv_obj_set_style_bg_color(cont, lv_color_make(19, 19, 19), 0);
+    lv_obj_set_style_bg_color(cont, theme_bar_bg(), 0);
     lv_obj_set_style_border_width(cont, 0, 0);
+    if (!theme_is_stock()) {
+        // brand stripe along the bottom of the status bar
+        lv_obj_set_style_border_side(cont, LV_BORDER_SIDE_BOTTOM, 0);
+        lv_obj_set_style_border_color(cont, theme_primary(), 0);
+        lv_obj_set_style_border_width(cont, 3, 0);
+    }
     lv_obj_set_style_radius(cont, 0, 0);
     lv_obj_set_style_pad_row(cont, 0, 0);
     lv_obj_set_style_pad_column(cont, 0, 0);
@@ -130,11 +273,10 @@ int statusbar_init(void) {
     lv_obj_set_style_grid_column_dsc_array(cont, col_dsc, 0);
     lv_obj_set_style_grid_row_dsc_array(cont, row_dsc, 0);
 
-    lv_obj_t *img0 = lv_img_create(cont);
-    lv_img_set_src(img0, &img_logo);
-    lv_obj_set_size(img0, img_logo.header.w, img_logo.header.h);
-    lv_obj_set_grid_cell(img0, LV_GRID_ALIGN_CENTER, 0, 1,
+    img_logo_obj = lv_img_create(cont);
+    lv_obj_set_grid_cell(img_logo_obj, LV_GRID_ALIGN_CENTER, 0, 1,
                          LV_GRID_ALIGN_CENTER, 0, 1);
+    statusbar_update_logo();
 
     img_sdc = lv_img_create(cont);
     lv_img_set_src(img_sdc, &img_sdcard);
@@ -359,6 +501,12 @@ void statubar_update(void) {
         lv_img_set_src(img_sdc, &img_sdcard);
         lv_label_set_text(label[STS_SDCARD], _lang("Integrity check"));
     } else if (-1 == g_bootup_sdcard_state) {
+        static bool sd_logo_card_last = false;
+        if (g_sdcard_enable != sd_logo_card_last) {
+            sd_logo_card_last = g_sdcard_enable;
+            if (g_setting.logo.mode == SETTING_LOGO_SDCARD)
+                statusbar_update_logo(); // card mounted or removed after boot
+        }
         if (g_sdcard_enable) {
             int cnt = get_videofile_cnt();
             float gb = sdcard_free_size() / 1024.0;

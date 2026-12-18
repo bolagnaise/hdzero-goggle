@@ -24,6 +24,8 @@
 #include "ui/page_headtracker.h"
 #include "ui/page_imagesettings.h"
 #include "ui/page_input.h"
+#include "ui/page_logo.h"
+#include "ui/ui_theme.h"
 #include "ui/page_osd.h"
 #include "ui/page_playback.h"
 #include "ui/page_power.h"
@@ -290,6 +292,10 @@ static void main_menu_create_entry(lv_obj_t *menu, lv_obj_t *section, page_pack_
     lv_obj_add_flag(pp->icon, LV_OBJ_FLAG_HIDDEN);
 
     lv_obj_set_style_text_font(cont, UI_MENU_ENTRY_FONT, 0);
+    if (!theme_is_stock()) {
+        lv_obj_set_style_bg_color(cont, theme_select_bg(), LV_STATE_CHECKED);
+        lv_obj_set_style_bg_opa(cont, LV_OPA_COVER, LV_STATE_CHECKED);
+    }
     lv_menu_set_load_page_event(menu, cont, pp->page);
 
     if (pp->on_created) {
@@ -319,6 +325,7 @@ void main_menu_init(void) {
     page_packs[page_packs_count++] = &pp_source;
     page_packs[page_packs_count++] = &pp_imagesettings;
     page_packs[page_packs_count++] = &pp_osd;
+    page_packs[page_packs_count++] = &pp_logo;
     page_packs[page_packs_count++] = &pp_power;
     page_packs[page_packs_count++] = &pp_fans;
     page_packs[page_packs_count++] = &pp_record;
@@ -340,9 +347,9 @@ void main_menu_init(void) {
     menu = lv_menu_create(lv_scr_act());
     lv_obj_clear_flag(menu, LV_OBJ_FLAG_SCROLLABLE);
 
-    lv_obj_set_style_bg_color(menu, lv_color_make(32, 32, 32), 0);
-    lv_obj_set_style_border_width(menu, 2, 0);
-    lv_obj_set_style_border_color(menu, lv_color_make(255, 0, 0), 0);
+    lv_obj_set_style_bg_color(menu, theme_panel_bg(), 0);
+    lv_obj_set_style_border_width(menu, theme_is_stock() ? 2 : 3, 0);
+    lv_obj_set_style_border_color(menu, theme_menu_border(), 0);
     lv_obj_set_style_border_side(menu, LV_BORDER_SIDE_LEFT | LV_BORDER_SIDE_RIGHT, 0);
     lv_obj_set_size(menu, UI_MENU_SIZE);
     lv_obj_set_pos(menu, UI_MENU_POSITION);

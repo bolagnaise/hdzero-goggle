@@ -7,6 +7,7 @@ extern "C" {
 #endif
 
 int statusbar_init(void);
+void statusbar_update_logo(void);
 void statubar_update(void);
 // Swap the RF source tag for "RF: Detecting..." while the blocking Auto
 // Detect source entry probes; restore the normal tag when done.

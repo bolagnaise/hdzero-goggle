@@ -298,6 +298,12 @@ const setting_t g_setting_defaults = {
         .calib_min = 1600,
         .calib_max = 2100,
     },
+    .logo = {
+        .mode = SETTING_LOGO_FPV_REBELS,
+    },
+    .theme = {
+        .id = 1, // UI_THEME_FPV_REBELS
+    },
     .has_all_features = true,
 };
 
@@ -695,6 +701,16 @@ void settings_load(void) {
 
     // storage
     g_setting.storage.logging = settings_get_bool("storage", "logging", g_setting_defaults.storage.logging);
+
+    // status bar logo
+    g_setting.logo.mode = ini_getl("logo", "mode", g_setting_defaults.logo.mode, SETTING_INI);
+    if (g_setting.logo.mode < 0 || g_setting.logo.mode > SETTING_LOGO_SDCARD)
+        g_setting.logo.mode = g_setting_defaults.logo.mode;
+
+    // menu colour theme
+    g_setting.theme.id = ini_getl("theme", "id", g_setting_defaults.theme.id, SETTING_INI);
+    if (g_setting.theme.id < 0 || g_setting.theme.id > 1)
+        g_setting.theme.id = g_setting_defaults.theme.id;
 
     // analog rssi
     g_setting.analog_rssi.calib_min = ini_getl("analog_rssi", "calib_min", g_setting_defaults.analog_rssi.calib_min, SETTING_INI);

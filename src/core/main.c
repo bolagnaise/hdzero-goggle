@@ -53,6 +53,7 @@ SDL_mutex *global_sdl_mutex;
 #include "ui/page_power.h"
 #include "ui/page_scannow.h"
 #include "ui/page_source.h"
+#include "ui/ui_theme.h"
 #include "ui/page_storage.h"
 #include "ui/ui_image_setting.h"
 #include "ui/ui_main_menu.h"
@@ -306,7 +307,7 @@ void lvgl_init() {
     style_init();
     lvgl_init_porting();
     lv_disp_t *dispp = lv_disp_get_default();
-    lv_theme_t *theme = lv_theme_default_init(dispp, lv_color_make(0xff, 0xff, 0xff), lv_palette_main(LV_PALETTE_RED),
+    lv_theme_t *theme = lv_theme_default_init(dispp, lv_color_make(0xff, 0xff, 0xff), theme_primary(),
                                               false, LV_FONT_DEFAULT);
     lv_disp_set_theme(dispp, theme);
     lv_obj_set_style_bg_color(lv_scr_act(), lv_color_make(64, 64, 64), 0);
