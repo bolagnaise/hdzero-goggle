@@ -65,7 +65,10 @@ int wifi_saved_count(void);
 const wifi_saved_t *wifi_saved_get(int index);
 int wifi_saved_find(const char *ssid);
 // Move (or add) a network to the top of the list and save it.
-void wifi_saved_remember(const char *ssid, const char *passwd, wifi_security_t security);
+// Returns false (and saves nothing) when the key can't work for the network.
+bool wifi_saved_remember(const char *ssid, const char *passwd, wifi_security_t security);
+// True when wpa_supplicant would accept this key (AUTO: WPA if any password).
+bool wifi_key_valid(wifi_security_t security, const char *passwd);
 void wifi_saved_forget(int index);
 
 // Write the wpa_supplicant.conf body: every saved network, most recent

@@ -32,6 +32,9 @@
 /* Saved networks                                                      */
 /* ------------------------------------------------------------------ */
 
+static bool is_hex_string(const char *s, size_t len);
+static void supplicant_forget(const char *ssid);
+
 static wifi_saved_t saved[WIFI_SAVED_MAX];
 static int saved_count = 0;
 static bool saved_loaded = false;
@@ -142,19 +145,43 @@ int wifi_saved_find(const char *ssid) {
     return -1;
 }
 
-void wifi_saved_remember(const char *ssid, const char *passwd, wifi_security_t security) {
+static wifi_security_t effective_security(wifi_security_t sec, const char *passwd) {
+    if (sec == WIFI_SEC_AUTO)
+        return passwd[0] ? WIFI_SEC_WPA : WIFI_SEC_OPEN;
+    return sec;
+}
+
+bool wifi_key_valid(wifi_security_t security, const char *passwd) {
+    const size_t len = strlen(passwd);
+    switch (effective_security(security, passwd)) {
+    case WIFI_SEC_OPEN:
+        return true;
+    case WIFI_SEC_WEP:
+        return len == 5 || len == 13 || is_hex_string(passwd, 10) || is_hex_string(passwd, 26);
+    case WIFI_SEC_EAP:
+        return false;
+    default:
+        return (len >= 8 && len <= 63) || is_hex_string(passwd, 64);
+    }
+}
+
+bool wifi_saved_remember(const char *ssid, const char *passwd, wifi_security_t security) {
     if (!saved_loaded) {
         saved_loaded = true; // avoid recursion from the first-boot migration
         wifi_saved_load();
     }
     if (!ssid || !ssid[0])
-        return;
+        return false;
     wifi_saved_t n = {0};
     snprintf(n.ssid, sizeof(n.ssid), "%s", ssid);
     snprintf(n.passwd, sizeof(n.passwd), "%s", passwd ? passwd : "");
     int found = wifi_saved_find(ssid);
     if (security == WIFI_SEC_AUTO && found >= 0)
         security = saved[found].security;
+    // A key the network can't take (e.g. the password keyboard was closed
+    // empty) is not saved.
+    if (!wifi_key_valid(security, n.passwd))
+        return false;
     n.security = security;
 
     // Drop the old copy (or the oldest network when the list is full),
@@ -168,15 +195,19 @@ void wifi_saved_remember(const char *ssid, const char *passwd, wifi_security_t s
     saved[0] = n;
     saved_count++;
     saved_store();
+    return true;
 }
 
 void wifi_saved_forget(int index) {
     saved_ensure_loaded();
     if (index < 0 || index >= saved_count)
         return;
+    char ssid[WIFI_SSID_MAX];
+    snprintf(ssid, sizeof(ssid), "%s", saved[index].ssid);
     memmove(&saved[index], &saved[index + 1], (size_t)(saved_count - index - 1) * sizeof(saved[0]));
     saved_count--;
     saved_store();
+    supplicant_forget(ssid); // also drop it from a running Join Wi-Fi
 }
 
 // wpa_supplicant reads a quoted string up to the last quote on the line,
@@ -211,13 +242,9 @@ void wifi_write_wpa_conf(FILE *fp) {
 
         // wpa_supplicant rejects the whole file over one bad key, so a
         // network whose key it would refuse is left out instead.
+        if (!wifi_key_valid(n->security, n->passwd))
+            continue;
         const size_t plen = strlen(n->passwd);
-        if (sec == WIFI_SEC_WEP && plen != 5 && plen != 13 && !is_hex_string(n->passwd, 10) &&
-            !is_hex_string(n->passwd, 26))
-            continue;
-        if (sec != WIFI_SEC_OPEN && sec != WIFI_SEC_WEP && (plen < 8 || plen > 64 ||
-                                                            (plen == 64 && !is_hex_string(n->passwd, 64))))
-            continue;
 
         hex_encode(n->ssid, hex, sizeof(hex));
         fprintf(fp, "network={\n");
@@ -389,6 +416,7 @@ static void *scan_thread(void *arg) {
 
 static void radio_down_if_unused(bool wait) { (void)wait; }
 void wifi_scan_release(void) {}
+static void supplicant_forget(const char *ssid) { (void)ssid; }
 
 #else
 
@@ -523,6 +551,34 @@ void wifi_scan_release(void) {
     }
     pthread_mutex_unlock(&scan_lock);
     radio_down_if_unused(false);
+}
+
+// Remove a forgotten network from a running wpa_supplicant, so it can't
+// be joined again before the next Apply or reboot rewrites the config.
+static void supplicant_forget(const char *ssid) {
+    if (!ctrl_socket_exists())
+        return;
+    char reply[4096];
+    if (wpa_request("LIST_NETWORKS", reply, sizeof(reply), 2) <= 0)
+        return;
+    // "network id / ssid / bssid / flags" header, then "id\tssid\t..." lines.
+    for (char *line = strtok(reply, "\n"); line; line = strtok(NULL, "\n")) {
+        char *tab = strchr(line, '\t');
+        if (!tab || !isdigit((unsigned char)line[0]))
+            continue;
+        *tab = 0;
+        char *ssid_field = tab + 1;
+        char *end = strchr(ssid_field, '\t');
+        if (end)
+            *end = 0;
+        char name[WIFI_SSID_MAX];
+        ssid_unescape(ssid_field, name, sizeof(name));
+        if (strcmp(name, ssid) == 0) {
+            char cmd[32], ok[64];
+            snprintf(cmd, sizeof(cmd), "REMOVE_NETWORK %d", atoi(line));
+            wpa_request(cmd, ok, sizeof(ok), 2);
+        }
+    }
 }
 
 #endif
