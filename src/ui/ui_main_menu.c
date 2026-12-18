@@ -328,16 +328,13 @@ void main_menu_init(void) {
         page_packs[page_packs_count++] = &pp_elrs;
         page_packs[page_packs_count++] = &pp_wifi;
     }
-    page_packs[page_packs_count++] = &pp_headtracker;
     page_packs[page_packs_count++] = &pp_playback;
     page_packs[page_packs_count++] = &pp_storage;
     page_packs[page_packs_count++] = &pp_version;
     page_packs[page_packs_count++] = &pp_focus_chart;
     page_packs[page_packs_count++] = &pp_clock;
     page_packs[page_packs_count++] = &pp_input;
-#if defined(HDZBOXPRO) || defined(HDZGOGGLE2)
-    page_packs[page_packs_count++] = &pp_analog_rssi;
-#endif
+    // Head Tracker and Analog RSSI (antenna) pages are hidden in this build.
     page_packs[page_packs_count++] = &pp_sleep;
 
     menu = lv_menu_create(lv_scr_act());
