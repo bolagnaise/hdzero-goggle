@@ -176,6 +176,7 @@ void record_saveStatus(RecordContext_t *recCtx, RecordStatus_e recStatus) {
     fd = open(REC_dataFILE, O_RDWR | O_CREAT, LOCKMODE);
     if (fd < 0) {
         LOGE("can't open %s: %s", REC_dataFILE, strerror(errno));
+        return;
     }
     if (lockfile(fd) < 0) {
         if (errno == EACCES || errno == EAGAIN) {
@@ -329,6 +330,13 @@ int record_start(RecordContext_t *recCtx) {
     switch (recCtx->params.fileNaming) {
     case NAMING_CONTIGUOUS:
         REC_filePathGet(sFile, sizeof(sFile), recCtx->params.packPath, REC_packPREFIX, nbFileIndex, recCtx->params.packType);
+        /* never truncate an existing recording */
+        for (int tries = 0; tries < 1000 && access(sFile, F_OK) == 0; tries++) {
+            LOGE("%s already exists, skipping index %d", sFile, nbFileIndex);
+            nbFileIndex++;
+            REC_filePathGet(sFile, sizeof(sFile), recCtx->params.packPath, REC_packPREFIX, nbFileIndex, recCtx->params.packType);
+        }
+        recCtx->nbFileIndex = nbFileIndex;
         break;
     case NAMING_DATE: {
         const time_t t = time(0);
@@ -496,6 +504,13 @@ bool record_pack(RecordContext_t *recCtx) {
     switch (recCtx->params.fileNaming) {
     case NAMING_CONTIGUOUS:
         REC_filePathGet(sFile, sizeof(sFile), recCtx->params.packPath, REC_packPREFIX, nbFileIndex, recCtx->params.packType);
+        /* never truncate an existing recording */
+        for (int tries = 0; tries < 1000 && access(sFile, F_OK) == 0; tries++) {
+            LOGE("%s already exists, skipping index %d", sFile, nbFileIndex);
+            nbFileIndex++;
+            REC_filePathGet(sFile, sizeof(sFile), recCtx->params.packPath, REC_packPREFIX, nbFileIndex, recCtx->params.packType);
+        }
+        recCtx->nbFileIndex = nbFileIndex;
         break;
     case NAMING_DATE: {
         const time_t t = time(0);
@@ -734,7 +749,13 @@ int record_checkDisk(RecordContext_t *recCtx) {
                 char *sTypes[] = REC_packEXTS;
                 int nIndex = disk_countMovies(recCtx->params.packPath, REC_packPREFIX,
                                               sTypes, REC_packTypesNUM, REC_packIndexLEN);
-                recCtx->nbFileIndex = nIndex + 1;
+                if (nIndex == DISK_countFAILED) {
+                    /* keep the current index rather than restarting at 0 and
+                     * overwriting hdz_0000 when the folder can't be read */
+                    LOGE("movies index scan failed, keeping %d", recCtx->nbFileIndex);
+                } else {
+                    recCtx->nbFileIndex = nIndex + 1;
+                }
                 LOGD("movies index: %d", recCtx->nbFileIndex);
             }
         }
