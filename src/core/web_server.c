@@ -1187,6 +1187,9 @@ static void api_logo_set(int sock, request_t *req, const char *body) {
     char path[256], tmp[272];
     logo_path(path, sizeof(path));
     snprintf(tmp, sizeof(tmp), "%s.part", path);
+    // One upload at a time: concurrent requests would share logo.png.part.
+    static pthread_mutex_t logo_lock = PTHREAD_MUTEX_INITIALIZER;
+    pthread_mutex_lock(&logo_lock);
     FILE *f = fopen(tmp, "wb");
     bool ok = f && fwrite(data, 1, (size_t)total, f) == (size_t)total;
     if (f) {
@@ -1197,9 +1200,11 @@ static void api_logo_set(int sock, request_t *req, const char *body) {
     free(data);
     if (!ok || rename(tmp, path) != 0) {
         unlink(tmp);
+        pthread_mutex_unlock(&logo_lock);
         send_error(sock, 500, "Internal Server Error", "couldn't write the SD card");
         return;
     }
+    pthread_mutex_unlock(&logo_lock);
 
     pthread_mutex_lock(&lvgl_mutex);
     g_setting.logo.mode = SETTING_LOGO_SDCARD;
