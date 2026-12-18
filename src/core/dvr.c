@@ -120,6 +120,23 @@ void dvr_set_race_label(const uint8_t *label, uint16_t len) {
     LOGI("dvr race label set to \"%s\"", clean);
 }
 
+void dvr_set_dirty_marker(bool dirty) {
+    if (dirty) {
+        if (access(DVR_DIRTY_MARKER, F_OK) == 0)
+            return;
+        FILE *fp = fopen(DVR_DIRTY_MARKER, "w");
+        if (fp)
+            fclose(fp);
+        sync(); // must be on flash before the recording's first SD write
+    } else {
+        unlink(DVR_DIRTY_MARKER);
+    }
+}
+
+bool dvr_dirty_marker_present(void) {
+    return access(DVR_DIRTY_MARKER, F_OK) == 0;
+}
+
 void dvr_clear_race_label(void) {
     pthread_mutex_lock(&dvr_mutex);
     dvr_race_label[0] = 0;
@@ -712,7 +729,10 @@ static void *dvr_worker(void *unused) {
                 // The recorder closed its writer (and, for PAUSE, live capture).
                 // A close error is reported, never retried.
                 if (error) LOGW("DVR %s finished with error %d", stop ? "stop" : "pause", error);
-                else recorder_set_unavailable(false, "stopped");
+                else {
+                    recorder_set_unavailable(false, "stopped");
+                    dvr_set_dirty_marker(false); // clean close: no boot check needed
+                }
                 error = 0;
                 recording = false;
                 pthread_mutex_lock(&dvr_mutex);
@@ -766,6 +786,7 @@ static void *dvr_worker(void *unused) {
                     (void)Display_Osd_Readback();
                 }
                 {
+                    if (start) dvr_set_dirty_marker(true);
                     error = control_transaction(queue, start ? RECORD_START : live_stop ? RECORD_LIVE_STOP : RECORD_CONFIG, epoch, &reply, DVR_ACK_ABANDON_S);
                     if (error == ECANCELED)
                         error = control_transaction(queue, RECORD_CONFIG, epoch, &reply, DVR_ACK_ABANDON_S);

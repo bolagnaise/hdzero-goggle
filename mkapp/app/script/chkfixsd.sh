@@ -12,13 +12,19 @@ while pidof record >/dev/null || pidof sdstat >/dev/null; do
     n=$((n + 1))
 done
 
+# Poll umount instead of a single try: it succeeds as soon as nothing holds
+# the card (usually well under a second), with a 5 s cap.
 echo "Umounting SD Card"
-umount /mnt/extsd
-if [ $? -eq 0 ]; then
-    echo "Umounting SD Card: SUCCESS"
-else
-    echo "Umounting SD Card: FAILURE"
-fi
+UMOUNTED=0
+i=0
+while [ $i -lt 50 ]; do
+    if umount /mnt/extsd 2> /dev/null; then
+        UMOUNTED=1
+        break
+    fi
+    usleep 100000
+    i=$((i + 1))
+done
 
 BLKDEV=/dev/mmcblk0p1
 if [ ! -b "$BLKDEV" ]; then
@@ -26,8 +32,16 @@ if [ ! -b "$BLKDEV" ]; then
 fi
 
 rm -f /tmp/fsck.result
-/bin/fsck.fat -y "$BLKDEV" > /tmp/fsck.log 2>&1
-RESULT=$?
+if [ "$UMOUNTED" = "1" ]; then
+    echo "Umounting SD Card: SUCCESS"
+    /bin/fsck.fat -y "$BLKDEV" > /tmp/fsck.log 2>&1
+    RESULT=$?
+else
+    # Never run fsck -y on a mounted card: that can corrupt a healthy one.
+    echo "Umounting SD Card: FAILURE, check skipped"
+    echo "card busy, fsck skipped" > /tmp/fsck.log
+    RESULT=8
+fi
 echo "fsck result: $RESULT" >> /tmp/fsck.log
 echo $RESULT > /tmp/fsck.result
 

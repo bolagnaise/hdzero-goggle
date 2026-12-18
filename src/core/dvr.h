@@ -53,6 +53,19 @@ void dvr_star();
 void dvr_set_race_label(const uint8_t *label, uint16_t len);
 void dvr_clear_race_label(void);
 
+// Boot-time SD check trigger. Created (and synced) just before a recording
+// starts, removed after the recorder confirms a clean stop. If it is still
+// there at boot, power was lost mid-recording and the card gets checked.
+// The app partition survives power loss, unlike the FAT dirty bit, which a
+// hard power-off always leaves set.
+#ifdef EMULATOR_BUILD
+#define DVR_DIRTY_MARKER "dvr_dirty"
+#else
+#define DVR_DIRTY_MARKER "/mnt/app/dvr_dirty"
+#endif
+void dvr_set_dirty_marker(bool dirty);
+bool dvr_dirty_marker_present(void);
+
 #ifdef __cplusplus
 }
 #endif

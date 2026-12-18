@@ -308,6 +308,10 @@ static repair_codes_t page_storage_repair_sd() {
                     } else {
                         if (exit_code == 1) {
                             status = RPC_SUCCESS_CARD_FIXED;
+                        } else if (exit_code == 8) {
+                            // chkfixsd.sh could not unmount the card and
+                            // skipped the check rather than fsck it mounted.
+                            status = RPC_ERR_PROCESS_DID_NOT_START;
                         } else {
                             status = RPC_SUCCESS_NO_CHANGES;
                         }
@@ -698,6 +702,13 @@ static void *page_storage_repair_thread(void *arg) {
             LOGI("SD filesystem clean - automatic integrity check skipped");
             pthread_exit(NULL);
         }
+        // The FAT dirty bit is set by any power-off while mounted, so on its
+        // own it means a full fsck (up to a minute on a big card) almost
+        // every boot. Only check when a recording was cut off by power loss.
+        if (!dvr_dirty_marker_present()) {
+            LOGI("No recording was interrupted - automatic integrity check skipped");
+            pthread_exit(NULL);
+        }
 
         page_storage.is_auto_sd_repair_active = true;
         pthread_mutex_lock(&lvgl_mutex);
@@ -706,7 +717,8 @@ static void *page_storage_repair_thread(void *arg) {
         lv_label_set_text(page_storage.note, buf);
         pthread_mutex_unlock(&lvgl_mutex);
 
-        page_storage_repair_sd();
+        if (page_storage_repair_sd() <= RPC_SUCCESS_CARD_FIXED)
+            dvr_set_dirty_marker(false);
 
         pthread_mutex_lock(&lvgl_mutex);
         page_storage_enable_controls();
