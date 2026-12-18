@@ -326,12 +326,13 @@ function stopVideo() {
 }
 
 // Browsers without native HLS (Chrome on Android, desktop) need hls.js
-// (Apache-2.0), which the goggles serve themselves. The jsDelivr copy is only
+// (Apache-2.0, full build: the light one can't demux the H.265 that TS
+// recordings use), which the goggles serve themselves. The jsDelivr copy is only
 // a fallback; both must match the pinned SRI hash. Safari on iPhone/iPad/Mac
 // plays .ts clips natively.
-const HLS_JS = ["/static/hls.light.min.js",
-  "https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.light.min.js"];
-const HLS_JS_SRI = "sha384-/BeMujhYypqhHfF/9NoUd/mu4azOqthJxhAorPzxz/v+J/NBslwnsuXAKDjKNGMv";
+const HLS_JS = ["/static/hls.min.js",
+  "https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js"];
+const HLS_JS_SRI = "sha384-OYXwUsBNRex9vwWB4Qxhv5BJQXmysScivKT6Q/AC3xiCOcczxtUcVMrTZ4DbM7M2";
 function loadScript(src) {
   return new Promise((ok, fail) => {
     const s = document.createElement("script");
@@ -359,7 +360,9 @@ async function playWithHlsJs(url) {
   if (!window.Hls || !Hls.isSupported()) throw new Error("this browser can't play .ts clips");
   hls = new Hls({ maxBufferLength: 20, enableWorker: true });
   hls.on(Hls.Events.ERROR, (_, d) => {
-    if (d.fatal) showNote("Playback failed (" + d.details + "). Download the clip instead.");
+    if (d.details === "bufferAddCodecError")
+      showNote("This browser can't decode this clip (H.265). Try Safari, or download it.");
+    else if (d.fatal) showNote("Playback failed (" + d.details + "). Download the clip instead.");
   });
   hls.loadSource(url);
   hls.attachMedia($("video"));
