@@ -22,6 +22,9 @@ extern "C" {
  *    POST /api/clip/star|unstar|delete   name=<clip file>
  *    GET  /api/settings, POST /api/settings  key=value
  *    POST /api/login            pin=<6 digits>; sets the hdz_auth cookie
+ *    GET  /api/theme            custom theme colours, name, logo state
+ *    POST /api/theme[?apply=1]  body: theme.ini from the web theme editor
+ *    GET  /api/logo, POST /api/logo   body: PNG (max 512 KB) -> SD logo.png
  *
  *  Everything but the page itself, its static files and /api/login needs
  *  the hdz_auth cookie, which the phone gets by entering the PIN shown on the

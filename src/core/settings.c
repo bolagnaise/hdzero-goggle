@@ -738,7 +738,7 @@ void settings_load(void) {
 
     // menu colour theme
     g_setting.theme.id = ini_getl("theme", "id", g_setting_defaults.theme.id, SETTING_INI);
-    if (g_setting.theme.id < 0 || g_setting.theme.id > 1)
+    if (g_setting.theme.id < 0 || g_setting.theme.id > 2) // ui_theme_id_t
         g_setting.theme.id = g_setting_defaults.theme.id;
 
     // analog rssi
