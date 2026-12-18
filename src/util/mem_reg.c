@@ -2,10 +2,13 @@
 // Copyright (c) 2026 bolagnaise. Part of the custom firmware additions; see LICENSING.md.
 #include "mem_reg.h"
 
-#include <fcntl.h>
 #include <stdio.h>
+
+#ifndef EMULATOR_BUILD
+#include <fcntl.h>
 #include <sys/mman.h>
 #include <unistd.h>
+#endif
 
 #include "util/system.h"
 
