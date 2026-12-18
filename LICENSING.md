@@ -29,6 +29,12 @@ License, version 3 or (at your option) any later version (GPL-3.0-or-later).**
   installed to `/mnt/app/backpack/` and flashed by "Update ESP32" on the
   Firmware page when the SD card has no `ELRS/firmware.bin`. Its source is
   that project's repository at the tag named in the script.
+- **hls.js 1.7.5** (Apache-2.0, <https://github.com/video-dev/hls.js>):
+  `mkapp/app/web/hls.light.min.js` is the unmodified `dist/hls.light.min.js`
+  from the npm package (source-map comment removed). The phone web app loads
+  it to play `.ts` clips in browsers without native HLS. Its licence is in
+  `mkapp/app/web/LICENSE-hls.js.txt`; Apache-2.0 code may be combined into a
+  GPL-3.0 work.
 
 ## What this means if you redistribute it
 
