@@ -24,11 +24,11 @@
 </p>
 
 <p align="center">
-  <a href="docs/showcase/hdzero-custom-fw-showcase.mp4">
+  <a href="https://youtu.be/jsHh3IcZ91o">
     <img src="docs/showcase/thumbnail.jpg" alt="Feature tour video (4:24)" width="720">
   </a>
   <br>
-  <sub><b><a href="docs/showcase/hdzero-custom-fw-showcase.mp4">▶ Watch the feature tour (4:24)</a></b></sub>
+  <sub><b><a href="https://youtu.be/jsHh3IcZ91o">▶ Watch the feature tour (4:24)</a></b></sub>
 </p>
 
 > [!IMPORTANT]
