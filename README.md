@@ -1,5 +1,29 @@
-# HDZero Goggles Custom Firmware
+<p align="center">
+  <img src="docs/images/banner.png" alt="HDZero Goggles Custom Firmware" width="100%">
+</p>
 
+<p align="center">
+  <a href="LICENSE-GPL-3.0"><img src="https://img.shields.io/badge/licence-GPL--3.0--or--later-c8373a?style=for-the-badge" alt="Licence: GPL-3.0-or-later"></a>
+  <img src="https://img.shields.io/badge/version-9.6.0-222?style=for-the-badge" alt="Version 9.6.0">
+  <img src="https://img.shields.io/badge/HDZero-Goggles%202%20%C2%B7%20Goggles%20%C2%B7%20BoxPro-444?style=for-the-badge" alt="Goggles 2, Goggles, BoxPro">
+</p>
+
+<p align="center">
+  <a href="../../actions/workflows/build_and_release_goggle2.yml"><img src="../../actions/workflows/build_and_release_goggle2.yml/badge.svg?branch=custom-fw" alt="Goggle 2 build"></a>
+  <a href="../../actions/workflows/build_and_release_goggle.yml"><img src="../../actions/workflows/build_and_release_goggle.yml/badge.svg?branch=custom-fw" alt="Goggle build"></a>
+  <a href="../../actions/workflows/build_and_release_boxpro.yml"><img src="../../actions/workflows/build_and_release_boxpro.yml/badge.svg?branch=custom-fw" alt="BoxPro build"></a>
+  <a href="../../actions/workflows/build_emulator.yml"><img src="../../actions/workflows/build_emulator.yml/badge.svg?branch=custom-fw" alt="Emulator build"></a>
+</p>
+
+<p align="center">
+  <a href="#features"><b>Features</b></a> ·
+  <a href="#see-it"><b>Screenshots</b></a> ·
+  <a href="#install"><b>Install</b></a> ·
+  <a href="#licence-the-important-bit"><b>Licence</b></a> ·
+  <a href="#building-it-yourself"><b>Build it</b></a>
+</p>
+
+> [!IMPORTANT]
 > **Licence: GPL-3.0-or-later.** Free to use, free to change, free to share.
 > If you ship a build of it, you ship the source too. That's the deal.
 > (The HDZero base code stays MIT. See [Licence](#licence-the-important-bit).)
@@ -8,11 +32,37 @@ Custom firmware for the **HDZero Goggles 2** (also builds for the original
 Goggles and the BoxPro), built on the open-source HDZero goggle code.
 
 It records when you plug in a battery. It keeps your clip when the battery
-falls out. It boots faster, it's themed, and it does a pile of things a goggle
-firmware should probably have done already.
+falls out. It boots faster, it's themed, it puts your DVR on your phone, and it
+does a pile of things a goggle firmware should probably have done already.
 
 It's free. Free as in "you didn't have to donate to get your DVR back".
 Free as in "here's the source, go nuts".
+
+### At a glance
+
+| | | |
+|:--|:--|:--|
+| 🎥 **Recording that records**<br>Auto-record that recovers, power-cut-proof MP4, rolling recording | 🛩️ **Record Mode *Arm***<br>Clips start when the quad arms and stop when it disarms | 🧾 **OSD + telemetry files**<br>`.osd` for OSD overlay tools, `.srt` subtitles with link, battery and GPS |
+| 📱 **DVR on your phone**<br>Browse, play, star, download and delete clips over Wi-Fi, PIN-protected | 📶 **Wi-Fi that works**<br>Hotspot / Join Wi-Fi, a network picker with 10 saved networks, a faster hotspot | ⚡ **Faster boot**<br>Background chip bring-up, no fixed sleeps, `boot:` timestamps |
+| 🕒 **A clock that's right**<br>NTP sync over Wi-Fi, time zones, drift correction | 🎨 **Themes and logos**<br>Two colour themes and a choice of logos, or your own `logo.png` | 📡 **ELRS Backpack bundled**<br>1.5.9 from source, plus a telemetry patch |
+
+<a id="see-it"></a>
+
+### See it
+
+| | |
+|:--:|:--:|
+| <img src="docs/images/goggle-menu.png" alt="Main menu" width="100%"> | <img src="docs/images/goggle-record.png" alt="Record Option page" width="100%"> |
+| Main menu | Record Option: Auto, Manual, Screen, Arm |
+| <img src="docs/images/goggle-theme.png" alt="Theme page" width="100%"> | <img src="docs/images/goggle-wifi.png" alt="Wi-Fi page with the web app address and PIN" width="100%"> |
+| Theme and Logo | Wi-Fi: Hotspot or Join Wi-Fi, with the phone app's address and PIN |
+
+<p align="center">
+  <img src="docs/images/phone-app.jpg" alt="Phone web app: PIN, clips, player, settings" width="100%"><br>
+  <sub>The phone web app: PIN sign-in, clips, player, Record Options.</sub>
+</p>
+
+<sub>Screenshots are from the SDL emulator, so the battery reads 0 V and there's no SD card. Your goggles will be less dramatic.</sub>
 
 ---
 
@@ -97,55 +147,61 @@ Free as in "here's the source, go nuts".
   subtitles and Record Mode *Arm*. Turn on **Backpack telemetry (ESP-NOW)** on
   your ELRS transmitter to feed it.
 
-### Phone web app
+### Your DVR, on your phone
 
-With Wi-Fi on (Settings > Wi-Fi Module), open `http://<goggle address>/`
-(the address shown on the Wi-Fi page, 192.168.2.122 by default in host mode)
-in a phone browser to browse, play, download, star and delete DVR clips and
-change the Record Options, without taking the SD card out. `.ts` clips play
-in the browser through an HLS playlist of the original file (natively on
-Safari and newer Chrome; other browsers use the bundled hls.js), so nothing
-is converted on the goggles. Clips still being recorded are left alone,
-transfers slow to 2 MB/s while recording so the recorder keeps the SD card,
-and the server runs at low priority.
+Turn on Wi-Fi, open the address from the Wi-Fi page (`http://192.168.2.122/`
+on the hotspot) in your phone's browser, and the SD card can stay where it is.
 
-The first time, the phone asks for the 6-digit PIN shown on the Wi-Fi page
-next to the address, then stays signed in. Five wrong PINs lock it for a
-minute. To make a new PIN and sign every phone out, delete `pin` and
-`token` under `[web]` in `setting.ini`. The default hotspot password is
-public, so changing it is still a good idea. Turn the web app off with
-`web_app=0` under `[wifi]` in `setting.ini`. In the emulator it listens on
-port 8080.
+- **Browse and play clips** in the browser, `.ts` included. No app, no
+  converting: the goggles hand the original file to the phone as an HLS
+  stream. Safari and newer Chrome play it natively; everything else gets the
+  bundled hls.js, so it works on the field with no internet.
+- **Star, download, delete.** Stars are the same `hot_` favourites the goggles
+  use. Download the clip, its `.osd` and its `.srt`. Star marks you set
+  in flight show up as chips you can jump to.
+- **Record Options from the couch.** Record Mode, format, bitrate, rate
+  control, Record OSD, naming, rolling recording and stop delay.
+- **A PIN, because the hotspot password is printed on the internet.** The
+  first visit asks for the 6-digit PIN shown on the Wi-Fi page, then that
+  phone stays signed in. Five wrong guesses and it sulks for a minute. Delete
+  `pin` and `token` under `[web]` in `setting.ini` to get a new PIN and sign
+  every phone out. Other websites can't poke it through your browser either.
+- **It knows its place.** Clips still being recorded are off-limits, transfers
+  drop to 2 MB/s while recording so the recorder keeps the SD card, and the
+  server runs at low priority. Don't want it? `[wifi] web_app=0`.
 
-### Wi-Fi
+### Wi-Fi that isn't from 2009
 
-- The modes are called **Hotspot** (the goggles make their own network) and
-  **Join Wi-Fi** (the goggles join yours).
-- In Join Wi-Fi mode, clicking SSID opens a list of nearby networks with
-  their signal, plus your saved networks. Pick a saved network to rejoin it
-  without typing the password; pick a new one and only the password is
-  asked for; open networks need nothing. "Hidden network..." lets you type a
-  name. Up to 10 networks are saved (Func click on one, twice, forgets it),
-  and the goggles join whichever saved network is in range.
-- Hotspot uses WPA2-CCMP only (TKIP limited phones to 54 Mbit/s), 802.11n
-  short guard interval, DTIM 1, and keeps phones connected at the edge of
-  range. If the Wi-Fi driver refuses any of that, the old settings are used.
-  Phones that joined before may need to forget the HDZero network once.
-- The Wi-Fi chip (XR819) is 2.4 GHz only, single antenna, 20 MHz channels,
-  so 5 GHz and 40/80 MHz channels are not possible on this hardware.
+- **Hotspot** and **Join Wi-Fi**, because "Host" and "Client" meant nothing to
+  anyone.
+- **Pick a network from a list.** In Join Wi-Fi mode, click SSID: nearby
+  networks with signal bars, plus your saved ones. Saved networks rejoin
+  without the password, new ones ask only for the password, open ones ask for
+  nothing, and "Hidden network..." is there for the paranoid. Up to 10 are
+  remembered, the goggles join whichever is in range, and Func-click twice
+  forgets one. All on the scroll wheel, no phone needed (typing a password
+  with a dial builds character).
+- **A faster, steadier hotspot.** WPA2-CCMP only (TKIP capped phones at
+  54 Mbit/s), 802.11n short guard interval, DTIM 1, bigger network buffers,
+  and phones stay connected at the edge of range. If the driver refuses any
+  of it, the old settings come back. Phones that joined before may need to
+  forget the HDZero network once.
+- **Physics still applies.** The XR819 chip is 2.4 GHz, one antenna, 20 MHz
+  channels. No 5 GHz, no 40 MHz, no matter how nicely you ask.
 
 ### Still cooking
 
-These are in the code and built by CI, but haven't been flown and checked on
-real goggles yet. Report back, and be nice about it.
-
-- Screen recorder of the menu (Record Mode *Screen*).
-- Record Mode *Arm* and the `.srt` subtitles (need the patched backpack flashed
-  with *Update ESP32*, plus telemetry turned on at the TX).
-- HDMI In image settings.
-- Boot speed-ups round 2 (background tuner/HDMI start).
-- Clock drift correction.
-- Phone web app and the Wi-Fi picker/hotspot tuning.
+> [!WARNING]
+> These are in the code and built by CI, but haven't been flown and checked on
+> real goggles yet. Report back, and be nice about it.
+>
+> - Screen recorder of the menu (Record Mode *Screen*).
+> - Record Mode *Arm* and the `.srt` subtitles (need the patched backpack flashed
+>   with *Update ESP32*, plus telemetry turned on at the TX).
+> - HDMI In image settings.
+> - Boot speed-ups round 2 (background tuner/HDMI start).
+> - Clock drift correction.
+> - Phone web app and the Wi-Fi picker/hotspot tuning.
 
 ---
 
@@ -161,6 +217,9 @@ the page. You need to be signed in to GitHub to download artifacts.
 
 ### 2. Coming from a closed or paywalled build? Reset first.
 
+<details>
+<summary><b>How to get back to stock HDZero</b> (skip this if you're on stock or this firmware already)</summary>
+
 If your goggles run a build whose source you can't see, put them back on stock
 HDZero first. Either:
 
@@ -175,6 +234,8 @@ HDZero first. Either:
      files, then eject.
   4. Unplug everything except power, insert the card, power on and **wait
      5 minutes**. It worked if the three files are gone from the card.
+
+</details>
 
 ### 3. Flash it
 
@@ -230,7 +291,10 @@ CI builds everything on every push (Goggle, Goggle 2, BoxPro, and the
 emulator for macOS and Linux). To build locally you need Linux (or the
 devcontainer).
 
-### Environment setup
+<details>
+<summary><b>Setup, build commands, Nix, SD card dev runs and the emulator</b></summary>
+
+#### Environment setup
 
 Either use the [devcontainer](https://containers.dev/) (vscode prompts you to
 reopen the repo in it), or set up natively. CMake is required, and a script
@@ -242,7 +306,7 @@ does the rest:
 
 Note: unpacking the repository on Windows can damage files and break builds.
 
-### Build
+#### Build
 
 ```
 ~/hdzero-goggle$ cd build_goggle2          # or build_goggle / build_boxpro
@@ -254,7 +318,7 @@ The firmware lands in `build_goggle2/out/HDZERO_GOGGLE2-77-198-9.6.0-<commit>.bi
 To bundle the ELRS Backpack like CI does, run `scripts/build_backpack.sh`
 before building (needs Python; it installs PlatformIO).
 
-### Nix
+#### Nix
 
 With [nix](https://nixos.org/download/) and flakes enabled:
 
@@ -266,7 +330,7 @@ nix build .#boxpro-app
 
 `nix flake check` builds all three without leaving `result` links.
 
-### Running from the SD card (development)
+#### Running from the SD card (development)
 
 The goggles run `develop.sh` from the SD card root if it exists, so you can test
 a build without flashing:
@@ -285,7 +349,7 @@ else
 fi
 ```
 
-### Emulator
+#### Emulator
 
 Needs build tools and SDL2 (`sudo apt-get install build-essential libsdl2-dev`).
 
@@ -297,6 +361,8 @@ Needs build tools and SDL2 (`sudo apt-get install build-essential libsdl2-dev`).
 ```
 
 Keys: `a` right button, `w`/`s` wheel up/down, `d` wheel press, `F11` full screen.
+
+</details>
 
 ---
 
