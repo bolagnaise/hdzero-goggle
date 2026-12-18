@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/banner.png" alt="FPV Rebels: HDZero Goggles Custom Firmware" width="100%">
+  <img src="docs/images/banner.png" alt="HDZero Goggles Custom Firmware" width="100%">
 </p>
 
 <p align="center">
@@ -44,7 +44,7 @@ Free as in "here's the source, go nuts".
 |:--|:--|:--|
 | 🎥 **Recording that records**<br>Auto-record that recovers, power-cut-proof MP4, rolling recording | 🛩️ **Record Mode *Arm***<br>Clips start when the quad arms and stop when it disarms | 🧾 **OSD + telemetry files**<br>`.osd` for OSD overlay tools, `.srt` subtitles with link, battery and GPS |
 | 📱 **DVR on your phone**<br>Browse, play, star, download and delete clips over Wi-Fi, PIN-protected | 📶 **Wi-Fi that works**<br>Hotspot / Join Wi-Fi, a network picker with 10 saved networks, a faster hotspot | ⚡ **Faster boot**<br>Background chip bring-up, no fixed sleeps, `boot:` timestamps |
-| 🕒 **A clock that's right**<br>NTP sync over Wi-Fi, time zones, drift correction | 🎨 **Themes and logos**<br>FPV Rebels or classic HDZero, or your own `logo.png` | 📡 **ELRS Backpack bundled**<br>1.5.9 from source, plus a telemetry patch |
+| 🕒 **A clock that's right**<br>NTP sync over Wi-Fi, time zones, drift correction | 🎨 **Themes and logos**<br>Two colour themes and a choice of logos, or your own `logo.png` | 📡 **ELRS Backpack bundled**<br>1.5.9 from source, plus a telemetry patch |
 
 <a id="see-it"></a>
 
@@ -52,8 +52,8 @@ Free as in "here's the source, go nuts".
 
 | | |
 |:--:|:--:|
-| <img src="docs/images/goggle-menu.png" alt="Main menu, FPV Rebels theme" width="100%"> | <img src="docs/images/goggle-record.png" alt="Record Option page" width="100%"> |
-| Main menu, FPV Rebels theme | Record Option: Auto, Manual, Screen, Arm |
+| <img src="docs/images/goggle-menu.png" alt="Main menu" width="100%"> | <img src="docs/images/goggle-record.png" alt="Record Option page" width="100%"> |
+| Main menu | Record Option: Auto, Manual, Screen, Arm |
 | <img src="docs/images/goggle-theme.png" alt="Theme page" width="100%"> | <img src="docs/images/goggle-wifi.png" alt="Wi-Fi page with the web app address and PIN" width="100%"> |
 | Theme and Logo | Wi-Fi: Hotspot or Join Wi-Fi, with the phone app's address and PIN |
 
