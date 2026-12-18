@@ -140,7 +140,7 @@ static lv_obj_t *page_playback_create(lv_obj_t *parent, panel_arr_t *arr) {
     }
 
     lv_obj_t *label = lv_label_create(cont);
-    snprintf(buf, sizeof(buf), "*%s\n**%s", _lang("Long press the Enter button to exit"), _lang("Long press the Func button to delete"));
+    snprintf(buf, sizeof(buf), "*%s\n**%s", _lang("Long press the Enter button to exit"), _lang("Long press the Func button to delete (or batch delete)"));
     lv_label_set_text(label, buf);
     lv_obj_set_style_text_font(label, UI_PAGE_LABEL_FONT, 0);
     lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_LEFT, 0);
@@ -443,7 +443,70 @@ static void delete_video_file(int seq) {
     }
 }
 
+// Batch delete: the first file of a range is remembered by its label so it
+// survives list refreshes. Empty means no range is being selected.
+static char range_anchor[64] = "";
+static bool status_is_range = false;
+
+static int find_seq_by_label(const char *label) {
+    for (int seq = 0; seq < media_db.count; seq++) {
+        media_file_node_t const *pnode = get_list(seq);
+        if (pnode && strcmp(pnode->label, label) == 0)
+            return seq;
+    }
+    return -1;
+}
+
+static bool is_protected(media_file_node_t const *pnode) {
+    // Favourites (hot_) are never removed by a batch delete.
+    return strncmp(pnode->filename, REC_hotPREFIX, strlen(REC_hotPREFIX)) == 0;
+}
+
+static int range_count(int a, int b, int *skipped) {
+    int lo = a < b ? a : b, hi = a < b ? b : a, n = 0;
+    *skipped = 0;
+    for (int seq = lo; seq <= hi; seq++) {
+        media_file_node_t const *pnode = get_list(seq);
+        if (!pnode)
+            continue;
+        if (is_protected(pnode))
+            (*skipped)++;
+        else
+            n++;
+    }
+    return n;
+}
+
+static void delete_video_range(int a, int b) {
+    int lo = a < b ? a : b, hi = a < b ? b : a;
+    int total = hi - lo + 1;
+    char(*labels)[64] = calloc(total, sizeof(*labels));
+    if (!labels)
+        return;
+
+    int n = 0;
+    for (int seq = lo; seq <= hi; seq++) {
+        media_file_node_t const *pnode = get_list(seq);
+        if (pnode && !is_protected(pnode))
+            snprintf(labels[n++], sizeof(labels[0]), "%s", pnode->label);
+    }
+
+    char cmd[160];
+    for (int i = 0; i < n; i++) {
+        snprintf(cmd, sizeof(cmd), "rm -f %s%s.*", MEDIA_FILES_DIR, labels[i]);
+        system_exec(cmd);
+    }
+    free(labels);
+    LOGI("batch delete: removed %d files", n);
+
+    walk_sdcard();
+    sdcard_update_free_size();
+    media_db.cur_sel = constrain(lo, 0, (media_db.count - 1));
+    update_page();
+}
+
 static void page_playback_exit() {
+    range_anchor[0] = 0;
     page_playback_close_status_box();
     clear_videofile_cnt();
     update_page();
@@ -478,7 +541,7 @@ void pb_key(uint8_t const key) {
     if (!key || !media_db.count || (!done && status_displayed && !status_deleting)) {
         return;
     }
-    char text[128];
+    char text[256];
     done = false;
     switch (key) {
     case DIAL_KEY_UP: // up
@@ -531,7 +594,14 @@ void pb_key(uint8_t const key) {
 
     case DIAL_KEY_CLICK: // Enter
         if (status_displayed) {
-            delete_video_file(media_db.cur_sel);
+            if (status_is_range) {
+                int anchor = find_seq_by_label(range_anchor);
+                if (anchor >= 0)
+                    delete_video_range(anchor, media_db.cur_sel);
+                range_anchor[0] = 0;
+            } else {
+                delete_video_file(media_db.cur_sel);
+            }
             status_deleting = page_playback_close_status_box();
         } else if (get_seleteced(media_db.cur_sel, fname)) {
             mplayer_file(fname);
@@ -547,6 +617,14 @@ void pb_key(uint8_t const key) {
 
     case RIGHT_KEY_CLICK:
         if (status_displayed) {
+            if (!status_is_range) {
+                // Mark this file as the first of a range to delete.
+                media_file_node_t const *pnode = get_list(media_db.cur_sel);
+                if (pnode)
+                    snprintf(range_anchor, sizeof(range_anchor), "%s", pnode->label);
+            } else {
+                range_anchor[0] = 0;
+            }
             status_deleting = page_playback_close_status_box();
         } else {
             mark_video_file(media_db.cur_sel);
@@ -555,8 +633,24 @@ void pb_key(uint8_t const key) {
 
     case RIGHT_KEY_PRESS:
         if (!status_displayed) {
-            snprintf(text, sizeof(text), "%s", "Click center of dial to continue.\nClick function(right button) or scroll to exit.");
-            page_playback_open_status_box("Are you sure you want to DELETE the file", text);
+            int anchor = range_anchor[0] ? find_seq_by_label(range_anchor) : -1;
+            if (anchor >= 0 && anchor != media_db.cur_sel) {
+                int skipped = 0;
+                int n = range_count(anchor, media_db.cur_sel, &skipped);
+                char title[96];
+                snprintf(title, sizeof(title), "DELETE %d files from %s to here?", n, range_anchor);
+                if (skipped)
+                    snprintf(text, sizeof(text), "%d favourite(s) will be kept.\nClick center of dial to delete.\nClick function or scroll to cancel.", skipped);
+                else
+                    snprintf(text, sizeof(text), "%s", "Click center of dial to delete.\nClick function or scroll to cancel.");
+                status_is_range = true;
+                page_playback_open_status_box(title, text);
+            } else {
+                range_anchor[0] = 0;
+                snprintf(text, sizeof(text), "%s", "Click center of dial to delete this file.\nClick function to mark it as the FIRST file of a batch,\nthen long press function on the LAST file.\nScroll to exit.");
+                status_is_range = false;
+                page_playback_open_status_box("Are you sure you want to DELETE the file", text);
+            }
             status_deleting = true;
         } else {
             page_playback_close_status_box();
