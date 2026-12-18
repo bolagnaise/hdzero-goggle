@@ -660,8 +660,11 @@ static void page_storage_on_right_button(bool is_short) {
 }
 
 static void page_storage_post_bootup_action(void (*complete_callback)()) {
-    page_storage_init_auto_sd_repair();
+    // Assign the completion callback first: a skipped check marks the repair
+    // as invoked straight away, and detect_sdcard() may fire the callback as
+    // soon as it sees that.
     sdcard_ready_cb = complete_callback;
+    page_storage_init_auto_sd_repair();
 }
 
 /**
@@ -705,7 +708,11 @@ static void *page_storage_repair_thread(void *arg) {
         // The FAT dirty bit is set by any power-off while mounted, so on its
         // own it means a full fsck (up to a minute on a big card) almost
         // every boot. Only check when a recording was cut off by power loss.
-        if (!dvr_dirty_marker_present()) {
+        // Boot only: a card inserted later is checked as before.
+        static bool boot_check_done = false;
+        bool boot_check = !boot_check_done;
+        boot_check_done = true;
+        if (boot_check && !dvr_dirty_marker_present()) {
             LOGI("No recording was interrupted - automatic integrity check skipped");
             pthread_exit(NULL);
         }

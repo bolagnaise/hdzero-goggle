@@ -32,6 +32,8 @@ void battery_init();
 // charge to 4.20 V or to 4.35 V. Between CELL_MIN_COUNT and CELL_MAX_COUNT.
 int battery_cells_for_millivolts(int mv);
 void battery_update();
+// true exactly once after a deferred AUTO cell-count detect completes
+bool battery_take_cell_count_refresh(void);
 
 bool battery_is_low();
 battery_warn_level_t battery_warn_level(void);
