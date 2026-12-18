@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (c) 2026 bolagnaise. Part of the custom firmware additions; see LICENSING.md.
 # Live GUI simulator: builds the Goggle 2 SDL emulator, runs it, and
 # rebuilds + relaunches whenever a source file under src/ changes.
 # Keys: w/s = wheel, d = wheel press (hold = long press), l = right button.
