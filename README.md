@@ -2,6 +2,14 @@
 
 Custom firmware for the HDZero Goggles, Goggles 2 and BoxPro, built from the open-source HDZero goggle project (MIT licence).
 
+## Licence
+
+This firmware is free. You can use, change and share it.
+
+- The code inherited from the HDZero goggle project stays under the MIT licence. See [LICENSE](LICENSE); its copyright notices are kept as they were.
+- The new work added in this firmware is licensed under the GNU General Public License v3.0 or later. See [LICENSE-GPL-3.0](LICENSE-GPL-3.0). New files carry an `SPDX-License-Identifier: GPL-3.0-or-later` header.
+- The combined firmware, as built and distributed, is therefore under GPL-3.0. Anyone who distributes a build that includes this work must also publish its source code under the same terms.
+
 ## Environment Setup
 
 The firmware can either be built in a [devcontainer](https://containers.dev/) or natively on a linux machine.
