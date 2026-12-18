@@ -567,7 +567,9 @@ void msp_process_packet() {
             break;
         case MSP_SET_RTC:
             // Wi-Fi time (NTP + automatic time zone) wins over backpack time.
-            if (packet.payload_size > 0 && !time_sync_done()) {
+            if (time_sync_done()) {
+                LOGI("ELRS: backpack time ignored, clock already set over Wi-Fi");
+            } else if (packet.payload_size >= 6) {
                 struct rtc_date rd;
                 rd.year = packet.payload[0] + 1900;
                 rd.month = packet.payload[1] + 1;
@@ -579,8 +581,13 @@ void msp_process_packet() {
                     struct timeval tv;
                     rtc_rd2tv(&rd, &tv);
                     clock_drift_on_trusted_set(tv.tv_sec, "ELRS");
+                    rtc_set_clock(&rd);
+                    LOGI("ELRS: clock set from backpack to %d-%02d-%02d %02d:%02d:%02d",
+                         rd.year, rd.month, rd.day, rd.hour, rd.min, rd.sec);
+                } else {
+                    LOGW("ELRS: ignoring invalid backpack time %d-%02d-%02d %02d:%02d:%02d",
+                         rd.year, rd.month, rd.day, rd.hour, rd.min, rd.sec);
                 }
-                rtc_set_clock(&rd);
             }
             break;
         case MSP_SET_DVR_NAME:
