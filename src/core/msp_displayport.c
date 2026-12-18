@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "osd.h"
+#include "osd_file.h"
 #include "util/time.h"
 
 uint8_t crc8tab[256] = {
@@ -483,9 +484,11 @@ void clear_screen() {
             fc_osd[i][j] = 0x20;
         }
     }
+    osd_file_note_update();
 }
 
 void update_osd(uint16_t *line_buf, uint8_t row) {
     memcpy(fc_osd[row], line_buf, HD_HMAX * sizeof(uint16_t));
+    osd_file_note_update();
     osd_signal_update();
 }

@@ -35,6 +35,7 @@ SDL_mutex *global_sdl_mutex;
 #include "core/sleep_mode.h"
 #include "core/thread.h"
 #include "core/time_sync.h"
+#include "core/osd_file.h"
 #include "platform/paths.h"
 #include "driver/beep.h"
 #include "driver/dm5680.h"
@@ -396,6 +397,7 @@ int main(int argc, char *argv[]) {
     boot_mark("source started");
     create_threads();
     time_sync_start();
+    osd_file_start();
 
     // 8. Synthetic counter for gif refresh
     gif_cnt = 0;

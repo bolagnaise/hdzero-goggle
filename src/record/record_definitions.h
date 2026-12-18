@@ -76,6 +76,7 @@ extern "C" {
 #define REC_packPREFIX      "hdz_"
 #define REC_hotPREFIX       "hot_"
 #define REC_starSUFFIX      ".star.txt"
+#define REC_osdFileTYPE     "osd" // per-clip FC OSD file (core/osd_file.c)
 #define REC_packHotPREFIX   REC_hotPREFIX REC_packPREFIX
 #define REC_packMP4         "mp4"
 #define REC_packTS          "ts"

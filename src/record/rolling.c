@@ -204,6 +204,12 @@ int rolling_delete_clip(const char *packPath, const char *name) {
                  packPath, (int)(dot - name), name) < (int)sizeof(path)) {
         unlink(path);
     }
+    /* The clip's separate OSD file (hdz_0001.osd), when OSD files are on. */
+    if (dot != NULL &&
+        snprintf(path, sizeof(path), "%s%.*s" DOT REC_osdFileTYPE,
+                 packPath, (int)(dot - name), name) < (int)sizeof(path)) {
+        unlink(path);
+    }
 
     return 0;
 }

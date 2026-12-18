@@ -124,6 +124,7 @@ typedef struct {
     bool format_ts;
     setting_record_bitrate_scale_t bitrate_scale;
     bool osd;
+    bool osd_file; // also save the FC OSD of each clip as <clip>.osd
     bool audio;
     bool audio_out; // master switch: headphone/line-out audio on or off
     setting_record_audio_source_t audio_source;
