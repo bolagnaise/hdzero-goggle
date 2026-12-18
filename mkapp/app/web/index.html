@@ -142,6 +142,7 @@ h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var
 "use strict";
 const $ = (id) => document.getElementById(id);
 let clips = [], filter = "all", current = null, hls = null, hlsLoading = null, settingsData = null;
+let playToken = 0; // bumped whenever the player changes clip or stops
 
 function toast(msg, err) {
   const t = $("toast");
@@ -250,7 +251,15 @@ async function toggleStar(c) {
     if (wasOpen) {
       const label = c.hot ? c.label.replace(/^hot_/, "") : "hot_" + c.label;
       const n = clips.find((x) => x.label === label);
-      if (n) { current = n; renderPlayerMeta(); }
+      if (n) {
+        // The file was renamed: reload the player from the new name and
+        // carry on from the same place.
+        const v = $("video");
+        const at = v.currentTime, playing = !v.paused;
+        await openClip(n);
+        const resume = () => { v.currentTime = at; if (playing) v.play().catch(() => {}); };
+        if (v.readyState >= 1) resume(); else v.addEventListener("loadedmetadata", resume, { once: true });
+      }
     }
   } catch (e) {
     toast("Couldn't change the star: " + e.message, true);
@@ -274,6 +283,7 @@ async function addSubtitles(c) {
 }
 
 function stopVideo() {
+  playToken++;
   const v = $("video");
   v.querySelectorAll("track").forEach((t) => { URL.revokeObjectURL(t.src); t.remove(); });
   if (hls) { hls.destroy(); hls = null; }
@@ -307,7 +317,9 @@ function loadHlsJs() {
 }
 
 async function playWithHlsJs(url) {
+  const token = playToken;
   await loadHlsJs();
+  if (token !== playToken) return; // closed or switched clip while loading
   if (!window.Hls || !Hls.isSupported()) throw new Error("this browser can't play .ts clips");
   hls = new Hls({ maxBufferLength: 20, enableWorker: true });
   hls.on(Hls.Events.ERROR, (_, d) => {
@@ -405,6 +417,7 @@ function closePlayer() {
   current = null;
   $("player").classList.remove("open");
   document.body.style.overflow = "";
+  if (refreshPending) { refreshPending = false; loadClips(); }
 }
 
 $("close").addEventListener("click", closePlayer);
@@ -506,11 +519,14 @@ document.querySelectorAll("#filter button").forEach((b) => b.addEventListener("c
   renderClips();
 }));
 
-let lastRecording = null;
+let lastRecording = null, refreshPending = false;
 async function poll() {
   const s = await loadStatus();
-  // Refresh the list when a recording starts or stops.
-  if (s && lastRecording !== null && s.recording !== lastRecording && !current) loadClips();
+  // Refresh the list when a recording starts or stops (after the player
+  // closes, if a clip is open).
+  if (s && lastRecording !== null && s.recording !== lastRecording) {
+    if (current) refreshPending = true; else loadClips();
+  }
   if (s) lastRecording = s.recording;
 }
 loadStatus().then((s) => { if (s) lastRecording = s.recording; });
