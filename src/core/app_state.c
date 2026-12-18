@@ -209,6 +209,7 @@ void app_switch_to_hdmi_in() {
 
     app_state_push(APP_STATE_VIDEO);
     g_source_info.source = SOURCE_HDMI_IN;
+    image_settings_apply(SETTING_IMAGE_SOURCE_HDMI);
     dvr_enable_line_out(false);
     g_setting.autoscan.last_source = SETTING_AUTOSCAN_SOURCE_HDMI_IN;
     ini_putl("autoscan", "last_source", g_setting.autoscan.last_source, SETTING_INI);

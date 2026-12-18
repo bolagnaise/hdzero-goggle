@@ -60,6 +60,7 @@ mkfs.jffs2 \
 make_img_md5 ${APP_IMAGE}
 
 FILESIZE=$(stat -c%s "${APP_IMAGE}")
+echo "app image: ${FILESIZE} of ${APP_SIZE} bytes ($(( (APP_SIZE - FILESIZE) / 1024 )) KiB free)"
 if (( ${FILESIZE} > ${APP_SIZE})); then
     echo -e "\e[31;1mERROR: Firmware size is too large for partition!\e[0m"
     exit 1

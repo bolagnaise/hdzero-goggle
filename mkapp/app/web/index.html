@@ -129,6 +129,7 @@ h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var
   <div class="actions">
     <a class="btn primary" id="p-dl">Download</a>
     <a class="btn" id="p-osd">Download OSD</a>
+    <a class="btn" id="p-srt">Download SRT</a>
     <button class="btn star" id="p-star">☆ Star</button>
     <button class="btn danger" id="p-del">Delete</button>
   </div>
@@ -257,24 +258,50 @@ async function toggleStar(c) {
 }
 
 /* ---------- player ---------- */
+// The goggles save telemetry as .srt; video elements want WebVTT.
+async function addSubtitles(c) {
+  if (!c.srt) return;
+  try {
+    const r = await fetch(media(c.label + ".srt"));
+    if (!r.ok || current !== c) return;
+    const vtt = "WEBVTT\n\n" + (await r.text()).replace(/\r/g, "")
+      .replace(/(\d\d:\d\d:\d\d),(\d\d\d)/g, "$1.$2");
+    const t = document.createElement("track");
+    t.kind = "subtitles"; t.label = "Telemetry"; t.srclang = "en";
+    t.src = URL.createObjectURL(new Blob([vtt], { type: "text/vtt" }));
+    $("video").append(t);
+  } catch (e) { /* subtitles are optional */ }
+}
+
 function stopVideo() {
   const v = $("video");
+  v.querySelectorAll("track").forEach((t) => { URL.revokeObjectURL(t.src); t.remove(); });
   if (hls) { hls.destroy(); hls = null; }
   v.pause();
   v.removeAttribute("src");
   v.load();
 }
 
+// Browsers without native HLS (Chrome on Android, desktop) need hls.js
+// (Apache-2.0). It isn't stored on the goggles, to keep the firmware image
+// small: it loads from the phone's own internet (mobile data or the network
+// the goggles joined). Safari on iPhone/iPad/Mac plays .ts clips natively.
+const HLS_JS = ["/static/hls.light.min.js",
+  "https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.light.min.js"];
+function loadScript(src) {
+  return new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = ok;
+    s.onerror = () => { s.remove(); fail(); };
+    document.head.append(s);
+  });
+}
 function loadHlsJs() {
   if (window.Hls) return Promise.resolve();
   if (!hlsLoading) {
-    hlsLoading = new Promise((ok, fail) => {
-      const s = document.createElement("script");
-      s.src = "/static/hls.light.min.js";
-      s.onload = ok;
-      s.onerror = () => { hlsLoading = null; fail(new Error("player script missing")); };
-      document.head.append(s);
-    });
+    hlsLoading = HLS_JS.reduce((p, src) => p.catch(() => loadScript(src)), Promise.reject())
+      .catch(() => { hlsLoading = null; throw new Error("this browser needs internet once to play .ts clips"); });
   }
   return hlsLoading;
 }
@@ -309,6 +336,7 @@ async function openClip(c) {
     return;
   }
   if (c.thumb) v.poster = media(c.label + ".jpg"); else v.removeAttribute("poster");
+  addSubtitles(c);
   if (c.type === "mp4") {
     v.src = media(c.name);
     v.onerror = () => showNote("This browser couldn't play the clip. Download it instead.");
@@ -342,6 +370,10 @@ function renderPlayerMeta() {
   osd.style.display = c.osd && !c.recording ? "" : "none";
   osd.href = media(c.label + ".osd") + "?dl=1";
   osd.setAttribute("download", c.label + ".osd");
+  const srt = $("p-srt");
+  srt.style.display = c.srt && !c.recording ? "" : "none";
+  srt.href = media(c.label + ".srt") + "?dl=1";
+  srt.setAttribute("download", c.label + ".srt");
   const star = $("p-star");
   star.textContent = c.hot ? "★ Starred" : "☆ Star";
   star.classList.toggle("on", c.hot);
@@ -365,7 +397,7 @@ function renderPlayerMeta() {
     }
   }
   $("p-info").textContent = c.name + " · " + fmtSize(c.size) + " · " + fmtDate(c.mtime) +
-    (c.osd ? " · OSD file saved" : "");
+    (c.osd ? " · OSD file saved" : "") + (c.srt ? " · telemetry subtitles (CC button)" : "");
 }
 
 function closePlayer() {

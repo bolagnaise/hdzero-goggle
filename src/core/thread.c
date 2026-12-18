@@ -21,6 +21,7 @@
 #include "core/common.hh"
 #include "core/defines.h"
 #include "core/dvr.h"
+#include "core/telemetry.h"
 #include "core/input_device.h"
 #include "core/msp_displayport.h"
 #include "core/osd.h"
@@ -182,6 +183,35 @@ static void check_source_signal(int vtmg_change) {
         dvr_cmd(DVR_STOP);
         cnt = 0;
         signal_loss_at = 0;
+    }
+
+    // Record Mode > Arm: the radio's arm state decides, when it is known.
+    if (g_setting.record.on_arm) {
+        static time_t disarmed_at = 0;
+        int armed = telemetry_armed();
+        if (armed >= 0) {
+            cnt = 0;
+            signal_loss_at = 0;
+            if (armed) {
+                disarmed_at = 0;
+                if (!dvr_is_recording && !record_pending && is_valid && dvr_space_allows_start()) {
+                    LOGI("Armed: starting recording");
+                    dvr_cmd(DVR_START);
+                }
+            } else if (dvr_is_recording) {
+                if (disarmed_at == 0)
+                    disarmed_at = time(NULL);
+                if (difftime(time(NULL), disarmed_at) >= g_setting.record.stop_delay_seconds) {
+                    disarmed_at = 0;
+                    LOGI("Disarmed: stopping recording");
+                    dvr_cmd(DVR_STOP);
+                }
+            } else {
+                disarmed_at = 0;
+            }
+            return;
+        }
+        disarmed_at = 0; // no arm telemetry: fall back to the video signal below
     }
 
     if (dvr_is_recording) { // in-recording

@@ -1,4 +1,6 @@
 #include "elrs.h"
+#include "core/clock_drift.h"
+#include "core/telemetry.h"
 #include "core/time_sync.h"
 
 #include <assert.h>
@@ -573,6 +575,11 @@ void msp_process_packet() {
                 rd.hour = packet.payload[3];
                 rd.min = packet.payload[4];
                 rd.sec = packet.payload[5];
+                if (rtc_has_valid_date(&rd) == 0) {
+                    struct timeval tv;
+                    rtc_rd2tv(&rd, &tv);
+                    clock_drift_on_trusted_set(tv.tv_sec, "ELRS");
+                }
                 rtc_set_clock(&rd);
             }
             break;
@@ -580,6 +587,10 @@ void msp_process_packet() {
             // A race timer naming the next DVR recording, e.g. "WinterCup-Qual1-H2".
             // dvr_set_race_label ignores it unless the ELRS naming scheme is active.
             dvr_set_race_label(packet.payload, packet.payload_size);
+            break;
+        case MSP_ELRS_BACKPACK_CRSF_TLM:
+            // Radio telemetry (link, battery, GPS) for the per-clip .srt.
+            telemetry_on_crsf(packet.payload, packet.payload_size);
             break;
         }
     } else if (packet.type == MSP_PACKET_RESPONSE) {

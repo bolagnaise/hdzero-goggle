@@ -26,11 +26,20 @@ typedef struct {
 } web_setting_t;
 
 /* Record Mode */
-static const char *const opt_record_mode[] = {"Auto", "Manual", NULL};
-static int get_record_mode(void) { return g_setting.record.mode_manual ? 1 : 0; }
+static const char *const opt_record_mode[] = {"Auto", "Manual", "Screen", "Arm", NULL};
+static int get_record_mode(void) {
+    return g_setting.record.screen        ? 2
+           : g_setting.record.mode_manual ? 1
+           : g_setting.record.on_arm      ? 3
+                                          : 0;
+}
 static void set_record_mode(int v) {
-    g_setting.record.mode_manual = v == 1;
+    g_setting.record.mode_manual = v == 1 || v == 2;
+    g_setting.record.screen = v == 2;
+    g_setting.record.on_arm = v == 3;
     settings_put_bool("record", "mode_manual", g_setting.record.mode_manual);
+    settings_put_bool("record", "screen", g_setting.record.screen);
+    settings_put_bool("record", "on_arm", g_setting.record.on_arm);
 }
 
 /* Record Format */
@@ -123,7 +132,7 @@ static void set_stop_delay(int v) {
 }
 
 static const web_setting_t settings[] = {
-    {"record_mode", "Record Mode", opt_record_mode, 0, 1, 1, NULL, get_record_mode, set_record_mode},
+    {"record_mode", "Record Mode", opt_record_mode, 0, 3, 1, NULL, get_record_mode, set_record_mode},
     {"format", "Record Format", opt_format, 0, 1, 1, NULL, get_format, set_format},
     {"bitrate", "Record Bitrate", opt_bitrate, 0, 4, 1, NULL, get_bitrate, set_bitrate},
     {"rate_control", "Rate Control", opt_rc, 0, 1, 1, NULL, get_rc, set_rc},

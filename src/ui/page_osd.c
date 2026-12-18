@@ -9,20 +9,28 @@
 
 #include "core/app_state.h"
 #include "core/common.hh"
+#include "core/dvr.h"
+#include "core/msp_displayport.h"
 #include "core/osd.h"
 #include "driver/hardware.h"
 #include "lang/language.h"
 #include "page_common.h"
+#include "ui/ui_main_menu.h"
 #include "ui/ui_osd_element_pos.h"
 #include "ui/ui_porting.h"
 #include "ui/ui_style.h"
 #include "util/math.h"
 
+// Layout: what is shown first (show now, at startup), then where (layout,
+// orbit, HDMI In), then the element editor and a live look at the source.
 enum {
-    ROW_OSD_ORBIT = 0,
-    ROW_OSD_MODE,
+    ROW_OSD_VISIBLE = 0,
     ROW_OSD_STARTUP_VISIBILITY,
+    ROW_OSD_MODE,
+    ROW_OSD_ORBIT,
+    ROW_OSD_HDMI,
     ROW_ADJUST_OSD_ELEMENTS,
+    ROW_VIEW_SOURCE,
     ROW_BACK,
 
     ROW_COUNT,
@@ -35,6 +43,42 @@ static lv_coord_t row_dsc[] = {UI_OSD_ROWS};
 static btn_group_t btn_group_osd_orbit;
 static btn_group_t btn_group_osd_mode;
 static btn_group_t btn_group_osd_startup_visibility;
+static btn_group_t btn_group_osd_hdmi;
+static btn_group_t btn_group_osd_visible;
+static lv_obj_t *label_view_source;
+
+// "View Source: HDZero 720p60 (BTFL)" -- what the OSD is drawn over.
+static void update_view_source_label(void) {
+    char buf[96];
+    const char *name = "HDZero";
+    char detail[48] = "";
+    switch (g_source_info.source) {
+    case SOURCE_HDZERO: {
+        static const char *const modes[] = {"720p50", "720p60", "720p30", "540p90", "540p60",
+                                            "960x720p60", "540p90 crop", "1080p30", "1080p24"};
+        video_resolution_t mode = CAM_MODE;
+        snprintf(detail, sizeof(detail), "%s, FC %.4s",
+                 (unsigned)mode < sizeof(modes) / sizeof(modes[0]) ? modes[mode] : "?", fc_variant);
+        break;
+    }
+    case SOURCE_HDMI_IN:
+        name = "HDMI In";
+        snprintf(detail, sizeof(detail), "%s", g_source_info.hdmi_in_status ? _lang("signal") : _lang("no signal"));
+        break;
+    case SOURCE_AV_IN:
+        name = "AV In";
+        break;
+    case SOURCE_AV_MODULE:
+    default:
+        name = _lang("Analog");
+        break;
+    }
+    if (detail[0])
+        snprintf(buf, sizeof(buf), "%s: %s (%s)", _lang("View Source"), name, detail);
+    else
+        snprintf(buf, sizeof(buf), "%s: %s", _lang("View Source"), name);
+    lv_label_set_text(label_view_source, buf);
+}
 
 static lv_obj_t *page_osd_create(lv_obj_t *parent, panel_arr_t *arr) {
     char buf[640];
@@ -62,12 +106,13 @@ static lv_obj_t *page_osd_create(lv_obj_t *parent, panel_arr_t *arr) {
     create_select_item(arr, cont);
 
     // create menu entries
+    create_btn_group_item(&btn_group_osd_visible, cont, 2, _lang("Show OSD"), _lang("Show"), _lang("Hide"), "", "", ROW_OSD_VISIBLE);
     create_label_item(cont, _lang("Adjust OSD Elements"), 1, ROW_ADJUST_OSD_ELEMENTS, 1);
-    snprintf(buf, sizeof(buf), "OSD %s", _lang("Orbit"));
-    create_btn_group_item(&btn_group_osd_orbit, cont, 3, buf, _lang("Off"), _lang("Min"), _lang("Max"), "", ROW_OSD_ORBIT);
-    snprintf(buf, sizeof(buf), "OSD %s", _lang("Mode"));
-    create_btn_group_item(&btn_group_osd_mode, cont, 2, buf, "4x3", "16x9", "", "", ROW_OSD_MODE);
+    label_view_source = create_label_item(cont, _lang("View Source"), 1, ROW_VIEW_SOURCE, 3);
+    create_btn_group_item(&btn_group_osd_orbit, cont, 3, _lang("Orbit"), _lang("Off"), _lang("Min"), _lang("Max"), "", ROW_OSD_ORBIT);
+    create_btn_group_item(&btn_group_osd_mode, cont, 2, _lang("Layout"), "4x3", "16x9", "", "", ROW_OSD_MODE);
     create_btn_group_item(&btn_group_osd_startup_visibility, cont, 3, _lang("At Startup"), _lang("Show"), _lang("Hide"), _lang("Last"), "", ROW_OSD_STARTUP_VISIBILITY);
+    create_btn_group_item(&btn_group_osd_hdmi, cont, 3, "On HDMI In", _lang("All"), _lang("Basic"), _lang("Off"), "", ROW_OSD_HDMI);
     snprintf(buf, sizeof(buf), "< %s", _lang("Back"));
     create_label_item(cont, buf, 1, ROW_BACK, 1);
 
@@ -91,6 +136,9 @@ static lv_obj_t *page_osd_create(lv_obj_t *parent, panel_arr_t *arr) {
     btn_group_set_sel(&btn_group_osd_orbit, g_setting.osd.orbit);
     btn_group_set_sel(&btn_group_osd_mode, g_setting.osd.embedded_mode);
     btn_group_set_sel(&btn_group_osd_startup_visibility, g_setting.osd.startup_visibility);
+    btn_group_set_sel(&btn_group_osd_hdmi, g_setting.osd.hdmi);
+    btn_group_set_sel(&btn_group_osd_visible, g_setting.osd.is_visible ? 0 : 1);
+    update_view_source_label();
 
     // Set OSD orbit
     lvgl_screen_orbit(g_setting.osd.orbit > 0);
@@ -120,8 +168,34 @@ static void open_element_pos_preview() {
     app_state_push(APP_STATE_OSD_ELEMENT_PREV);
 }
 
+static void view_source_after_dvr(uintptr_t unused) {
+    (void)unused;
+    if (g_app_state != APP_STATE_MAINMENU)
+        return;
+    g_autoscan_exit = true;
+    app_exit_menu();
+    app_state_push(APP_STATE_VIDEO);
+}
+
+static void page_osd_enter(void) {
+    btn_group_set_sel(&btn_group_osd_visible, g_setting.osd.is_visible ? 0 : 1);
+    update_view_source_label();
+}
+
 static void on_click(uint8_t key, int sel) {
     switch (sel) {
+
+    case ROW_OSD_VISIBLE:
+        osd_toggle();
+        btn_group_set_sel(&btn_group_osd_visible, g_setting.osd.is_visible ? 0 : 1);
+        break;
+
+    case ROW_VIEW_SOURCE:
+        // Leave the menu for the live picture, OSD as configured.
+        submenu_exit();
+        if (!dvr_defer_transition(view_source_after_dvr, 0))
+            view_source_after_dvr(0);
+        break;
 
     case ROW_ADJUST_OSD_ELEMENTS:
         open_element_pos_preview();
@@ -131,6 +205,14 @@ static void on_click(uint8_t key, int sel) {
         btn_group_toggle_sel(&btn_group_osd_startup_visibility);
         g_setting.osd.startup_visibility = btn_group_get_sel(&btn_group_osd_startup_visibility);
         ini_putl("osd", "startup_visibility", g_setting.osd.startup_visibility, SETTING_INI);
+        break;
+
+    case ROW_OSD_HDMI:
+        // Basic keeps battery, clock, fan, temperatures and DVR; it drops the
+        // receiver elements (channel, link quality, antennas, latency).
+        btn_group_toggle_sel(&btn_group_osd_hdmi);
+        g_setting.osd.hdmi = btn_group_get_sel(&btn_group_osd_hdmi);
+        ini_putl("osd", "hdmi", g_setting.osd.hdmi, SETTING_INI);
         break;
 
     case ROW_OSD_MODE:
@@ -158,7 +240,7 @@ page_pack_t pp_osd = {
         .max = ROW_COUNT},
     .name = "OSD",
     .create = page_osd_create,
-    .enter = NULL,
+    .enter = page_osd_enter,
     .exit = NULL,
     .on_created = NULL,
     .on_update = NULL,

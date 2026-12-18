@@ -623,11 +623,12 @@ static void api_clips(int sock) {
             buf_printf(&b, ",\"type\":\"%s\",\"size\":%lld,\"mtime\":%lld",
                        ext_is(e->d_name, REC_packTS) ? "ts" : "mp4",
                        (long long)st.st_size, (long long)st.st_mtime);
-            buf_printf(&b, ",\"hot\":%s,\"recording\":%s,\"thumb\":%s,\"osd\":%s",
+            buf_printf(&b, ",\"hot\":%s,\"recording\":%s,\"thumb\":%s,\"osd\":%s,\"srt\":%s",
                        strncmp(e->d_name, REC_hotPREFIX, strlen(REC_hotPREFIX)) == 0 ? "true" : "false",
                        clip_is_recording(&st) ? "true" : "false",
                        sibling_exists(dir, label, REC_packJPG) ? "true" : "false",
-                       sibling_exists(dir, label, REC_osdFileTYPE) ? "true" : "false");
+                       sibling_exists(dir, label, REC_osdFileTYPE) ? "true" : "false",
+                       sibling_exists(dir, label, REC_srtFileTYPE) ? "true" : "false");
             add_star_markers(&b, dir, e->d_name);
             buf_puts(&b, "}");
         }
@@ -657,7 +658,7 @@ static bool clip_for_change(int sock, const char *name, const char *dir, struct 
     return true;
 }
 
-// Rename a clip and its thumbnail, star markers and OSD file, the same way
+// Rename a clip and its thumbnail, star markers, OSD and subtitle files, the same way
 // the goggles' playback page marks a favourite (hot_ prefix).
 static bool rename_clip(const char *dir, const char *name, const char *new_label) {
     const char *dot = strrchr(name, '.');
@@ -682,6 +683,9 @@ static bool rename_clip(const char *dir, const char *name, const char *new_label
     rename(from, to);
     snprintf(from, sizeof(from), "%s%s." REC_osdFileTYPE, dir, label);
     snprintf(to, sizeof(to), "%s%s." REC_osdFileTYPE, dir, new_label);
+    rename(from, to);
+    snprintf(from, sizeof(from), "%s%s." REC_srtFileTYPE, dir, label);
+    snprintf(to, sizeof(to), "%s%s." REC_srtFileTYPE, dir, new_label);
     rename(from, to);
     return true;
 }

@@ -23,6 +23,7 @@ void osd_file_start(void) {}
 #include "core/dvr.h"
 #include "core/msp_displayport.h"
 #include "core/settings.h"
+#include "core/telemetry.h"
 #include "record/record_definitions.h"
 #include "ui/page_common.h"
 
@@ -104,6 +105,20 @@ static void close_file(osd_file_state_t *s, const char *why) {
     s->clip[0] = '\0';
 }
 
+// The recorder names the clip just after its first frame; the name file's
+// timestamp tells how long ago that was.
+static uint64_t clip_start_lag(const struct stat *st) {
+    uint64_t lag = 0;
+    struct timespec rt;
+    clock_gettime(CLOCK_REALTIME, &rt);
+    if (st->st_mtime) {
+        int64_t d = ((int64_t)rt.tv_sec - (int64_t)st->st_mtime) * 1000 +
+                    ((int64_t)rt.tv_nsec - (int64_t)st->st_mtim.tv_nsec) / 1000000;
+        if (d > 0) lag = d > OF_MAX_LAG_MS ? OF_MAX_LAG_MS : (uint64_t)d;
+    }
+    return lag;
+}
+
 static bool write_frame(osd_file_state_t *s, uint64_t now) {
     static uint8_t frame[4 + OF_GRID_W * OF_GRID_H * 2];
     uint32_t ms = now > s->t0 ? (uint32_t)(now - s->t0) : 0;
@@ -133,16 +148,7 @@ static bool open_file(osd_file_state_t *s, const char *clip, const struct stat *
     }
     snprintf(s->clip, sizeof(s->clip), "%s", clip);
 
-    // The recorder names the clip just after its first frame; the file's
-    // timestamp tells how long ago that was.
-    uint64_t lag = 0;
-    struct timespec rt;
-    clock_gettime(CLOCK_REALTIME, &rt);
-    if (st->st_mtime) {
-        int64_t d = ((int64_t)rt.tv_sec - (int64_t)st->st_mtime) * 1000 +
-                    ((int64_t)rt.tv_nsec - (int64_t)st->st_mtim.tv_nsec) / 1000000;
-        if (d > 0) lag = d > OF_MAX_LAG_MS ? OF_MAX_LAG_MS : (uint64_t)d;
-    }
+    uint64_t lag = clip_start_lag(st);
     s->t0 = now - lag;
 
     uint8_t header[OF_HEADER_BYTES] = {0};
@@ -157,17 +163,92 @@ static bool open_file(osd_file_state_t *s, const char *clip, const struct stat *
     return true;
 }
 
+// ---- Telemetry subtitles: <clip>.srt, one entry a second while the radio's
+// telemetry is fresh (see core/telemetry.c). Created on the first entry, so
+// clips without telemetry get no file.
+typedef struct {
+    FILE *fp;
+    char clip[256];
+    bool failed;
+    uint64_t t0;
+    long last_slot;
+    unsigned index;
+} srt_state_t;
+
+static void srt_close(srt_state_t *t) {
+    if (t->fp) {
+        fclose(t->fp);
+        LOGI("srt: closed %s after %u entries", t->clip, t->index);
+    }
+    t->fp = NULL;
+    t->clip[0] = '\0';
+}
+
+static void srt_time(char *out, size_t size, long ms) {
+    snprintf(out, size, "%02ld:%02ld:%02ld,%03ld", ms / 3600000, ms / 60000 % 60, ms / 1000 % 60, ms % 1000);
+}
+
+static void srt_step(srt_state_t *t, const char *clip, const struct stat *st, uint64_t now) {
+    if (!clip) {
+        srt_close(t);
+        return;
+    }
+    if (strcmp(clip, t->clip) != 0) {
+        srt_close(t);
+        snprintf(t->clip, sizeof(t->clip), "%s", clip);
+        t->failed = false;
+        t->t0 = now - clip_start_lag(st);
+        t->last_slot = -1;
+        t->index = 0;
+    }
+    if (t->failed)
+        return;
+    long slot = (long)((now - t->t0) / 1000);
+    if (slot <= t->last_slot)
+        return;
+    t->last_slot = slot;
+
+    char text[192];
+    if (!telemetry_summary(text, sizeof(text)))
+        return;
+    if (!t->fp) {
+        char path[sizeof(t->clip) + 8];
+        const char *dot = strrchr(t->clip, '.');
+        int base = dot ? (int)(dot - t->clip) : (int)strlen(t->clip);
+        snprintf(path, sizeof(path), "%.*s." REC_srtFileTYPE, base, t->clip);
+        t->fp = fopen(path, "w");
+        if (!t->fp) {
+            LOGW("srt: cannot create %s (%s)", path, strerror(errno));
+            t->failed = true;
+            return;
+        }
+        LOGI("srt: telemetry subtitles in %s", path);
+    }
+    char from[16], to[16];
+    srt_time(from, sizeof(from), slot * 1000);
+    srt_time(to, sizeof(to), slot * 1000 + 1000);
+    if (fprintf(t->fp, "%u\n%s --> %s\n%s\n\n", ++t->index, from, to, text) < 0 || fflush(t->fp) != 0) {
+        LOGW("srt: write failed for %s, giving up on this clip", t->clip);
+        fclose(t->fp);
+        t->fp = NULL;
+        t->failed = true;
+    }
+}
+
 static void *osd_file_thread(void *unused) {
     (void)unused;
     osd_file_state_t s = {0};
+    srt_state_t srt = {0};
     for (;;) {
         usleep(OF_POLL_MS * 1000);
         uint64_t now = mono_ms();
-        bool wanted = g_setting.record.osd_file && dvr_is_recording && g_sdcard_ready &&
-                      g_source_info.source == SOURCE_HDZERO;
         char clip[sizeof(s.clip)];
         struct stat st;
-        if (!wanted || !current_clip(clip, sizeof(clip), &st)) {
+        bool have_clip = dvr_is_recording && g_sdcard_ready && current_clip(clip, sizeof(clip), &st);
+        srt_step(&srt, have_clip ? clip : NULL, &st, now);
+
+        bool wanted = have_clip && g_setting.record.osd_file && g_source_info.source == SOURCE_HDZERO;
+        if (!wanted) {
             close_file(&s, "recording stopped");
             s.skipped[0] = '\0';
             continue;

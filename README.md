@@ -109,7 +109,8 @@ With Wi-Fi on (Settings > Wi-Fi Module), open `http://<goggle address>/`
 (the address shown on the Wi-Fi page, 192.168.2.122 by default in host mode)
 in a phone browser to browse, play, download, star and delete DVR clips and
 change the Record Options, without taking the SD card out. `.ts` clips play
-in the browser through an HLS playlist of the original file, so nothing is
+in the browser through an HLS playlist of the original file (natively on
+Safari; other browsers fetch hls.js from the internet once), so nothing is
 converted on the goggles. Clips still being recorded are left alone, and the
 server runs at low priority. Turn it off with `web_app=0` under `[wifi]` in
 `setting.ini`. In the emulator it listens on port 8080.

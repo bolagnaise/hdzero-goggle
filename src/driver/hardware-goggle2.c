@@ -591,7 +591,10 @@ int Display_Playback(int fps) {
     // while the M-FPGA runs the hardware-verified live 720p90/1080p60 timing.
     pthread_mutex_lock(&hardware_mutex);
     screen.display(0);
-    Display_UI_init();
+    // Clips are opened from the menu, so the panel is normally already on the
+    // 1080p50 UI timing; skip re-applying it (one dispw run and panel reset).
+    if (g_hw_stat.source_mode != SOURCE_MODE_UI || g_hw_stat.vdpo_tmg != VDPO_TMG_1080P50)
+        Display_UI_init();
     if (hz == 90)
         Display_720P90_t(VR_540P90);
     else

@@ -73,10 +73,16 @@ static bool live_audio_muted_for_dvr = false;
 static char dvr_race_label[REC_labelMAXLEN] = "";
 static time_t dvr_race_label_time = 0;
 
+static bool restart_after_transition; // screen recorder, guarded by dvr_mutex/UI thread
+
 static dvr_snapshot_t dvr_snapshot(void) {
     dvr_snapshot_t snapshot = {.record = g_setting.record, .camera = CAM_MODE,
         .source = g_source_info.source, .pal = g_hw_stat.av_pal[g_hw_stat.is_av_in],
         .hdmi = g_hw_stat.hdmiin_vtmg};
+    // The menu reaches the recorder through the OSD plane: a screen recording
+    // of the menu must keep it in the recorded picture.
+    if (g_setting.record.screen && g_app_state != APP_STATE_VIDEO)
+        snapshot.record.osd = true;
     if (snapshot.record.naming == SETTING_NAMING_DATE) {
         struct rtc_date rd;
         rtc_get_clock(&rd);
@@ -907,6 +913,9 @@ bool dvr_defer_transition(void (*resume)(uintptr_t), uintptr_t argument) {
                  (control.paused && control.confirmed_idle && !control.desired && control.stop == control.stopped &&
                   !atomic_load(&control_error) && atomic_load(&control_phase) == DVR_IDLE);
     if (!ready) {
+        // Screen recorder: remember to start again once the change is done.
+        if (g_setting.record.screen && (control.desired || dvr_is_recording) && !control.resume)
+            restart_after_transition = true;
         if (!control.resume && resume) { control.resume = resume; control.argument = argument; }
         control.desired = false;
         control.live_stop = false; // Supersede any old source's queued unpause.
@@ -932,6 +941,14 @@ void dvr_poll(void) {
     if (resume) {
         resume(argument); // Main UI thread, with lvgl_mutex held.
         if (g_app_state != APP_STATE_SLEEP) dvr_stop_live();
+        if (restart_after_transition) {
+            restart_after_transition = false;
+            // A new clip on the new source, or of the menu itself.
+            if (g_setting.record.screen && g_app_state != APP_STATE_SLEEP) {
+                LOGI("DVR screen recorder: restarting after source/menu change");
+                dvr_cmd(DVR_START);
+            }
+        }
         pthread_mutex_lock(&dvr_mutex);
         control.resuming = false;
         pthread_mutex_unlock(&dvr_mutex);

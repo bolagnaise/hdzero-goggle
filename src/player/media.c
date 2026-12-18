@@ -176,7 +176,10 @@ void *thread_media(void *params) {
         info.duration = playCtx->dmx->msDuration;
         if (!media->is_media_thread_exit)
             notify(&info);
-        usleep(100000);
+        // Report every 100 ms, but notice an exit request within 10 ms so
+        // leaving playback doesn't wait out the whole interval.
+        for (int slice = 0; slice < 10 && !media->is_media_thread_exit; slice++)
+            usleep(10000);
     }
     return NULL;
 }

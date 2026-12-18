@@ -33,6 +33,7 @@ static setting_image_source_t image_source_from_source(source_t source) {
     case SOURCE_AV_MODULE:
         return SETTING_IMAGE_SOURCE_ANALOG;
     case SOURCE_HDMI_IN:
+        return SETTING_IMAGE_SOURCE_HDMI;
     case SOURCE_HDZERO:
     default:
         return SETTING_IMAGE_SOURCE_HDZERO;
@@ -79,7 +80,7 @@ static lv_obj_t *page_imagesettings_create(lv_obj_t *parent, panel_arr_t *arr) {
     lv_obj_t *label2 = lv_label_create(cont);
     snprintf(buf, sizeof(buf), "%s.\n %s.",
              _lang("To change image settings, click the Enter button to enter video mode"),
-             _lang("Make sure a HDZero VTX or analog VTX is active for live video"));
+             _lang("Make sure a HDZero VTX, analog VTX or HDMI source is active for live video"));
     lv_label_set_text(label2, buf);
     lv_obj_set_style_text_font(label2, UI_PAGE_LABEL_FONT, 0);
     lv_obj_set_style_text_align(label2, LV_TEXT_ALIGN_LEFT, 0);
@@ -129,8 +130,7 @@ static void page_imagesettings_enter() {
         HDZero_open(hdzero_effective_bw());
         app_switch_to_hdzero(true);
     } else if (SOURCE_HDMI_IN == g_source_info.source) {
-        g_bShowIMS = false;
-        return;
+        app_switch_to_hdmi_in(); // HDMI In has its own image profile now
     } else {
         app_switch_to_analog(g_source_info.source == SOURCE_AV_IN);
     }
