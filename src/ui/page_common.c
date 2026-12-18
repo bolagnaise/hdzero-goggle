@@ -7,6 +7,7 @@
 
 #include "lang/language.h"
 #include "ui/ui_attribute.h"
+#include "ui/ui_theme.h"
 
 ///////////////////////////////////////////////////////////////////////////////
 bool g_sdcard_enable = false;
@@ -85,13 +86,13 @@ lv_obj_t *create_msgbox_item(const char *title, const char *message) {
     lv_obj_set_width(msgbox, UI_PAGE_MSG_BOX_SIZE);
     lv_obj_center(msgbox);
 
-    lv_obj_set_style_bg_color(msgbox, lv_color_make(19, 19, 19), 0);
+    lv_obj_set_style_bg_color(msgbox, theme_bar_bg(), 0);
 
     lv_obj_set_style_text_color(lv_msgbox_get_title(msgbox), lv_color_make(0, 255, 0), 0);
     lv_obj_set_style_text_color(lv_msgbox_get_text(msgbox), lv_color_hex(TEXT_COLOR_DEFAULT), 0);
 
     lv_obj_set_style_border_width(msgbox, 3, 0);
-    lv_obj_set_style_border_color(msgbox, lv_palette_main(LV_PALETTE_RED), 0);
+    lv_obj_set_style_border_color(msgbox, theme_primary(), 0);
 
     return msgbox;
 }
@@ -262,7 +263,7 @@ void create_btn_item(lv_obj_t *parent, const char *name, int col, int row) {
 
     lv_obj_set_style_text_font(btn, UI_PAGE_TEXT_FONT, 0);
     lv_obj_set_style_text_align(btn, LV_TEXT_ALIGN_LEFT, 0);
-    lv_obj_set_style_bg_color(btn, lv_color_make(19, 19, 19), 0);
+    lv_obj_set_style_bg_color(btn, theme_bar_bg(), 0);
     lv_obj_set_style_bg_color(btn, lv_color_hex(TEXT_COLOR_DISABLE), STATE_DISABLED);
     lv_obj_set_style_bg_opa(btn, 0x0, 0);
     lv_obj_set_style_shadow_width(btn, 0, 0);
@@ -319,7 +320,7 @@ static void create_btn_with_arrow(lv_obj_t *parent, btn_with_arr_t *btn_a, const
     lv_obj_set_style_text_align(btn_a->label, LV_TEXT_ALIGN_LEFT, 0);
     lv_obj_set_style_text_font(btn_a->btn, UI_PAGE_TEXT_FONT, 0);
     lv_obj_set_style_text_align(btn_a->btn, LV_TEXT_ALIGN_LEFT, 0);
-    lv_obj_set_style_bg_color(btn_a->btn, lv_color_make(19, 19, 19), 0);
+    lv_obj_set_style_bg_color(btn_a->btn, theme_bar_bg(), 0);
     lv_obj_set_style_bg_opa(btn_a->btn, 0x0, 0);
     lv_obj_set_style_shadow_width(btn_a->btn, 0, 0);
     lv_obj_set_style_pad_top(btn_a->btn, UI_PAGE_TEXT_PAD, 0);
@@ -396,7 +397,7 @@ static void create_btn_with_arrow_compact(lv_obj_t *parent, btn_with_arr_t *btn_
     lv_obj_set_style_text_align(btn_a->label, LV_TEXT_ALIGN_LEFT, 0);
     lv_obj_set_style_text_font(btn_a->btn, font, 0);
     lv_obj_set_style_text_align(btn_a->btn, LV_TEXT_ALIGN_LEFT, 0);
-    lv_obj_set_style_bg_color(btn_a->btn, lv_color_make(19, 19, 19), 0);
+    lv_obj_set_style_bg_color(btn_a->btn, theme_bar_bg(), 0);
     lv_obj_set_style_bg_opa(btn_a->btn, 0x0, 0);
     lv_obj_set_style_shadow_width(btn_a->btn, 0, 0);
     lv_obj_set_style_text_color(btn_a->label, lv_color_hex(TEXT_COLOR_DISABLE), STATE_DISABLED);

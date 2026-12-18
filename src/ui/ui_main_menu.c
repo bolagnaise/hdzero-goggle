@@ -25,6 +25,7 @@
 #include "ui/page_imagesettings.h"
 #include "ui/page_input.h"
 #include "ui/page_logo.h"
+#include "ui/ui_theme.h"
 #include "ui/page_osd.h"
 #include "ui/page_playback.h"
 #include "ui/page_power.h"
@@ -345,9 +346,9 @@ void main_menu_init(void) {
     menu = lv_menu_create(lv_scr_act());
     lv_obj_clear_flag(menu, LV_OBJ_FLAG_SCROLLABLE);
 
-    lv_obj_set_style_bg_color(menu, lv_color_make(32, 32, 32), 0);
+    lv_obj_set_style_bg_color(menu, theme_panel_bg(), 0);
     lv_obj_set_style_border_width(menu, 2, 0);
-    lv_obj_set_style_border_color(menu, lv_color_make(255, 0, 0), 0);
+    lv_obj_set_style_border_color(menu, theme_menu_border(), 0);
     lv_obj_set_style_border_side(menu, LV_BORDER_SIDE_LEFT | LV_BORDER_SIDE_RIGHT, 0);
     lv_obj_set_size(menu, UI_MENU_SIZE);
     lv_obj_set_pos(menu, UI_MENU_POSITION);

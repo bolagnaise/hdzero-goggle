@@ -25,6 +25,11 @@ trap '[ -n "$PID" ] && kill $PID; exit' INT TERM
 LAST=$(stamp); launch
 while true; do
   sleep 1
+  # the emulator exits with 42 when the colour theme changes: relaunch it
+  if [ -n "$PID" ] && ! kill -0 "$PID" 2>/dev/null; then
+    wait "$PID"; RC=$?; PID=""
+    [ "$RC" = 42 ] && { echo "[sim] theme changed, relaunching"; launch; }
+  fi
   NOW=$(stamp)
   if [ "$NOW" != "$LAST" ]; then LAST=$NOW; echo "[sim] change detected, rebuilding"; launch; fi
 done

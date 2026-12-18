@@ -19,6 +19,7 @@
 #include "ui/page_wifi.h"
 #include "ui/ui_porting.h"
 #include "ui/ui_style.h"
+#include "ui/ui_theme.h"
 #include "util/sdcard.h"
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -107,6 +108,7 @@ LV_IMG_DECLARE(img_esp);
 LV_IMG_DECLARE(img_ic);
 LV_IMG_DECLARE(img_logo);
 LV_IMG_DECLARE(img_logo_custom_default);
+LV_IMG_DECLARE(img_logo_rebels);
 LV_IMG_DECLARE(img_lowBattery);
 LV_IMG_DECLARE(img_sdcard);
 LV_IMG_DECLARE(img_noSdcard);
@@ -120,7 +122,7 @@ static lv_obj_t *img_logo_obj = NULL;
 #define LOGO_SDCARD_FILE "A:/mnt/extsd/logo.png"
 #endif
 
-// Shows the logo picked in Settings > Logo in the top-left of the status bar.
+// Shows the logo picked in Settings > Theme in the top-left of the status bar.
 // An SD card logo is scaled to fit the stock logo's box; if it is missing or
 // can't be decoded, the built-in custom logo is shown instead.
 void statusbar_update_logo(void) {
@@ -137,6 +139,10 @@ void statusbar_update_logo(void) {
         src = &img_logo;
         w = img_logo.header.w;
         h = img_logo.header.h;
+    } else if (g_setting.logo.mode == SETTING_LOGO_FPV_REBELS) {
+        src = &img_logo_rebels;
+        w = img_logo_rebels.header.w;
+        h = img_logo_rebels.header.h;
     } else if (g_setting.logo.mode == SETTING_LOGO_SDCARD) {
         lv_img_header_t header;
         if (lv_img_decoder_get_info(LOGO_SDCARD_FILE, &header) == LV_RES_OK && header.w > 0 && header.h > 0) {
@@ -178,7 +184,7 @@ int statusbar_init(void) {
     lv_obj_set_layout(cont, LV_LAYOUT_GRID);
     lv_obj_clear_flag(cont, LV_OBJ_FLAG_SCROLLABLE);
 
-    lv_obj_set_style_bg_color(cont, lv_color_make(19, 19, 19), 0);
+    lv_obj_set_style_bg_color(cont, theme_bar_bg(), 0);
     lv_obj_set_style_border_width(cont, 0, 0);
     lv_obj_set_style_radius(cont, 0, 0);
     lv_obj_set_style_pad_row(cont, 0, 0);
