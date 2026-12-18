@@ -3,6 +3,7 @@
 #include "clock_drift.h"
 
 #include <math.h>
+#include <pthread.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <sys/time.h>
@@ -24,6 +25,8 @@
 #define CD_TICK_S         60
 #define CD_PPM_SCALE      1000       // stored as milli-ppm
 
+// Called from the main loop, the Wi-Fi time sync thread and the ELRS thread.
+static pthread_mutex_t cd_mutex = PTHREAD_MUTEX_INITIALIZER;
 static bool cd_loaded;
 static double cd_ppm;        // + = goggle clock runs fast
 static time_t cd_last_sync;  // local wall time of the last trusted set (0 = none)
@@ -54,6 +57,7 @@ static void cd_save(void) {
 }
 
 void clock_drift_on_trusted_set(time_t new_local, const char *source) {
+    pthread_mutex_lock(&cd_mutex);
     cd_load();
     time_t old_local = cd_now_local();
     bool battery = rtc_has_battery() == 0;
@@ -89,7 +93,10 @@ void clock_drift_on_trusted_set(time_t new_local, const char *source) {
     cd_last_fix = new_local;
     cd_pending_s = 0;
     cd_save();
+    pthread_mutex_unlock(&cd_mutex);
 }
+
+static void clock_drift_correct(void);
 
 void clock_drift_tick(void) {
     static struct timespec last_tick;
@@ -99,6 +106,13 @@ void clock_drift_tick(void) {
         return;
     last_tick = now;
 
+    pthread_mutex_lock(&cd_mutex);
+    clock_drift_correct();
+    pthread_mutex_unlock(&cd_mutex);
+}
+
+// With cd_mutex held.
+static void clock_drift_correct(void) {
     cd_load();
     if (cd_ppm == 0 || rtc_has_battery() != 0 || dvr_is_recording)
         return;

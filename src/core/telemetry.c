@@ -49,8 +49,23 @@ static int32_t be32(const uint8_t *p) {
     return (int32_t)((uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3]);
 }
 
+// Armed from the CRSF flight mode text. Betaflight and ArduPilot add '*'
+// while disarmed. iNav instead sends "OK" (ready), "WAIT" or "!ERR" (arming
+// blocked) while disarmed and the active mode name once armed.
+static bool flight_mode_armed(const char *mode, size_t n) {
+    if (mode[n - 1] == '*')
+        return false;
+    static const char *const inav_disarmed[] = {"OK", "WAIT", "!ERR"};
+    for (size_t i = 0; i < sizeof(inav_disarmed) / sizeof(inav_disarmed[0]); i++) {
+        if (n == strlen(inav_disarmed[i]) && memcmp(mode, inav_disarmed[i], n) == 0)
+            return false;
+    }
+    return true;
+}
+
 void telemetry_on_crsf(const uint8_t *frame, size_t size) {
-    if (size < 4 || frame[1] + 2u > size)
+    // frame[1] counts type + payload + crc, so it is at least 2.
+    if (size < 4 || frame[1] < 2 || frame[1] + 2u > size)
         return;
     const uint8_t type = frame[2];
     const uint8_t *p = frame + 3;
@@ -92,7 +107,7 @@ void telemetry_on_crsf(const uint8_t *frame, size_t size) {
     case CRSF_FRAMETYPE_FLIGHT_MODE: {
         size_t n = strnlen((const char *)p, len);
         if (n > 0) {
-            tlm.armed = p[n - 1] != '*';
+            tlm.armed = flight_mode_armed((const char *)p, n);
             tlm.mode_ms = now;
         }
         break;

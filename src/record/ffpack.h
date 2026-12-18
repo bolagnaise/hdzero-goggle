@@ -57,11 +57,10 @@ typedef struct tagFFPack
     uint64_t    nbTotalSize;
 
     // Power-cut safety: a helper thread fsyncs the file every couple of
-    // seconds so written fragments actually reach the card.
-    bool        syncActive;
-    int         syncFd;
-    pthread_t   syncThread;
-    volatile bool syncStop;
+    // seconds so written fragments actually reach the card. Its state lives
+    // apart from the FFPack_t so a thread stuck in fsync on a dead card can
+    // be left behind (it frees the state itself) without blocking the stop.
+    struct FFPackSync* sync;
 } FFPack_t;
 
 typedef struct tagFFPackCloseResult

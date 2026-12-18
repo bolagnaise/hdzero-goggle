@@ -1,109 +1,103 @@
 # HDZero Goggles Custom Firmware
 
-**Licence: GPL-3.0-or-later** for this firmware as a whole (the HDZero base code stays MIT). See [LICENSING.md](LICENSING.md).
+> **Licence: GPL-3.0-or-later.** Free to use, free to change, free to share.
+> If you ship a build of it, you ship the source too. That's the deal.
+> (The HDZero base code stays MIT. See [Licence](#licence-the-important-bit).)
 
-Custom firmware for the HDZero Goggles, Goggles 2 and BoxPro, built from the open-source HDZero goggle project (MIT licence).
+Custom firmware for the **HDZero Goggles 2** (also builds for the original
+Goggles and the BoxPro), built on the open-source HDZero goggle code.
 
-## Licence
+It records when you plug in a battery. It keeps your clip when the battery
+falls out. It boots faster, it's themed, and it does a pile of things a goggle
+firmware should probably have done already.
 
-This firmware is free. You can use, change and share it.
+It's free. Free as in "you didn't have to donate to get your DVR back".
+Free as in "here's the source, go nuts".
 
-- The code inherited from the HDZero goggle project stays under the MIT licence. See [LICENSE](LICENSE); its copyright notices are kept as they were.
-- The new work added in this firmware is licensed under the GNU General Public License v3.0 or later. See [LICENSE-GPL-3.0](LICENSE-GPL-3.0). New files carry an `SPDX-License-Identifier: GPL-3.0-or-later` header.
-- The combined firmware, as built and distributed, is therefore under GPL-3.0. Anyone who distributes a build that includes this work must also publish its source code under the same terms.
+---
 
-## Environment Setup
+## Features
 
-The firmware can either be built in a [devcontainer](https://containers.dev/) or natively on a linux machine.
+### Recording that actually records
 
-Note: decompressing the repository in Windows system may damage some files and prevent correct builds.
+- **Auto-record that doesn't give up.** If the recording program crashes, the
+  goggles restart it instead of sitting there in a start/stop loop for an hour.
+  A recording gets 8 seconds to start instead of being cancelled after 2.
+- **Power-cut-proof MP4.** Clips are written as fragmented MP4 and synced to the
+  card every couple of seconds, so pulling the battery mid-flight leaves you a
+  playable file instead of a 2 GB paperweight. Audio included.
+- **No overwritten clips.** An existing `hdz_` file is never written over.
+- **SD card check only when needed.** The boot-time card check runs only after a
+  recording was actually cut off, not on every boot.
+- **Eject SD Card.** Unmount the card properly from the Storage page before you
+  pull it. Revolutionary, we know.
+- **Rolling recording.** When the card is full, the oldest clips go (favourites
+  are kept) instead of recording stopping.
+- **Record Mode: Auto, Manual, Screen, Arm.**
+  - *Auto*: starts with video, stops when video goes.
+  - *Manual*: you press the button, like an animal.
+  - *Screen*: a screen recorder. Keeps recording (as new clips) through source
+    changes and while the menu is open, so you can record the menu too.
+  - *Arm*: starts when the quad arms and stops when it disarms, so every clip
+    is the flight and nothing but the flight. Needs arm telemetry from the
+    bundled backpack (see below); without it, it behaves like Auto.
+- **Auto DVR Stop Delay.** Brief dropouts don't split your clip in two.
 
-### Devcontainer Setup
+### Clips you can do something with afterwards
 
-This repository supports the [vscode devcontainer](https://code.visualstudio.com/docs/devcontainers/containers) integration.
-To get started, install docker, vscode and the devcontainer extension.
-A [prompt](https://code.visualstudio.com/docs/devcontainers/create-dev-container#_add-configuration-files-to-a-repository) to reopen this repository in a container should appear.
+- **OSD file per clip.** The flight controller's OSD is saved next to each clip
+  as `hdz_0001.osd`, in the Walksnail `.osd` layout, so tools like
+  [walksnail-osd-tool](https://github.com/avsaase/walksnail-osd-tool) and
+  [hd_fpv_video_tool](https://github.com/shellixyz/hd_fpv_video_tool) can draw a
+  crisp OSD over the video later. Record OSD: *Video*, *File*, *Both* or *Off*.
+- **Telemetry subtitles.** With radio telemetry coming through the backpack,
+  each clip gets an `hdz_0001.srt`: link quality, RSSI, SNR, battery voltage,
+  current, mAh used, GPS position, speed and altitude, once a second. Any video
+  player shows it. No telemetry, no file.
+- **Batch delete** on the DVR page: mark the first clip, long-press on the last,
+  and they're gone. Favourites are spared.
+- **Faster playback.** Scrubbing with the dial seeks once when you stop turning
+  (and takes bigger steps the faster you spin), clips open quicker and exit
+  without the pause.
 
-### Native Setup
+### Goggles that behave
 
-CMake is required for generating the build files.
-A bash script is supplied to take care of the bootstrap process:
+- **Faster boot.** Shell init no longer holds up the app, fixed sleeps are gone,
+  fonts and the tuner/HDMI chips start in the background, and the boot log
+  prints `boot:` timestamps so you can see where the time goes.
+- **Wi-Fi clock sync.** On Wi-Fi the clock sets itself from NTP with your time
+  zone (daylight saving included), to the second. Turn it off with
+  `[clock] wifi_sync=0` in `setting.ini`.
+- **Clock drift correction.** The goggles learn how fast their clock drifts
+  between syncs and quietly correct it (needs a working RTC battery).
+- **Automatic top fan.** The top fan follows the temperature, using your Top
+  Fan setting as the minimum.
+- **Audio Output master switch.** One switch to shut the headphone/line-out up.
+- **HDMI In done properly.** Its own brightness, saturation and contrast, and a
+  choice of goggle OSD on HDMI In: *All*, *Basic* (battery, clock, fan,
+  temperatures, DVR) or *Off*.
+- **OSD page that makes sense.** Show OSD, At Startup, Layout, Orbit, On HDMI
+  In, Adjust OSD Elements, and *View Source*, which tells you what you're
+  looking at and takes you there.
+- **Pages you didn't use are gone.** Head Tracker and Analog RSSI are hidden.
 
-```
-~/hdzero-goggle$ ./setup.sh
-```
+### Looks
 
-## Building Firmware
+- **FPV Rebels theme** (default) or the classic HDZero colours, on the Theme page.
+- **Your own logo.** Logo page: HDZero, FPV Rebels, or *SD Card*, which shows a
+  `logo.png` from the root of your SD card.
 
-In either of the above scenarios the firmware can be built via make.
-An appropiate vscode build task ships with this repository as well.
+### ELRS Backpack, bundled
 
-Compiling HDZero Goggles:
-```
-~/hdzero-goggle$ cd build_goggle
-~/hdzero-goggle/build_goggle$ make clean all -j $(nproc)
-```
+- The goggles ship with **ExpressLRS Backpack 1.5.9** built from source, so
+  *Update ESP32* on the Firmware page works without files on the SD card. Put a
+  `firmware.bin` in an `ELRS` folder on the card if you'd rather flash your own.
+- Our build adds one small patch: it forwards the radio's CRSF telemetry (link,
+  battery, GPS, flight mode) to the goggles. That's what powers the `.srt`
+  subtitles and Record Mode *Arm*. Turn on **Backpack telemetry (ESP-NOW)** on
+  your ELRS transmitter to feed it.
 
-The firmware is generated as hdzero-goggle/build_goggle/out/HDZERO_GOGGLE-77-206-1.1.2-<commit>.bin
-Tagged releases omit the commit suffix.
-
-Compiling HDZero BoxPro:
-```
-~/hdzero-goggle$ cd build_boxpro
-~/hdzero-goggle/build_boxpro$ make clean all -j $(nproc)
-```
-
-The firmware is generated as hdzero-goggle/build_boxpro/out/HDZERO_BOXPRO-77-211-1.1.2-<commit>.bin
-Tagged releases omit the commit suffix.
-
-### Building the firmware using nix
-
-The nix build system can be used to build the firmware on any linux system.  
-Make sure that nix [is installed](https://nixos.org/download/), and the [flakes feature](https://wiki.nixos.org/wiki/Flakes) is enabled.  
-No bootstrapping or installation of any tools is required.
-
-Use one of these commands to build the firmware
-
-```shellSession
-nix build .#goggle-app
-nix build .#goggle2-app
-nix build .#boxpro-app
-```
-
-To verify that all three targets build without creating `result` links, run `nix flake check`. It prints nothing on success.
-
-After this succeeds, the firmware can be found under `./result` in the current directory.
-
-
-## Loading the Firmware
-
-Firmware can be either flashed via goggle menu or alternatively be executed via the SD Card with a custom development script.  An example of this development script is provided below.  The goggles automatically checks to see if the develop.sh script exists in the root of the SD Card and if found develop.sh is then executed.
-
-The following files must be placed in the root of SD Card in this example. This script will then check to see if HDZGOGGLE binary has been found during bootup and if found then executed.
-
-Otherwise, if the HDZGOOGLE binary is not detected, the goggles will continue to load the built-in executable which was previously flashed.
-
-SD Card File Hierarchy:
-
-```
-/develop.sh
-/HDZGOGGLE
-```
-
-Development script (develop.sh):
-
-```
-#!/bin/sh
-
-# Load via SD Card if found
-if [ -e /mnt/extsd/HDZGOGGLE ]; then
-	/mnt/extsd/HDZGOGGLE &
-else
-	/mnt/app/app/HDZGOGGLE &
-fi
-```
-
-## Phone Web App
+### Phone web app
 
 With Wi-Fi on (Settings > Wi-Fi Module), open `http://<goggle address>/`
 (the address shown on the Wi-Fi page, 192.168.2.122 by default in host mode)
@@ -123,7 +117,7 @@ public, so changing it is still a good idea. Turn the web app off with
 `web_app=0` under `[wifi]` in `setting.ini`. In the emulator it listens on
 port 8080.
 
-## Wi-Fi
+### Wi-Fi
 
 - The modes are called **Hotspot** (the goggles make their own network) and
   **Join Wi-Fi** (the goggles join yours).
@@ -140,44 +134,174 @@ port 8080.
 - The Wi-Fi chip (XR819) is 2.4 GHz only, single antenna, 20 MHz channels,
   so 5 GHz and 40/80 MHz channels are not possible on this hardware.
 
-## Building the Emulator
+### Still cooking
 
-Goggle source code can be built natively on the host machine and used for debugging.
+These are in the code and built by CI, but haven't been flown and checked on
+real goggles yet. Report back, and be nice about it.
 
-### Library required
+- Screen recorder of the menu (Record Mode *Screen*).
+- Record Mode *Arm* and the `.srt` subtitles (need the patched backpack flashed
+  with *Update ESP32*, plus telemetry turned on at the TX).
+- HDMI In image settings.
+- Boot speed-ups round 2 (background tuner/HDMI start).
+- Clock drift correction.
+- Phone web app and the Wi-Fi picker/hotspot tuning.
 
-Requires build-essential tools and SDL2 development libraries (libsdl2-dev for debian) to be already installed.
+---
+
+## Install
+
+### 1. Get the firmware
+
+Every push to the `custom-fw` branch builds the firmware in GitHub Actions.
+Open the [Actions tab](../../actions), pick the latest green
+**Build Google2 Firmware** run (or Google / BoxPro for the others), and
+download the `HDZERO_GOGGLE2-…-9.6.0-<commit>.bin` artifact from the bottom of
+the page. You need to be signed in to GitHub to download artifacts.
+
+### 2. Coming from a closed or paywalled build? Reset first.
+
+If your goggles run a build whose source you can't see, put them back on stock
+HDZero first. Either:
+
+- **From the menu:** Firmware Update → Browse Releases → pick the stock HDZero
+  entry → *Restore vendor firmware*, and confirm the downgrade. Or:
+- **SD recovery** (works even when the menu doesn't):
+  1. Download the official Goggle 2 package from
+     [hd-zero.com/document](https://www.hd-zero.com/document) and unzip it.
+  2. On an **empty FAT32** card, copy only the three files from its `Recovery`
+     folder: `HDZG_OS.bin`, `HDZGOGGLE_RX.bin`, `HDZGOGGLE_VA.bin`.
+  3. On a Mac, run `dot_clean /Volumes/<card name>` to remove the hidden `._`
+     files, then eject.
+  4. Unplug everything except power, insert the card, power on and **wait
+     5 minutes**. It worked if the three files are gone from the card.
+
+### 3. Flash it
+
+1. Copy the `.bin` to the root of a FAT32 SD card.
+2. On the goggles: **Firmware → Update Goggle**, pick the file, wait for the
+   reboot. Don't pull the power while it flashes. Seriously.
+3. Optional: **Firmware → Update ESP32** to install the bundled backpack (needed
+   for telemetry subtitles and Record Mode *Arm*).
+
+### 4. Set it up
+
+- **Record Option:** Record Mode, Record OSD (Video / File / Both / Off),
+  Rolling Recording, Auto DVR Stop Delay.
+- **OSD:** On HDMI In, Layout, Orbit, element positions.
+- **Theme / Logo:** pick your look; drop a `logo.png` on the card for your own.
+- **Wi-Fi:** connect it to your network once and the clock sorts itself out.
+
+---
+
+## Licence (the important bit)
+
+**This firmware is free software, licensed GPL-3.0-or-later as a whole.**
+
+- New work in this firmware is under the
+  [GNU General Public License v3.0 or later](LICENSE-GPL-3.0). New files carry
+  `SPDX-License-Identifier: GPL-3.0-or-later`.
+- The HDZero goggle code it builds on stays under the **MIT licence**, with its
+  copyright notices exactly as they were. See [LICENSE](LICENSE). Thanks,
+  HDZero, for publishing it. That's how this exists.
+- The bundled ExpressLRS Backpack is GPL-3.0, from
+  [ExpressLRS/Backpack](https://github.com/ExpressLRS/Backpack), plus the patch
+  in [`scripts/backpack/`](scripts/backpack).
+
+What that means in plain words:
+
+- **Use it, change it, share it.** No fee, no key, no "supporter edition".
+- **If you distribute a build that includes this work, you must publish the
+  complete source for that build under GPL-3.0,** and pass on the same rights.
+  Selling it is allowed; hiding the source is not. Taking open firmware,
+  bolting features on and shipping a closed binary is exactly what this licence
+  exists to stop.
+- No warranty. If it bricks your goggles, you get to keep both halves (and the
+  SD recovery steps above).
+
+Details, including what counts as distributing, are in
+[LICENSING.md](LICENSING.md).
+
+---
+
+## Building it yourself
+
+CI builds everything on every push (Goggle, Goggle 2, BoxPro, and the
+emulator for macOS and Linux). To build locally you need Linux (or the
+devcontainer).
+
+### Environment setup
+
+Either use the [devcontainer](https://containers.dev/) (vscode prompts you to
+reopen the repo in it), or set up natively. CMake is required, and a script
+does the rest:
 
 ```
-sudo apt-get install build-essential libsdl2-dev
+~/hdzero-goggle$ ./setup.sh
 ```
 
-### Build and Run
+Note: unpacking the repository on Windows can damage files and break builds.
 
-Emulator support for both Goggle and BoxPro is supported by setting the appropriate compilation switches.
+### Build
 
 ```
-~/hdzero-goggle$ mkdir build_emu
-~/hdzero-goggle$ cd build_emu
+~/hdzero-goggle$ cd build_goggle2          # or build_goggle / build_boxpro
+~/hdzero-goggle/build_goggle2$ make clean all -j $(nproc)
+```
+
+The firmware lands in `build_goggle2/out/HDZERO_GOGGLE2-77-198-9.6.0-<commit>.bin`.
+
+To bundle the ELRS Backpack like CI does, run `scripts/build_backpack.sh`
+before building (needs Python; it installs PlatformIO).
+
+### Nix
+
+With [nix](https://nixos.org/download/) and flakes enabled:
+
+```shellSession
+nix build .#goggle-app
+nix build .#goggle2-app
+nix build .#boxpro-app
+```
+
+`nix flake check` builds all three without leaving `result` links.
+
+### Running from the SD card (development)
+
+The goggles run `develop.sh` from the SD card root if it exists, so you can test
+a build without flashing:
+
+```
+/develop.sh
+/HDZGOGGLE
+```
+
+```
+#!/bin/sh
+if [ -e /mnt/extsd/HDZGOGGLE ]; then
+	/mnt/extsd/HDZGOGGLE &
+else
+	/mnt/app/app/HDZGOGGLE &
+fi
+```
+
+### Emulator
+
+Needs build tools and SDL2 (`sudo apt-get install build-essential libsdl2-dev`).
+
+```
+~/hdzero-goggle$ mkdir build_emu && cd build_emu
 ~/hdzero-goggle/build_emu$ cmake .. -DEMULATOR_BUILD=ON -DCMAKE_BUILD_TYPE=Debug -DHDZ_GOGGLE=ON -DHDZ_BOXPRO=OFF -DHDZ_GOGGLE2=OFF
 ~/hdzero-goggle/build_emu$ make -j $(nproc)
 ~/hdzero-goggle/build_emu$ ./HDZGOGGLE
 ```
 
-### Emulator Keys
+Keys: `a` right button, `w`/`s` wheel up/down, `d` wheel press, `F11` full screen.
 
-`a` = right button press
-`w` = wheel up
-`s` = wheel down
-`d` = wheel center press
-Use `F11` to toggle full screen where applicable.
+---
 
-## Support and Developer Channels
+## HDZero community
 
-Join the official Discord server here:
-
-https://discord.gg/kGsnEDMb2V
-
-Or the official Facebook group:
-
-https://www.facebook.com/groups/hdzero
+Official HDZero [Discord](https://discord.gg/kGsnEDMb2V) and
+[Facebook group](https://www.facebook.com/groups/hdzero). Please don't take bugs
+in this custom firmware to the official channels; open an issue here instead.
