@@ -118,6 +118,58 @@ LV_IMG_DECLARE(img_wifi);
 
 static lv_obj_t *img_logo_obj = NULL;
 
+// The stock status bar icons are solid images painted on the HDZero bar
+// colour (#131313). On any other bar colour that shows as a grey box, so make
+// a copy of each icon with that background turned transparent.
+#define BAR_ICON_KEY_R 0x13
+#define BAR_ICON_KEY_G 0x13
+#define BAR_ICON_KEY_B 0x13
+#define BAR_ICON_KEY_TOL 2
+#define BAR_ICON_CACHE 12
+
+static const lv_img_dsc_t *bar_icon(const lv_img_dsc_t *src) {
+#if LV_COLOR_DEPTH == 32
+    static struct {
+        const lv_img_dsc_t *src;
+        lv_img_dsc_t dsc;
+    } cache[BAR_ICON_CACHE];
+
+    if (!src || src->header.cf != LV_IMG_CF_TRUE_COLOR)
+        return src;
+    for (int i = 0; i < BAR_ICON_CACHE; i++) {
+        if (cache[i].src == src)
+            return &cache[i].dsc;
+    }
+    for (int i = 0; i < BAR_ICON_CACHE; i++) {
+        if (cache[i].src)
+            continue;
+        const size_t n = (size_t)src->header.w * src->header.h;
+        if (src->data_size < n * 4)
+            return src;
+        uint8_t *buf = malloc(n * 4);
+        if (!buf)
+            return src;
+        memcpy(buf, src->data, n * 4);
+        for (size_t k = 0; k < n; k++) {
+            uint8_t *px = buf + k * 4; // B, G, R, A
+            if (abs(px[0] - BAR_ICON_KEY_B) <= BAR_ICON_KEY_TOL &&
+                abs(px[1] - BAR_ICON_KEY_G) <= BAR_ICON_KEY_TOL &&
+                abs(px[2] - BAR_ICON_KEY_R) <= BAR_ICON_KEY_TOL)
+                px[3] = 0;
+            else
+                px[3] = 0xFF;
+        }
+        cache[i].dsc = *src;
+        cache[i].dsc.header.cf = LV_IMG_CF_TRUE_COLOR_ALPHA;
+        cache[i].dsc.data_size = n * 4;
+        cache[i].dsc.data = buf;
+        cache[i].src = src;
+        return &cache[i].dsc;
+    }
+#endif
+    return src;
+}
+
 #ifdef EMULATOR_BUILD
 #define LOGO_SDCARD_FILE "A:logo.png"
 #else
@@ -239,6 +291,8 @@ void statusbar_update_logo(void) {
             LOGW("custom logo %s not used, showing FPV Rebels logo", LOGO_SDCARD_FILE);
     }
 
+    if (src != &sd_logo_dsc)
+        src = bar_icon(src);
     lv_img_set_src(img_logo_obj, src);
     if (src != &sd_logo_dsc)
         sd_logo_free();
@@ -279,33 +333,33 @@ int statusbar_init(void) {
     statusbar_update_logo();
 
     img_sdc = lv_img_create(cont);
-    lv_img_set_src(img_sdc, &img_sdcard);
+    lv_img_set_src(img_sdc, bar_icon(&img_sdcard));
     lv_obj_set_size(img_sdc, img_sdcard.header.w, img_sdcard.header.h);
     lv_obj_set_grid_cell(img_sdc, LV_GRID_ALIGN_CENTER, 1, 1,
                          LV_GRID_ALIGN_CENTER, 0, 1);
 
     lv_obj_t *img2 = lv_img_create(cont);
-    lv_img_set_src(img2, &img_ic);
+    lv_img_set_src(img2, bar_icon(&img_ic));
     lv_obj_set_size(img2, img_ic.header.w, img_ic.header.h);
     lv_obj_set_grid_cell(img2, LV_GRID_ALIGN_CENTER, 3, 1,
                          LV_GRID_ALIGN_CENTER, 0, 1);
 
     if (g_setting.has_all_features) {
         lv_obj_t *img3 = lv_img_create(cont);
-        lv_img_set_src(img3, &img_esp);
+        lv_img_set_src(img3, bar_icon(&img_esp));
         lv_obj_set_size(img3, img_esp.header.w, img_esp.header.h);
         lv_obj_set_grid_cell(img3, LV_GRID_ALIGN_CENTER, 5, 1,
                              LV_GRID_ALIGN_CENTER, 0, 1);
 
         lv_obj_t *img4 = lv_img_create(cont);
-        lv_img_set_src(img4, &img_wifi);
+        lv_img_set_src(img4, bar_icon(&img_wifi));
         lv_obj_set_size(img4, img_wifi.header.w, img_wifi.header.h);
         lv_obj_set_grid_cell(img4, LV_GRID_ALIGN_CENTER, 7, 1,
                              LV_GRID_ALIGN_CENTER, 0, 1);
     }
 
     img_battery = lv_img_create(cont);
-    lv_img_set_src(img_battery, &img_bat);
+    lv_img_set_src(img_battery, bar_icon(&img_bat));
     lv_obj_set_size(img_battery, img_bat.header.w, img_bat.header.h);
     lv_obj_set_grid_cell(img_battery, LV_GRID_ALIGN_CENTER, (g_setting.has_all_features ? 9 : 5), 1, LV_GRID_ALIGN_CENTER, 0, 1);
 
@@ -364,9 +418,9 @@ void statubar_update(void) {
 
         const bool low = battery_is_low();
         if (low)
-            lv_img_set_src(img_battery, &img_lowBattery);
+            lv_img_set_src(img_battery, bar_icon(&img_lowBattery));
         else
-            lv_img_set_src(img_battery, &img_bat);
+            lv_img_set_src(img_battery, bar_icon(&img_bat));
         // default both the icon and the voltage text to visible; the gradual
         // rapid/critical stages hide them on alternate phases to blink them
         lv_obj_clear_flag(img_battery, LV_OBJ_FLAG_HIDDEN);
@@ -406,9 +460,9 @@ void statubar_update(void) {
 
             // icon: low-battery from the slow stage onward, normal otherwise
             if (lvl >= BATTERY_WARN_SLOW)
-                lv_img_set_src(img_battery, &img_lowBattery);
+                lv_img_set_src(img_battery, bar_icon(&img_lowBattery));
             else
-                lv_img_set_src(img_battery, &img_bat);
+                lv_img_set_src(img_battery, bar_icon(&img_bat));
 
             // blink the icon at the rapid and critical stages (it was made
             // visible before the switch; hide it on alternate phases)
@@ -498,7 +552,7 @@ void statubar_update(void) {
     auto_protocol_detect_last = g_setting.source.auto_protocol_detect;
 
     if (page_storage_is_sd_repair_active()) {
-        lv_img_set_src(img_sdc, &img_sdcard);
+        lv_img_set_src(img_sdc, bar_icon(&img_sdcard));
         lv_label_set_text(label[STS_SDCARD], _lang("Integrity check"));
     } else if (-1 == g_bootup_sdcard_state) {
         static bool sd_logo_card_last = false;
@@ -510,7 +564,7 @@ void statubar_update(void) {
         if (g_sdcard_enable) {
             int cnt = get_videofile_cnt();
             float gb = sdcard_free_size() / 1024.0;
-            lv_img_set_src(img_sdc, &img_sdcard);
+            lv_img_set_src(img_sdc, bar_icon(&img_sdcard));
             if (cnt != 0) {
                 if (sdcard_is_full())
                     snprintf(buf, sizeof(buf), "%d %s, %s %s", cnt, _lang("clip(s)"), _lang("SD Card"), _lang("full"));
@@ -523,7 +577,7 @@ void statubar_update(void) {
                     snprintf(buf, sizeof(buf), "%.2fGB %s", gb, _lang("available"));
             }
         } else {
-            lv_img_set_src(img_sdc, &img_noSdcard);
+            lv_img_set_src(img_sdc, bar_icon(&img_noSdcard));
 
             if (sdcard_inserted()) {
                 strcpy(buf, _lang("Unsupported"));
