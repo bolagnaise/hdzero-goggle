@@ -1068,10 +1068,12 @@ $("glyph-file").addEventListener("change", async (e) => {
   const f = e.target.files[0];
   e.target.value = "";
   const n = glyphSel; // the character Replace was pressed for, even if another is clicked while loading
+  const sheets = font.sheets; // and the font it was pressed in
   if (!f || n < 0) return;
   const url = URL.createObjectURL(f);
   try {
     const im = await loadImage(url);
+    if (font.sheets !== sheets) return; // another font was loaded meanwhile
     if (!font.custom) { // the built-in font becomes the starting point
       font.custom = true;
       font.source = "";
