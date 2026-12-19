@@ -197,6 +197,12 @@ and nothing changes on the quad.
   shows them on an FPV preview, and sends both sizes to the goggles (or
   downloads them for the SD card). The phone app's *Theme* tab can switch
   fonts, change the colour and delete fonts too.
+- **Move the FC OSD on the goggles.** In the phone app's *Theme* tab,
+  *OSD layout* shows what your FC is sending right now. Shift the whole OSD,
+  or drag a box around part of it and drop it somewhere else or hide it.
+  The FC only sends a grid of characters, so boxes are fixed areas of
+  cells: keep each one around a single element. Saved in `[osd_layout]`;
+  the separate `.osd` file still records the original.
 
 ### ELRS Backpack, bundled
 

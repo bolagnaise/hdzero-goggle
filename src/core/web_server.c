@@ -51,6 +51,8 @@
 #include "core/dvr.h"
 #include "core/osd.h"
 #include "core/osd_font.h"
+#include "core/osd_layout.h"
+#include "core/msp_displayport.h"
 #include "core/settings.h"
 #include "core/web_settings.h"
 #include "platform/paths.h"
@@ -1409,6 +1411,88 @@ static void api_osdfont_delete(int sock, const char *form) {
     api_osdfont_get(sock);
 }
 
+/* ------------------------------------------------------------------ */
+/* FC OSD layout (move/hide blocks, shift the whole OSD)               */
+/* ------------------------------------------------------------------ */
+
+static void api_osdlayout_get(int sock) {
+    osd_layout_t l;
+    uint32_t color;
+    buf_t b = {0};
+    osd_layout_get(&l);
+    osd_font_get(NULL, 0, &color);
+    buf_printf(&b, "{\"shift\":[%d,%d],\"max_shift\":%d,\"max_blocks\":%d,\"cols\":%d,\"rows\":%d,\"color\":\"%06X\",\"variant\":",
+               l.shift_x, l.shift_y, OSD_LAYOUT_SHIFT_MAX, OSD_LAYOUT_BLOCKS, HD_HMAX, HD_VMAX, (unsigned)color);
+    char variant[5];
+    memcpy(variant, fc_variant, 4);
+    variant[4] = 0;
+    for (int i = 0; i < 4; i++)
+        if ((unsigned char)variant[i] < 0x20 || (unsigned char)variant[i] > 0x7e)
+            variant[i] = '?';
+    buf_json_str(&b, variant);
+    buf_puts(&b, ",\"blocks\":[");
+    for (int i = 0; i < l.count; i++) {
+        const osd_block_t *k = &l.block[i];
+        buf_printf(&b, "%s[%d,%d,%d,%d,%d,%d,%d]", i ? "," : "", k->row, k->col, k->rows, k->cols, k->to_row,
+                   k->to_col, k->hide ? 1 : 0);
+    }
+    // what the FC is sending right now, before the layout
+    buf_puts(&b, "],\"grid\":[");
+    for (int r = 0; r < HD_VMAX; r++)
+        for (int c = 0; c < HD_HMAX; c++)
+            buf_printf(&b, "%s%u", r || c ? "," : "", (unsigned)(fc_osd[r][c] & 0x1ff));
+    buf_puts(&b, "]}");
+    send_json(sock, &b);
+    free(b.data);
+}
+
+// Form: shift=x,y&blocks=row,col,rows,cols,to_row,to_col,hide;...
+static void api_osdlayout_set(int sock, const char *form) {
+    char shift[32] = "", blocks[WEB_BODY_MAX] = "", err[64] = "";
+    osd_layout_t l = {0};
+    form_get(form, "shift", shift, sizeof(shift));
+    form_get(form, "blocks", blocks, sizeof(blocks));
+    int sx = 0, sy = 0;
+    if (shift[0] && sscanf(shift, "%d,%d", &sx, &sy) != 2) {
+        send_error(sock, 400, "Bad Request", "shift must be x,y");
+        return;
+    }
+    if (sx < -OSD_LAYOUT_SHIFT_MAX || sx > OSD_LAYOUT_SHIFT_MAX || sy < -OSD_LAYOUT_SHIFT_MAX || sy > OSD_LAYOUT_SHIFT_MAX) {
+        send_error(sock, 400, "Bad Request", "shift out of range");
+        return;
+    }
+    l.shift_x = (int8_t)sx;
+    l.shift_y = (int8_t)sy;
+    for (char *p = blocks; *p;) {
+        char *end = strchr(p, ';');
+        if (end)
+            *end = 0;
+        if (*p) {
+            int v[7];
+            if (l.count >= OSD_LAYOUT_BLOCKS ||
+                sscanf(p, "%d,%d,%d,%d,%d,%d,%d", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6]) != 7) {
+                send_error(sock, 400, "Bad Request", "bad block list");
+                return;
+            }
+            for (int i = 0; i < 6; i++)
+                if (v[i] < -1 || v[i] > HD_HMAX) {
+                    send_error(sock, 400, "Bad Request", "block is off the grid");
+                    return;
+                }
+            l.block[l.count++] = (osd_block_t){(int8_t)v[0], (int8_t)v[1], (int8_t)v[2], (int8_t)v[3],
+                                               (int8_t)v[4], (int8_t)v[5], v[6] != 0};
+        }
+        if (!end)
+            break;
+        p = end + 1;
+    }
+    if (!osd_layout_set(&l, err, sizeof(err))) {
+        send_error(sock, 400, "Bad Request", err);
+        return;
+    }
+    api_osdlayout_get(sock);
+}
+
 static void handle_request(int sock) {
     static __thread request_t req;
     char body[WEB_BODY_MAX];
@@ -1493,6 +1577,14 @@ static void handle_request(int sock) {
     } else if (get && strcmp(p, "/api/logo") == 0) {
         logo_path(path, sizeof(path));
         serve_file(sock, path, "logo.png", NULL, false, false);
+    } else if (get && strcmp(p, "/api/osdlayout") == 0) {
+        api_osdlayout_get(sock);
+    } else if (post && strcmp(p, "/api/osdlayout") == 0) {
+        api_osdlayout_set(sock, form);
+    } else if (get && strcmp(p, "/api/osdlayout/sheet") == 0) {
+        // the 720p FC font sheet in use, for drawing the layout preview
+        osd_fc_font_file(0, path, sizeof(path));
+        serve_file(sock, path, "font.bmp", NULL, false, false);
     } else if (get && strcmp(p, "/api/osdfont") == 0) {
         api_osdfont_get(sock);
     } else if (post && strcmp(p, "/api/osdfont/upload") == 0) {

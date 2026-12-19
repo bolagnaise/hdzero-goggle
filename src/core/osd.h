@@ -129,6 +129,8 @@ bool osd_is_detecting(void);
 void load_fc_osd_font(uint8_t);
 // Reload both FC font sheets in the background (custom font/colour changed).
 void osd_reload_fc_fonts(void);
+// Path of the FC font sheet last loaded for 720p (fhd=0) or 1080p.
+void osd_fc_font_file(uint8_t fhd, char *out, size_t size);
 void *thread_osd(void *ptr);
 void osd_resource_path(char *buf, const char *fmt, osd_resource_t osd_resource_type, ...);
 void osd_toggle();

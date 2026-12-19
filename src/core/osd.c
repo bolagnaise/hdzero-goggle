@@ -23,6 +23,7 @@
 #include "core/elrs.h"
 #include "core/msp_displayport.h"
 #include "core/osd_font.h"
+#include "core/osd_layout.h"
 #include "core/scan_core.h"
 #include "core/settings.h"
 #include "platform/paths.h"
@@ -70,6 +71,7 @@ static volatile bool fc_fonts_loaded = false;
 // performs the shadow-buffer invalidation itself so it stays the sole writer
 static volatile bool fc_fonts_invalidate_pending = false;
 static pthread_mutex_t fc_osd_font_mutex = PTHREAD_MUTEX_INITIALIZER;
+static char fc_font_file[2][320]; // sheet each resolution was loaded from
 static char clock_date[32] = {"2023/08/10"},
             clock_time[32] = {"12:00:00"},
             clock_format[8] = {"PM"};
@@ -1308,8 +1310,9 @@ int osd_init(void) {
 
     sem_init(&osd_semaphore, 0, 1);
 
-    // custom FC font + colour ([osd] font, font_color)
+    // custom FC font + colour ([osd] font, font_color) and layout
     osd_font_settings_load();
+    osd_layout_load();
 
     // Load the ~4.3MB FC OSD font sheets off the boot-critical path. Must be
     // spawned after sem_init: the loader posts osd_semaphore when done.
@@ -1523,11 +1526,20 @@ void load_fc_osd_font(uint8_t fhd) {
 
     for (int i = 0; i < n; i++) {
         if (!load_fc_osd_font_bmp(fp[i], fhd)) {
+            snprintf(fc_font_file[fhd ? 1 : 0], sizeof(fc_font_file[0]), "%s", fp[i]);
             LOGI(" success!");
             break;
         } else
             LOGE(" failed!");
     }
+    pthread_mutex_unlock(&fc_osd_font_mutex);
+}
+
+// Path of the sheet each resolution was last loaded from (for the phone
+// app's OSD layout preview).
+void osd_fc_font_file(uint8_t fhd, char *out, size_t size) {
+    pthread_mutex_lock(&fc_osd_font_mutex);
+    snprintf(out, size, "%s", fc_font_file[fhd ? 1 : 0]);
     pthread_mutex_unlock(&fc_osd_font_mutex);
 }
 
@@ -1629,10 +1641,15 @@ void *thread_osd(void *ptr) {
             fhd_d = is_fhd;
         }
 
-        // display osd
+        // display osd, with the goggle-side layout (moved/hidden blocks,
+        // whole-OSD shift) applied to the FC part
+        static uint16_t fc_laid_out[HD_VMAX][HD_HMAX];
+        const bool laid_out = !osd_layout_is_identity();
+        if (laid_out)
+            osd_layout_apply(fc_osd, fc_laid_out);
         for (int i = 0; i < HD_VMAX; i++) {
             for (int j = 0; j < HD_HMAX; j++) {
-                uint16_t ch = fc_osd[i][j];
+                uint16_t ch = laid_out ? fc_laid_out[i][j] : fc_osd[i][j];
                 if (ch == 0x20)
                     ch = elrs_osd[i][j];
                 if (ch != osd_buf_shadow[i][j]) {
