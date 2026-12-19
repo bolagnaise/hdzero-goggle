@@ -30,6 +30,9 @@ previews it on the **FPV OSD** page with the chosen text colour.
   "RRGGBB", name?, files?: { "BTFL_000.bmp": Blob, "BTFL_FHD_000.bmp": Blob } }`.
   Install uploads each sheet to `POST /api/osdfont/upload?name=&file=` and
   picks it with `POST /api/osdfont/select` (`font=`, `color=`).
+- Click any of the 512 characters to replace it with your own image (a
+  logo, a custom icon). It's fitted into the glyph at both sizes, and a solid
+  background can be made see-through. Works on the built-in font too.
 - Without Wi-Fi, download the two sheets into
   `resource/OSD/FONTS/<name>/` on the SD card and pick it under OSD › FC Font.
 

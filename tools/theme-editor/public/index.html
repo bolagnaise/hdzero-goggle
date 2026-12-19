@@ -128,7 +128,11 @@ footer a { color: inherit; }
 .swatch-row button[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
 .swatch-row input[type=color] { width: 44px; height: 32px; border: 1px solid var(--rule); border-radius: 8px; padding: 2px; }
 .font-info { margin: 10px 0 0; font-size: 15px; color: var(--ink-2); }
-.glyphs { display: block; width: 100%; height: auto; margin-top: 10px; border-radius: 6px; background: #7f7f7f; image-rendering: pixelated; }
+.glyph-box { margin-top: 10px; max-height: 260px; overflow-y: auto; border-radius: 6px; background: #7f7f7f; }
+.glyphs { display: block; width: 100%; height: auto; image-rendering: pixelated; cursor: pointer; }
+.glyph-edit { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.glyph-edit canvas { width: 48px; height: 72px; background: #7f7f7f; border-radius: 4px; image-rendering: pixelated; }
+.glyph-edit .what { flex: 1; min-width: 140px; font-size: 15px; }
 
 @media (max-width: 980px) {
   .app { grid-template-columns: 1fr; padding: 14px; gap: 14px; }
@@ -220,7 +224,15 @@ footer a { color: inherit; }
       <div class="drop" id="font-drop" tabindex="0" role="button">Drop a font here or choose a file<br><small>HDZero .bmp, or a .png font sheet (HDZero, Walksnail, WTFOS/DJI). Pick both files of a two-file font.</small></div>
       <input type="file" id="font-file" accept=".bmp,.png,image/bmp,image/png" multiple hidden>
       <p class="font-info" id="font-info">Using the goggles' built-in Betaflight font.</p>
-      <canvas class="glyphs" id="glyphs" width="384" height="144" aria-label="Font glyphs"></canvas>
+      <div class="glyph-box"><canvas class="glyphs" id="glyphs" width="384" height="1152" aria-label="All 512 characters of the font. Click one to replace it with an image."></canvas></div>
+      <div class="glyph-edit">
+        <canvas id="glyph-one" width="36" height="54" aria-label="Selected character"></canvas>
+        <div class="what" id="glyph-what">Click a character above to replace it with your own image.</div>
+        <button class="btn" id="glyph-img" disabled>Replace with image</button>
+        <button class="btn" id="glyph-undo" hidden>Undo</button>
+      </div>
+      <label class="check"><input type="checkbox" id="glyph-knockout" checked> Make a solid image background see-through</label>
+      <input type="file" id="glyph-file" accept="image/*" hidden>
       <div class="field"><label for="font-name">Font name on the goggles</label>
         <input type="text" id="font-name" maxlength="31" autocomplete="off" value="My Font"></div>
       <div class="field"><label for="font-fc">Flight controller</label>
@@ -936,6 +948,7 @@ function bmpBlob(img) {
 async function loadBuiltinFont() {
   const [hd, fhd] = await Promise.all([loadImage("osd-btfl-hd.png"), loadImage("osd-btfl-fhd.png")]);
   font.sheets = { hd: pixels(hd), fhd: pixels(fhd) };
+  glyphOrig = {};
   font.custom = false;
   font.source = "";
 }
@@ -960,6 +973,7 @@ async function loadFontFiles(files) {
   if (!glyphs.length) throw new Error("no glyphs found");
   // Sharpest source for each size: its own sheet, else the bigger glyphs scaled.
   font.sheets = { hd: buildSheet(hdSheet || fhdSheet || glyphs, SIZES.hd), fhd: buildSheet(fhdSheet || glyphs, SIZES.fhd) };
+  glyphOrig = {};
   font.custom = true;
   font.source = files.map((f) => f.name).join(" + ");
   const base = files[0].name.replace(/\.[a-z]+$/i, "").replace(/(_?(FHD|HD|SD))?(_?0*0?0|_2)?$/i, "").replace(/^(BTFL|INAV|ARDU|EMUF|QUIC|font)[_-]/i, "");
@@ -969,17 +983,117 @@ async function loadFontFiles(files) {
 
 function showGlyphs() {
   const c = $("glyphs"), g = c.getContext("2d");
-  // first 4 rows: punctuation, digits, letters
   const t = tint(font.sheets.hd, font.color);
-  const tmp = document.createElement("canvas");
-  tmp.width = t.width; tmp.height = t.height;
-  tmp.getContext("2d").putImageData(t, 0, 0);
-  g.imageSmoothingEnabled = false;
-  g.drawImage(tmp, 0, 36, 384, 144, 0, 0, 384, 144);
-  $("font-info").textContent = font.custom ? "Loaded " + font.source + "." : "Using the goggles' built-in Betaflight font. Load a font, or just pick a colour.";
+  g.putImageData(t, 0, 0);
+  if (glyphSel >= 0) {
+    g.strokeStyle = "#ffb02e"; g.lineWidth = 2;
+    g.strokeRect((glyphSel % 16) * 24 + 1, Math.floor(glyphSel / 16) * 36 + 1, 22, 34);
+  }
+  showGlyphOne();
+  const n = Object.keys(glyphOrig).length;
+  $("font-info").textContent = (font.custom ? (font.source ? "Loaded " + font.source + "." : "Built-in font, edited.") : "Using the goggles' built-in Betaflight font. Load a font, or just pick a colour.") +
+    (n ? ` ${n} character${n === 1 ? "" : "s"} replaced.` : "");
   $("font-dl").disabled = !font.custom;
   $("font-reset").hidden = !font.custom;
 }
+
+/* ---------- replace one character with an image ---------- */
+let glyphSel = -1;
+let glyphOrig = {}; // n -> { hd, fhd } ImageData of the glyph before it was replaced
+
+function glyphRect(n, [w, h]) { return [(n % 16) * w, Math.floor(n / 16) * h, w, h]; }
+function getGlyph(sheet, n, size) {
+  const [x, y, w, h] = glyphRect(n, size), out = new ImageData(w, h);
+  for (let r = 0; r < h; r++) out.data.set(sheet.data.subarray(((y + r) * sheet.width + x) * 4, ((y + r) * sheet.width + x + w) * 4), r * w * 4);
+  return out;
+}
+function putGlyph(sheet, n, size, img) {
+  const [x, y, w, h] = glyphRect(n, size);
+  for (let r = 0; r < h; r++) sheet.data.set(img.data.subarray(r * w * 4, (r + 1) * w * 4), ((y + r) * sheet.width + x) * 4);
+}
+
+function showGlyphOne() {
+  const c = $("glyph-one"), g = c.getContext("2d");
+  g.clearRect(0, 0, c.width, c.height);
+  $("glyph-img").disabled = glyphSel < 0;
+  $("glyph-undo").hidden = !(glyphSel in glyphOrig);
+  if (glyphSel < 0) return;
+  const t = tint(getGlyph(font.sheets.fhd, glyphSel, SIZES.fhd), font.color);
+  g.putImageData(t, 0, 0);
+  const ch = glyphSel >= 0x20 && glyphSel < 0x7f ? ` “${String.fromCharCode(glyphSel)}”` : "";
+  $("glyph-what").textContent = `Character 0x${glyphSel.toString(16).toUpperCase().padStart(2, "0")}${ch}` +
+    (glyphSel in glyphOrig ? ", replaced" : "") + ". Your image is fitted into it at 24×36 and 36×54.";
+}
+
+$("glyphs").addEventListener("click", (e) => {
+  const c = $("glyphs"), rc = c.getBoundingClientRect();
+  const x = (e.clientX - rc.left) * c.width / rc.width, y = (e.clientY - rc.top) * c.height / rc.height;
+  glyphSel = Math.min(511, Math.floor(y / 36) * 16 + Math.min(15, Math.floor(x / 24)));
+  showGlyphs();
+});
+$("glyph-img").addEventListener("click", () => $("glyph-file").click());
+
+// Fit an image into one glyph of size [w, h], centred, keeping its shape.
+// See-through where it has alpha (or, with knockout, where it shows the
+// colour of its top-left pixel); the rest is drawn as is.
+function imageGlyph(im, [w, h], knock) {
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d", { willReadFrequently: true });
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+  const k = Math.min(w / iw, h / ih), dw = iw * k, dh = ih * k;
+  let src = im;
+  const p = knock ? pixels(im) : null;
+  // only a solid corner is a background; a see-through one already is
+  if (p && p.data[3] === 255) {
+    const d = p.data, [kr, kg, kb] = [d[0], d[1], d[2]];
+    for (let i = 0; i < d.length; i += 4)
+      if (Math.abs(d[i] - kr) + Math.abs(d[i + 1] - kg) + Math.abs(d[i + 2] - kb) < 48) d[i + 3] = 0;
+    src = document.createElement("canvas");
+    src.width = p.width; src.height = p.height;
+    src.getContext("2d").putImageData(p, 0, 0);
+  }
+  g.drawImage(src, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  const out = g.getImageData(0, 0, w, h), d = out.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 110) { d[i] = d[i + 1] = d[i + 2] = 127; }
+    else if (d[i] === 127 && d[i + 1] === 127 && d[i + 2] === 127) d[i + 2] = 128;
+    d[i + 3] = 255;
+  }
+  return out;
+}
+
+$("glyph-file").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  const n = glyphSel; // the character Replace was pressed for, even if another is clicked while loading
+  if (!f || n < 0) return;
+  const url = URL.createObjectURL(f);
+  try {
+    const im = await loadImage(url);
+    if (!font.custom) { // the built-in font becomes the starting point
+      font.custom = true;
+      font.source = "";
+    }
+    if (!(n in glyphOrig)) glyphOrig[n] = { hd: getGlyph(font.sheets.hd, n, SIZES.hd), fhd: getGlyph(font.sheets.fhd, n, SIZES.fhd) };
+    const knock = $("glyph-knockout").checked;
+    putGlyph(font.sheets.hd, n, SIZES.hd, imageGlyph(im, SIZES.hd, knock));
+    putGlyph(font.sheets.fhd, n, SIZES.fhd, imageGlyph(im, SIZES.fhd, knock));
+    fontStatus("");
+    fontChanged();
+  } catch (err) {
+    fontStatus("Couldn't use that image: " + err.message, true);
+  } finally { URL.revokeObjectURL(url); }
+});
+$("glyph-undo").addEventListener("click", () => {
+  const o = glyphOrig[glyphSel];
+  if (!o) return;
+  putGlyph(font.sheets.hd, glyphSel, SIZES.hd, o.hd);
+  putGlyph(font.sheets.fhd, glyphSel, SIZES.fhd, o.fhd);
+  delete glyphOrig[glyphSel];
+  fontChanged();
+});
 
 // FPV preview: the mock Betaflight OSD the emulator uses, drawn with the
 // 1080p sheet at the goggle's grid offset (30, 60), over a sky.

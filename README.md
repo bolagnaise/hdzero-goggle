@@ -195,7 +195,8 @@ and nothing changes on the quad.
   [theme editor](https://hdzero-theme-editor.bolagnaise.workers.dev/). It
   takes HDZero `.bmp` sheets and `.png` fonts made for Walksnail or WTFOS,
   shows them on an FPV preview, and sends both sizes to the goggles (or
-  downloads them for the SD card). The phone app's *Theme* tab can switch
+  downloads them for the SD card). Click any character there to swap it for
+  your own image, like a logo in place of an icon. The phone app's *Theme* tab can switch
   fonts, change the colour and delete fonts too.
 - **Move the FC OSD on the goggles.** In the phone app's *Theme* tab,
   *OSD layout* shows what your FC is sending right now. Shift the whole OSD,
