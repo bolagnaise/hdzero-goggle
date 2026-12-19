@@ -79,7 +79,8 @@ const char *web_server_pin(void) { return ""; }
 #define WEB_BODY_MAX 2048       // POST bodies are tiny key=value forms
 #define WEB_IO_TIMEOUT_S 20     // drop stalled phones instead of holding a thread
 #define WEB_RECORDING_AGE_S 20  // a clip written to this recently is still recording
-#define WEB_HLS_SEGMENT_S 4     // target length of one HLS segment
+#define WEB_HLS_FIRST_S 1       // length of the first HLS segment (time to first frame)
+#define WEB_HLS_SEGMENT_S 2     // length of the other HLS segments
 #define WEB_NAME_MAX 128
 #define TS_PACKET 188
 #define WEB_PIN_LEN 6
@@ -599,6 +600,13 @@ static double ts_duration(int fd, off_t size) {
     return seconds;
 }
 
+// Bytes in a segment of about this many seconds, on a TS packet boundary.
+static off_t hls_segment_bytes(double bytes_per_s, int seconds) {
+    off_t len = (off_t)(bytes_per_s * seconds);
+    len -= len % TS_PACKET;
+    return len < 256 * TS_PACKET ? 256 * TS_PACKET : len;
+}
+
 // HLS playlist that plays a .ts clip as byte ranges of the original file.
 // Segment durations are proportional to their size; the player only uses
 // them for the timeline, so small errors just shift seeking slightly.
@@ -626,22 +634,26 @@ static void serve_hls(int sock, const char *name) {
     if (duration <= 0.5)
         duration = (double)st.st_size / (2.5 * 1024 * 1024); // ~20 Mbit/s guess
 
+    // Players fetch a whole segment before showing anything, and the goggles'
+    // Wi-Fi is slower than the recording bitrate, so a short first segment
+    // gets the first frame up quickly. Later ones stay short to keep seeking
+    // and the next request cheap.
     double bytes_per_s = (double)st.st_size / duration;
-    off_t seg = (off_t)(bytes_per_s * WEB_HLS_SEGMENT_S);
-    seg -= seg % TS_PACKET;
-    if (seg < 256 * TS_PACKET)
-        seg = 256 * TS_PACKET;
+    off_t first = hls_segment_bytes(bytes_per_s, WEB_HLS_FIRST_S);
+    off_t seg = hls_segment_bytes(bytes_per_s, WEB_HLS_SEGMENT_S);
 
     buf_t b = {0};
     buf_printf(&b, "#EXTM3U\n#EXT-X-VERSION:4\n#EXT-X-PLAYLIST-TYPE:VOD\n"
                    "#EXT-X-TARGETDURATION:%d\n#EXT-X-MEDIA-SEQUENCE:0\n",
                WEB_HLS_SEGMENT_S + 1);
-    for (off_t off = 0; off < st.st_size; off += seg) {
-        off_t len = st.st_size - off < seg ? st.st_size - off : seg;
+    for (off_t off = 0; off < st.st_size;) {
+        off_t want = off == 0 ? first : seg;
+        off_t len = st.st_size - off < want ? st.st_size - off : want;
         buf_printf(&b, "#EXTINF:%.3f,\n#EXT-X-BYTERANGE:%lld@%lld\n/media/",
                    (double)len / bytes_per_s, (long long)len, (long long)off);
         buf_url_enc(&b, name);
         buf_puts(&b, "\n");
+        off += len;
     }
     buf_puts(&b, "#EXT-X-ENDLIST\n");
     if (b.failed)
