@@ -1,4 +1,4 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Release name put in the firmware file name, e.g. HDZERO_GOGGLE2-v1-77-198-9.6.0.bin.
 # Bump it for each GitHub release (the tag uses the same name). Lines starting with # are ignored.
-v1
+v1.1
