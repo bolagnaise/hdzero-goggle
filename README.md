@@ -272,9 +272,9 @@ on the hotspot) in your phone's browser, and the SD card can stay where it is.
 
 **[Download the latest release](https://github.com/bolagnaise/hdzero-goggle/releases/latest)** and pick the file for your goggles:
 
-- Goggles 2: `HDZERO_GOGGLE2-….bin`
-- Original Goggles: `HDZERO_GOGGLE-….bin`
-- BoxPro: `HDZERO_BOXPRO-….bin`
+- Goggles 2: `HDZERO_GOGGLE2-v1-….bin`
+- Original Goggles: `HDZERO_GOGGLE-v1-….bin`
+- BoxPro: `HDZERO_BOXPRO-v1-….bin`
 
 Want the newest untested build? Every push to `custom-fw` also builds in
 [GitHub Actions](../../actions): open the latest green **Build Google2
@@ -380,7 +380,7 @@ Note: unpacking the repository on Windows can damage files and break builds.
 ~/hdzero-goggle/build_goggle2$ make clean all -j $(nproc)
 ```
 
-The firmware lands in `build_goggle2/out/HDZERO_GOGGLE2-77-198-9.6.0-<commit>.bin`.
+The firmware lands in `build_goggle2/out/HDZERO_GOGGLE2-v1-77-198-9.6.0-<commit>.bin`.
 
 To bundle the ELRS Backpack like CI does, run `scripts/build_backpack.sh`
 before building (needs Python; it installs PlatformIO).
