@@ -84,6 +84,14 @@ HAL_RX_VER=${HAL_VERSION%-*}
 HAL_VA_VER=${HAL_VERSION#*-}
 OTA_VERSION="${HAL_VERSION}-${APP_VERSION}"
 
+# Release name (e.g. v1) from the RELEASE file goes into the file name.
+RELEASE_NAME="$(grep -v '^#' "$ROOT_DIR/../RELEASE" 2>/dev/null | head -n 1 | tr -cd 'A-Za-z0-9._-')" || true
+if [ -n "$RELEASE_NAME" ]; then
+    OTA_NAME="${RELEASE_NAME}-${OTA_VERSION}"
+else
+    OTA_NAME="${OTA_VERSION}"
+fi
+
 if [ $PLATFORM == "HDZGOGGLE" ]; then
     cp $MKAPP_DIR/hal/goggle/HDZGOGGLE_RX.bin HDZGOGGLE_RX-${HAL_RX_VER}.bin
     cp $MKAPP_DIR/hal/goggle/HDZGOGGLE_VA.bin HDZGOGGLE_VA-${HAL_VA_VER}.bin
@@ -99,20 +107,20 @@ echo -e "\npacking ota:"
 rm $ROOT_DIR/out/${PLATFORM_APP}-* || true
 
 if [ $PLATFORM == "HDZGOGGLE" ]; then
-    tar cvf $ROOT_DIR/out/${PLATFORM_APP}-${OTA_VERSION}.bin \
+    tar cvf $ROOT_DIR/out/${PLATFORM_APP}-${OTA_NAME}.bin \
         hdzgoggle_app_ota-${APP_VERSION}.tar \
         HDZGOGGLE_RX-${HAL_RX_VER}.bin \
         HDZGOGGLE_VA-${HAL_VA_VER}.bin
 elif [ $PLATFORM == "HDZBOXPRO" ]; then
-    tar cvf $ROOT_DIR/out/${PLATFORM_APP}-${OTA_VERSION}.bin \
+    tar cvf $ROOT_DIR/out/${PLATFORM_APP}-${OTA_NAME}.bin \
         hdzgoggle_app_ota-${APP_VERSION}.tar \
         HDZBOXPRO_RX-${HAL_RX_VER}.bin \
         HDZBOXPRO_VA-${HAL_VA_VER}.bin
 elif [ $PLATFORM == "HDZGOGGLE2" ]; then
-    tar cvf $ROOT_DIR/out/${PLATFORM_APP}-${OTA_VERSION}.bin \
+    tar cvf $ROOT_DIR/out/${PLATFORM_APP}-${OTA_NAME}.bin \
         hdzgoggle_app_ota-${APP_VERSION}.tar \
         HDZGOGGLE_RX-${HAL_RX_VER}.bin \
         HDZGOGGLE_VA-${HAL_VA_VER}.bin
 fi
 
-echo -e "\ngenerated out/${PLATFORM_APP}-${OTA_VERSION}.bin"
+echo -e "\ngenerated out/${PLATFORM_APP}-${OTA_NAME}.bin"
