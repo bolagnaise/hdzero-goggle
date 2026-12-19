@@ -1465,6 +1465,12 @@ void load_fc_osd_font(uint8_t fhd) {
     const char *other = fhd ? "" : "_FHD";
     int n = 0;
 
+    // Held for the whole load, including reading the selected font, so a
+    // reload started earlier can't finish later with an older choice.
+    // Serializes the boot-time background load, runtime reloads from the
+    // MSP thread (FC variant / camera mode) and font changes.
+    pthread_mutex_lock(&fc_osd_font_mutex);
+
     // Custom font from the SD card first: this resolution, then the other
     // one scaled. A font without a sheet for this FC falls back to stock.
     osd_font_get(font, sizeof(font), NULL);
@@ -1515,10 +1521,6 @@ void load_fc_osd_font(uint8_t fhd) {
         break;
     }
 
-    // serialize the boot-time background load against runtime reloads
-    // triggered from the MSP thread (FC variant / camera mode changes) and
-    // font changes from the menu or the phone app
-    pthread_mutex_lock(&fc_osd_font_mutex);
     for (int i = 0; i < n; i++) {
         if (!load_fc_osd_font_bmp(fp[i], fhd)) {
             LOGI(" success!");

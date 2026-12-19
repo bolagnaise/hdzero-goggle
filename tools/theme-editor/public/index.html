@@ -853,7 +853,9 @@ function cutGlyphs(img) {
   if (!hasAlpha) {
     const count = new Map();
     for (let i = 0; i < d.length; i += 4 * 7) { const k = d[i] << 16 | d[i + 1] << 8 | d[i + 2]; count.set(k, (count.get(k) || 0) + 1); }
-    bg = [...count.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    // HDZero sheets use grey #7F7F7F; it's not always the most common colour
+    // (some have a white grid), so it wins whenever it's there.
+    bg = count.has(0x7F7F7F) ? 0x7F7F7F : [...count.entries()].sort((a, b) => b[1] - a[1])[0][0];
   }
   const out = [];
   for (let n = 0; n < L.count; n++) {

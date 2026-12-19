@@ -1247,8 +1247,9 @@ static void api_osdfont_get(int sock) {
     free(b.data);
 }
 
-// True if the 54-byte header is a sheet the OSD font loader takes.
-static bool font_bmp_header_ok(const uint8_t *h) {
+// True if the 54-byte header is a sheet the OSD font loader takes and the
+// file (total bytes) holds all of its pixel rows.
+static bool font_bmp_header_ok(const uint8_t *h, long total) {
     if (h[0] != 'B' || h[1] != 'M')
         return false;
     const int32_t w = (int32_t)(h[18] | h[19] << 8 | h[20] << 16 | (uint32_t)h[21] << 24);
@@ -1262,8 +1263,14 @@ static bool font_bmp_header_ok(const uint8_t *h) {
     static const int gw[] = {OSD_WIDTH_HD, OSD_WIDTH_FHD}, gh[] = {OSD_HEIGHT_HD, OSD_HEIGHT_FHD};
     for (int i = 0; i < 2; i++)
         for (int bd = 0; bd <= OSD_BOUNDRY_1; bd += OSD_BOUNDRY_1)
-            if (w == (gw[i] + bd) * OSD_HNUM + bd && ht == (gh[i] + bd) * OSD_VNUM + bd)
-                return true;
+            if (w == (gw[i] + bd) * OSD_HNUM + bd && ht == (gh[i] + bd) * OSD_VNUM + bd) {
+                // same check as the loader: pixel offset + padded rows fit
+                const uint32_t off = h[10] | h[11] << 8 | h[12] << 16 | (uint32_t)h[13] << 24;
+                const uint32_t clr = h[46] | h[47] << 8 | h[48] << 16 | (uint32_t)h[49] << 24;
+                const long start = off >= 54 && off < (uint32_t)total ? (long)off : 54 + (long)clr;
+                const long rows = (long)(((uint32_t)w * 3 + 3) & ~3u) * ht;
+                return start + rows <= total;
+            }
     return false;
 }
 
@@ -1334,7 +1341,7 @@ static void api_osdfont_upload(int sock, request_t *req, const char *body, const
     ok = fflush(f) == 0 && ok;
     fsync(fileno(f));
     ok = fclose(f) == 0 && ok;
-    const bool header_ok = hlen == sizeof(head) && font_bmp_header_ok(head);
+    const bool header_ok = hlen == sizeof(head) && font_bmp_header_ok(head, total);
     if (!ok || !header_ok || rename(tmp, path) != 0) {
         unlink(tmp);
         rmdir(dir); // only goes if it's empty: a new font that never got a sheet
