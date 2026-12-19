@@ -57,7 +57,7 @@ Free as in "here's the source, go nuts".
 |:--|:--|:--|
 | 🎥 **Recording that records**<br>Auto-record that recovers, power-cut-proof MP4, rolling recording | 🛩️ **Record Mode *Arm***<br>Clips start when the quad arms and stop when it disarms | 🧾 **OSD + telemetry files**<br>`.osd` for OSD overlay tools, `.srt` subtitles with link, battery and GPS |
 | 📱 **DVR on your phone**<br>Browse, play, star, download and delete clips over Wi-Fi, PIN-protected | 📶 **Wi-Fi that works**<br>Hotspot / Join Wi-Fi, a network picker with 10 saved networks, a faster hotspot | ⚡ **Faster boot**<br>Background chip bring-up, no fixed sleeps, `boot:` timestamps |
-| 🕒 **A clock that's right**<br>NTP sync over Wi-Fi, time zones, drift correction | 🎨 **Themes and logos**<br>Built-in themes, or design your own in the [web theme editor](https://hdzero-theme-editor.bolagnaise.workers.dev/) and send it to the goggles | 📡 **ELRS Backpack bundled**<br>1.5.9 from source, plus a telemetry patch |
+| 🕒 **A clock that's right**<br>NTP sync over Wi-Fi, time zones, drift correction | 🎨 **Themes and logos**<br>Built-in themes, or design your own in the [web theme editor](https://hdzero-theme-editor.bolagnaise.workers.dev/) and send it to the goggles | 📡 **ELRS Backpack bundled**<br>1.5.9 from source, plus telemetry and bob9's race-day patches |
 
 <a id="see-it"></a>
 
@@ -214,6 +214,13 @@ and nothing changes on the quad.
   battery, GPS, flight mode) to the goggles. That's what powers the `.srt`
   subtitles and Record Mode *Arm*. Turn on **Backpack telemetry (ESP-NOW)** on
   your ELRS transmitter to feed it.
+- It also carries [bob9](https://github.com/bob9)'s race-day backpack changes
+  ([bob9/Backpack](https://github.com/bob9/Backpack)). **Send VTX** (and Auto
+  Send VTX) now reaches your quad: the backpack passes the goggle's channel on
+  over ESP-NOW, so your radio's VTX Admin retunes the drone's VTX, Lowband
+  L1-L8 included, and other goggles or a race timer on your bind phrase follow.
+  The stock backpack drops it. It also forwards race-timer DVR names and
+  relays the clock from your TX backpack. Thanks, bob9.
 
 ### Your DVR, on your phone
 
@@ -340,8 +347,9 @@ HDZero first. Either:
   copyright notices exactly as they were. See [LICENSE](LICENSE). Thanks,
   HDZero, for publishing it. That's how this exists.
 - The bundled ExpressLRS Backpack is GPL-3.0, from
-  [ExpressLRS/Backpack](https://github.com/ExpressLRS/Backpack), plus the patch
-  in [`scripts/backpack/`](scripts/backpack).
+  [ExpressLRS/Backpack](https://github.com/ExpressLRS/Backpack), plus the patches
+  in [`scripts/backpack/`](scripts/backpack), including bob9's race-day changes
+  from [bob9/Backpack](https://github.com/bob9/Backpack) (GPL-3.0).
 
 What that means in plain words:
 

@@ -30,7 +30,9 @@ License, version 3 or (at your option) any later version (GPL-3.0-or-later).**
   Firmware page when the SD card has no `ELRS/firmware.bin`. Its source is
   that project's repository at the tag named in the script, plus our patches
   in `scripts/backpack/` (GPL-3.0-or-later), which forward the radio's CRSF
-  telemetry to the goggles.
+  telemetry to the goggles and add bob9's race-day changes (goggle channel
+  broadcast, DVR names, RTC relay) from <https://github.com/bob9/Backpack>
+  (GPL-3.0, credit: bob9).
 - **hls.js 1.7.5** (Apache-2.0, <https://github.com/video-dev/hls.js>):
   `mkapp/app/web/hls.min.js` is the unmodified `dist/hls.min.js`
   from the npm package. The phone web app loads it to play `.ts` clips in
