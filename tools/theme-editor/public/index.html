@@ -1044,8 +1044,10 @@ function imageGlyph(im, [w, h], knock) {
   const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
   const k = Math.min(w / iw, h / ih), dw = iw * k, dh = ih * k;
   let src = im;
-  if (knock) {
-    const p = pixels(im), d = p.data, [kr, kg, kb] = [d[0], d[1], d[2]];
+  const p = knock ? pixels(im) : null;
+  // only a solid corner is a background; a see-through one already is
+  if (p && p.data[3] === 255) {
+    const d = p.data, [kr, kg, kb] = [d[0], d[1], d[2]];
     for (let i = 0; i < d.length; i += 4)
       if (Math.abs(d[i] - kr) + Math.abs(d[i + 1] - kg) + Math.abs(d[i + 2] - kb) < 48) d[i + 3] = 0;
     src = document.createElement("canvas");
@@ -1065,7 +1067,8 @@ function imageGlyph(im, [w, h], knock) {
 $("glyph-file").addEventListener("change", async (e) => {
   const f = e.target.files[0];
   e.target.value = "";
-  if (!f || glyphSel < 0) return;
+  const n = glyphSel; // the character Replace was pressed for, even if another is clicked while loading
+  if (!f || n < 0) return;
   const url = URL.createObjectURL(f);
   try {
     const im = await loadImage(url);
@@ -1073,10 +1076,10 @@ $("glyph-file").addEventListener("change", async (e) => {
       font.custom = true;
       font.source = "";
     }
-    if (!(glyphSel in glyphOrig)) glyphOrig[glyphSel] = { hd: getGlyph(font.sheets.hd, glyphSel, SIZES.hd), fhd: getGlyph(font.sheets.fhd, glyphSel, SIZES.fhd) };
+    if (!(n in glyphOrig)) glyphOrig[n] = { hd: getGlyph(font.sheets.hd, n, SIZES.hd), fhd: getGlyph(font.sheets.fhd, n, SIZES.fhd) };
     const knock = $("glyph-knockout").checked;
-    putGlyph(font.sheets.hd, glyphSel, SIZES.hd, imageGlyph(im, SIZES.hd, knock));
-    putGlyph(font.sheets.fhd, glyphSel, SIZES.fhd, imageGlyph(im, SIZES.fhd, knock));
+    putGlyph(font.sheets.hd, n, SIZES.hd, imageGlyph(im, SIZES.hd, knock));
+    putGlyph(font.sheets.fhd, n, SIZES.fhd, imageGlyph(im, SIZES.fhd, knock));
     fontStatus("");
     fontChanged();
   } catch (err) {
