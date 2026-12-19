@@ -1,6 +1,7 @@
 #include "page_osd.h"
 
 #include <stdio.h>
+#include <string.h>
 
 #include <log/log.h>
 #include <minIni.h>
@@ -12,6 +13,7 @@
 #include "core/dvr.h"
 #include "core/msp_displayport.h"
 #include "core/osd.h"
+#include "core/osd_font.h"
 #include "driver/hardware.h"
 #include "lang/language.h"
 #include "page_common.h"
@@ -29,6 +31,8 @@ enum {
     ROW_OSD_MODE,
     ROW_OSD_ORBIT,
     ROW_OSD_HDMI,
+    ROW_OSD_FONT,
+    ROW_OSD_FONT_COLOR,
     ROW_ADJUST_OSD_ELEMENTS,
     ROW_VIEW_SOURCE,
     ROW_BACK,
@@ -46,6 +50,75 @@ static btn_group_t btn_group_osd_startup_visibility;
 static btn_group_t btn_group_osd_hdmi;
 static btn_group_t btn_group_osd_visible;
 static lv_obj_t *label_view_source;
+static lv_obj_t *label_font;
+static lv_obj_t *label_font_color;
+
+// Custom FC OSD font (folders in resource/OSD/FONTS on the SD card) and
+// colour. Clicking a row steps to the next choice.
+static char font_names[OSD_FONT_LIST_MAX][OSD_FONT_NAME_MAX];
+static int font_count;
+
+static const struct {
+    const char *name;
+    uint32_t rgb;
+} font_colors[] = {
+    {"White", 0xFFFFFF},
+    {"Yellow", 0xFFE14D},
+    {"Orange", 0xFF9A2E},
+    {"Red", 0xFF4D4D},
+    {"Pink", 0xFF7AD9},
+    {"Purple", 0xB98CFF},
+    {"Blue", 0x5AA9FF},
+    {"Cyan", 0x4DF2FF},
+    {"Green", 0x5CFF6E},
+};
+#define FONT_COLOR_COUNT (int)(sizeof(font_colors) / sizeof(font_colors[0]))
+
+static void update_font_labels(void) {
+    char name[OSD_FONT_NAME_MAX], buf[96];
+    uint32_t color;
+    osd_font_get(name, sizeof(name), &color);
+    if (name[0])
+        snprintf(buf, sizeof(buf), "%s", name);
+    else if (font_count)
+        snprintf(buf, sizeof(buf), "%s (%d %s)", _lang("Built-in"), font_count, "on SD");
+    else
+        snprintf(buf, sizeof(buf), "%s", _lang("Built-in"));
+    lv_label_set_text(label_font, buf);
+
+    const char *cname = "Custom";
+    for (int i = 0; i < FONT_COLOR_COUNT; i++)
+        if (font_colors[i].rgb == color)
+            cname = font_colors[i].name;
+    snprintf(buf, sizeof(buf), "#%06X %s#", (unsigned)color, _lang(cname));
+    lv_label_set_text(label_font_color, buf);
+}
+
+static void next_font(void) {
+    char name[OSD_FONT_NAME_MAX];
+    uint32_t color;
+    osd_font_get(name, sizeof(name), &color);
+    font_count = osd_font_list(font_names, OSD_FONT_LIST_MAX);
+    // Built-in -> first SD font -> ... -> last -> Built-in
+    int cur = -1;
+    for (int i = 0; i < font_count; i++)
+        if (strcmp(font_names[i], name) == 0)
+            cur = i;
+    int next = cur + 1;
+    osd_font_select(next < font_count ? font_names[next] : "", color);
+}
+
+static void next_font_color(void) {
+    char name[OSD_FONT_NAME_MAX];
+    uint32_t color;
+    osd_font_get(name, sizeof(name), &color);
+    int cur = -1;
+    for (int i = 0; i < FONT_COLOR_COUNT; i++)
+        if (font_colors[i].rgb == color)
+            cur = i;
+    // a custom colour from the phone app steps to White
+    osd_font_select(name, font_colors[(cur + 1) % FONT_COLOR_COUNT].rgb);
+}
 
 // "View Source: HDZero 720p60 (BTFL)" -- what the OSD is drawn over.
 static void update_view_source_label(void) {
@@ -113,23 +186,27 @@ static lv_obj_t *page_osd_create(lv_obj_t *parent, panel_arr_t *arr) {
     create_btn_group_item(&btn_group_osd_mode, cont, 2, _lang("Layout"), "4x3", "16x9", "", "", ROW_OSD_MODE);
     create_btn_group_item(&btn_group_osd_startup_visibility, cont, 3, _lang("At Startup"), _lang("Show"), _lang("Hide"), _lang("Last"), "", ROW_OSD_STARTUP_VISIBILITY);
     create_btn_group_item(&btn_group_osd_hdmi, cont, 3, "On HDMI In", _lang("All"), _lang("Basic"), _lang("Off"), "", ROW_OSD_HDMI);
+    create_label_item(cont, _lang("FC Font"), 1, ROW_OSD_FONT, 1);
+    label_font = create_label_item(cont, "", 2, ROW_OSD_FONT, 3);
+    create_label_item(cont, _lang("Font Color"), 1, ROW_OSD_FONT_COLOR, 1);
+    label_font_color = create_label_item(cont, "", 2, ROW_OSD_FONT_COLOR, 3);
     snprintf(buf, sizeof(buf), "< %s", _lang("Back"));
     create_label_item(cont, buf, 1, ROW_BACK, 1);
 
     lv_obj_t *label_user_hint = lv_label_create(cont);
-    snprintf(buf, sizeof(buf), "%s\n%s.\n%s,\n%s.\n%s.",
+    // Kept to three lines so it fits under the font rows.
+    snprintf(buf, sizeof(buf), "%s %s.\n%s, %s.",
              _lang("Note: The positioning preview will display all OSD elements. Some elements might"),
              _lang("not show during normal operation, depending on input source and conditions"),
              _lang("OSD Element positioning is based on a 1280x720 canvas"),
-             _lang("Positions can be set for 4x3 and 16x9 modes separately"),
-             _lang("the Show Element toggle is shared between both modes"));
+             _lang("Positions can be set for 4x3 and 16x9 modes separately"));
     lv_label_set_text(label_user_hint, buf);
     lv_obj_set_style_text_font(label_user_hint, UI_PAGE_LABEL_FONT, 0);
     lv_obj_set_style_text_align(label_user_hint, LV_TEXT_ALIGN_LEFT, 0);
     lv_obj_set_style_text_color(label_user_hint, lv_color_hex(TEXT_COLOR_DEFAULT), 0);
     lv_obj_set_style_pad_top(label_user_hint, UI_PAGE_TEXT_PAD, 0);
     lv_label_set_long_mode(label_user_hint, LV_LABEL_LONG_WRAP);
-    lv_obj_set_grid_cell(label_user_hint, LV_GRID_ALIGN_START, 1, 4,
+    lv_obj_set_grid_cell(label_user_hint, LV_GRID_ALIGN_STRETCH, 1, 5,
                          LV_GRID_ALIGN_START, ROW_USER_HINT, 2);
 
     // set ui values from settings
@@ -139,6 +216,8 @@ static lv_obj_t *page_osd_create(lv_obj_t *parent, panel_arr_t *arr) {
     btn_group_set_sel(&btn_group_osd_hdmi, g_setting.osd.hdmi);
     btn_group_set_sel(&btn_group_osd_visible, g_setting.osd.is_visible ? 0 : 1);
     update_view_source_label();
+    font_count = osd_font_list(font_names, OSD_FONT_LIST_MAX);
+    update_font_labels();
 
     // Set OSD orbit
     lvgl_screen_orbit(g_setting.osd.orbit > 0);
@@ -180,6 +259,9 @@ static void view_source_after_dvr(uintptr_t unused) {
 static void page_osd_enter(void) {
     btn_group_set_sel(&btn_group_osd_visible, g_setting.osd.is_visible ? 0 : 1);
     update_view_source_label();
+    // fonts may have been added from the phone app or a card swap
+    font_count = osd_font_list(font_names, OSD_FONT_LIST_MAX);
+    update_font_labels();
 }
 
 static void on_click(uint8_t key, int sel) {
@@ -195,6 +277,16 @@ static void on_click(uint8_t key, int sel) {
         submenu_exit();
         if (!dvr_defer_transition(view_source_after_dvr, 0))
             view_source_after_dvr(0);
+        break;
+
+    case ROW_OSD_FONT:
+        next_font();
+        update_font_labels();
+        break;
+
+    case ROW_OSD_FONT_COLOR:
+        next_font_color();
+        update_font_labels();
         break;
 
     case ROW_ADJUST_OSD_ELEMENTS:

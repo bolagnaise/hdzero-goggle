@@ -22,6 +22,8 @@
 #include "core/dvr.h"
 #include "core/elrs.h"
 #include "core/msp_displayport.h"
+#include "core/osd_font.h"
+#include "core/osd_layout.h"
 #include "core/scan_core.h"
 #include "core/settings.h"
 #include "platform/paths.h"
@@ -69,6 +71,7 @@ static volatile bool fc_fonts_loaded = false;
 // performs the shadow-buffer invalidation itself so it stays the sole writer
 static volatile bool fc_fonts_invalidate_pending = false;
 static pthread_mutex_t fc_osd_font_mutex = PTHREAD_MUTEX_INITIALIZER;
+static char fc_font_file[2][320]; // sheet each resolution was loaded from
 static char clock_date[32] = {"2023/08/10"},
             clock_time[32] = {"12:00:00"},
             clock_format[8] = {"PM"};
@@ -1307,6 +1310,10 @@ int osd_init(void) {
 
     sem_init(&osd_semaphore, 0, 1);
 
+    // custom FC font + colour ([osd] font, font_color) and layout
+    osd_font_settings_load();
+    osd_layout_load();
+
     // Load the ~4.3MB FC OSD font sheets off the boot-critical path. Must be
     // spawned after sem_init: the loader posts osd_semaphore when done.
     pthread_t font_tid;
@@ -1325,127 +1332,163 @@ void osd_fhd(uint8_t fhd) {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-// load_osd_file
 // load_fc_osd_font
+//
+// Reads one font sheet into the HD (fhd=0, 24x36 glyphs) or FHD (36x54)
+// glyph arrays. Any 24-bit sheet of 16x32 glyphs works: 24x36 or 36x54
+// glyphs, with or without the 6 px grid between them, stored bottom-up or
+// top-down. A sheet of the other size is scaled to fit, so a custom font
+// (resource/OSD/FONTS on the SD card) only needs one of the two files. The
+// custom OSD font colour is applied here, once per load.
 int load_fc_osd_font_bmp(const char *file, uint8_t fhd) {
-    char *buf;
+    static const struct {
+        int w, h, b;
+    } layouts[] = {
+        {OSD_WIDTH_HD, OSD_HEIGHT_HD, OSD_BOUNDRY_0},
+        {OSD_WIDTH_FHD, OSD_HEIGHT_FHD, OSD_BOUNDRY_0},
+        {OSD_WIDTH_HD, OSD_HEIGHT_HD, OSD_BOUNDRY_1},
+        {OSD_WIDTH_FHD, OSD_HEIGHT_FHD, OSD_BOUNDRY_1},
+    };
     struct stat stFile;
-    int fd, size, rd;
-    int boundry_width;
-    int osd_width = fhd ? OSD_WIDTH_FHD : OSD_WIDTH_HD;
-    int osd_height = fhd ? OSD_HEIGHT_FHD : OSD_HEIGHT_HD;
-    int line_size;
+    const int osd_width = fhd ? OSD_WIDTH_FHD : OSD_WIDTH_HD;
+    const int osd_height = fhd ? OSD_HEIGHT_FHD : OSD_HEIGHT_HD;
 
     LOGI("load_fc_osd_font_bmp: %s...", file);
-    fd = open(file, O_RDONLY);
+    int fd = open(file, O_RDONLY);
     if (fd < 0)
         return -1;
 
-    fstat(fd, &stFile);
-    size = stFile.st_size;
-    buf = (char *)malloc(size);
+    if (fstat(fd, &stFile) != 0 || stFile.st_size < (off_t)sizeof(bmpFileHead) || stFile.st_size > (8 << 20)) {
+        close(fd);
+        return -2;
+    }
+    const size_t size = (size_t)stFile.st_size;
+    uint8_t *buf = malloc(size);
     if (!buf) {
         close(fd);
         return -2;
     }
-
-    rd = read(fd, buf, size);
-    if (rd != size) {
+    size_t got = 0;
+    while (got < size) {
+        ssize_t rd = read(fd, buf + got, size - got);
+        if (rd <= 0)
+            break;
+        got += (size_t)rd;
+    }
+    close(fd);
+    if (got != size) {
         free(buf);
-        close(fd);
         return -3;
     }
 
-    close(fd);
+    const bmpFileHead *bmp = (const bmpFileHead *)buf;
+    if (bmp->file.bfType != 0x4D42 || bmp->info.biBitCount != 24 || bmp->info.biCompression != 0) {
+        LOGE("  not a 24-bit uncompressed BMP");
+        free(buf);
+        return -4;
+    }
+    const int width = (int32_t)bmp->info.biWidth;
+    const int32_t raw_h = (int32_t)bmp->info.biHeight;
+    const bool bottom_up = raw_h > 0;
+    const int height = raw_h < 0 ? -raw_h : raw_h;
 
-    bmpFileHead *bmp = (bmpFileHead *)buf;
-    char *pb = buf + sizeof(bmpFileHead) + bmp->info.biClrUsed;
-
-    if (bmp->info.biWidth == (OSD_HNUM * osd_width)) {
-        // no boundry
-        boundry_width = OSD_BOUNDRY_0;
-    } else {
-        // have boundry
-        boundry_width = OSD_BOUNDRY_1;
+    int gw = 0, gh = 0, gb = 0;
+    for (size_t i = 0; i < sizeof(layouts) / sizeof(layouts[0]); i++) {
+        if (width == (layouts[i].w + layouts[i].b) * OSD_HNUM + layouts[i].b &&
+            height == (layouts[i].h + layouts[i].b) * OSD_VNUM + layouts[i].b) {
+            gw = layouts[i].w;
+            gh = layouts[i].h;
+            gb = layouts[i].b;
+            break;
+        }
+    }
+    if (!gw) {
+        LOGE("  unexpected sheet size %dx%d", width, height);
+        free(buf);
+        return -5;
     }
 
-    line_size = (((osd_width + boundry_width) * OSD_HNUM + boundry_width) * 3 + 3) & 0xFFFC; // 4bytes align
+    const size_t line_size = ((size_t)width * 3 + 3) & ~(size_t)3; // 4 byte aligned rows
+    size_t off = bmp->file.bfOffBits;
+    if (off < sizeof(bmpFileHead) || off >= size)
+        off = sizeof(bmpFileHead) + bmp->info.biClrUsed;
+    if (off + line_size * (size_t)height > size) {
+        LOGE("  file is truncated");
+        free(buf);
+        return -6;
+    }
+    const uint8_t *pb = buf + off;
 
-    // read OSD font
-    uint8_t h, v;
-    uint8_t x, y;
-    uint32_t addr;
-    uint8_t offset;
+    uint32_t color;
+    osd_font_get(NULL, 0, &color);
 
-    for (v = 0; v < OSD_VNUM; v++) {
-        for (h = 0; h < OSD_HNUM; h++) {
-            // calc vertical and horizontal black boundry.
-            addr = (v + 1) * boundry_width * line_size + (h + 1) * boundry_width * 3;
-            // calc size that have read.
-            addr += v * osd_height * line_size;
-            addr += h * osd_width * 3;
-
-            for (y = 0; y < osd_height; y++) {
-                for (x = 0; x < osd_width; x++) {
+    for (int v = 0; v < OSD_VNUM; v++) {
+        for (int h = 0; h < OSD_HNUM; h++) {
+            const int x0 = (h + 1) * gb + h * gw;
+            const int y0 = (v + 1) * gb + v * gh;
+            for (int y = 0; y < osd_height; y++) {
+                const int ty = y0 + y * gh / osd_height;
+                const uint8_t *row = pb + (size_t)(bottom_up ? height - 1 - ty : ty) * line_size;
+                for (int x = 0; x < osd_width; x++) {
+                    const uint8_t *p = row + (size_t)(x0 + x * gw / osd_width) * 3;
+                    uint32_t px = osd_font_tint_px(0xff000000u | (uint32_t)p[2] << 16 | (uint32_t)p[1] << 8 | p[0], color);
                     if (fhd)
-                        osdFont_fhd[OSD_VNUM - v - 1][h][osd_height - y - 1][x] = (0xff << 24) + ((pb[addr + x * 3] & 0xff)) + ((pb[addr + x * 3 + 1] & 0xff) << 8) + ((pb[addr + x * 3 + 2] & 0xff) << 16);
+                        osdFont_fhd[v][h][y][x] = px;
                     else
-                        osdFont_hd[OSD_VNUM - v - 1][h][osd_height - y - 1][x] = (0xff << 24) + ((pb[addr + x * 3] & 0xff)) + ((pb[addr + x * 3 + 1] & 0xff) << 8) + ((pb[addr + x * 3 + 2] & 0xff) << 16);
+                        osdFont_hd[v][h][y][x] = px;
                 }
-                addr += line_size;
             }
         }
     }
 
-    if (fhd) {
-        for (v = 0; v < OSD_VNUM; v++) {
-            for (h = 0; h < OSD_HNUM; h++) {
-                int index = v * OSD_HNUM + h;
-                osd_font_fhd.data[index].header.cf = LV_IMG_CF_TRUE_COLOR;
-                osd_font_fhd.data[index].header.always_zero = 0;
-                osd_font_fhd.data[index].header.reserved = 0;
-                osd_font_fhd.data[index].header.w = osd_width;
-                osd_font_fhd.data[index].header.h = osd_height;
-                osd_font_fhd.data[index].data_size = osd_width * osd_height * LV_COLOR_SIZE / 8;
-                osd_font_fhd.data[index].data = (uint8_t *)&osdFont_fhd[v][h][0][0];
-            }
-        }
-    } else {
-        for (v = 0; v < OSD_VNUM; v++) {
-            for (h = 0; h < OSD_HNUM; h++) {
-                int index = v * OSD_HNUM + h;
-                osd_font_hd.data[index].header.cf = LV_IMG_CF_TRUE_COLOR;
-                osd_font_hd.data[index].header.always_zero = 0;
-                osd_font_hd.data[index].header.reserved = 0;
-                osd_font_hd.data[index].header.w = osd_width;
-                osd_font_hd.data[index].header.h = osd_height;
-                osd_font_hd.data[index].data_size = osd_width * osd_height * LV_COLOR_SIZE / 8;
-                osd_font_hd.data[index].data = (uint8_t *)&osdFont_hd[v][h][0][0];
-            }
+    osd_font_t *font = fhd ? &osd_font_fhd : &osd_font_hd;
+    for (int v = 0; v < OSD_VNUM; v++) {
+        for (int h = 0; h < OSD_HNUM; h++) {
+            int index = v * OSD_HNUM + h;
+            font->data[index].header.cf = LV_IMG_CF_TRUE_COLOR;
+            font->data[index].header.always_zero = 0;
+            font->data[index].header.reserved = 0;
+            font->data[index].header.w = osd_width;
+            font->data[index].header.h = osd_height;
+            font->data[index].data_size = osd_width * osd_height * LV_COLOR_SIZE / 8;
+            font->data[index].data = fhd ? (uint8_t *)&osdFont_fhd[v][h][0][0] : (uint8_t *)&osdFont_hd[v][h][0][0];
         }
     }
     // Every pixel has been copied into the static osdFont_hd/_fhd arrays and
-    // the lv_img descriptors point at those arrays, not at buf — nothing
-    // retains the file buffer. (An old FIX ME feared instability here; with
-    // loads now serialized by fc_osd_font_mutex there is no concurrent-reload
-    // window either, so the multi-MB per-load leak is fixed for real.)
+    // the lv_img descriptors point at those arrays, not at buf -- nothing
+    // retains the file buffer.
     free(buf);
     return 0;
 }
 
 void load_fc_osd_font(uint8_t fhd) {
-    char fp[3][256];
-    int i;
+    char fp[6][320];
+    char font[OSD_FONT_NAME_MAX], dir[256];
+    const char *res = fhd ? "_FHD" : "";
+    const char *other = fhd ? "" : "_FHD";
+    int n = 0;
 
-    if (fhd) {
-        snprintf(fp[0], sizeof(fp[0]), "%s/resource/OSD/FC/%s_FHD_000.bmp", path_extsd(), fc_variant);
-        snprintf(fp[1], sizeof(fp[1]), "%s/resource/OSD/FC/%s_FHD_000.bmp", path_app(), fc_variant);
-        snprintf(fp[2], sizeof(fp[2]), "%s/resource/OSD/FC/BTFL_FHD_000.bmp", path_app());
-    } else {
-        snprintf(fp[0], sizeof(fp[0]), "%s/resource/OSD/FC/%s_000.bmp", path_extsd(), fc_variant);
-        snprintf(fp[1], sizeof(fp[1]), "%s/resource/OSD/FC/%s_000.bmp", path_app(), fc_variant);
-        snprintf(fp[2], sizeof(fp[2]), "%s/resource/OSD/FC/BTFL_000.bmp", path_app());
+    // Held for the whole load, including reading the selected font, so a
+    // reload started earlier can't finish later with an older choice.
+    // Serializes the boot-time background load, runtime reloads from the
+    // MSP thread (FC variant / camera mode) and font changes.
+    pthread_mutex_lock(&fc_osd_font_mutex);
+
+    // Custom font from the SD card first: this resolution, then the other
+    // one scaled. A font without a sheet for this FC falls back to stock.
+    osd_font_get(font, sizeof(font), NULL);
+    if (font[0]) {
+        osd_font_dir(dir, sizeof(dir), font);
+        snprintf(fp[n++], sizeof(fp[0]), "%s/%s%s_000.bmp", dir, fc_variant, res);
+        snprintf(fp[n++], sizeof(fp[0]), "%s/%s%s_000.bmp", dir, fc_variant, other);
     }
+    snprintf(fp[n++], sizeof(fp[0]), "%s/resource/OSD/FC/%s%s_000.bmp", path_extsd(), fc_variant, res);
+    snprintf(fp[n++], sizeof(fp[0]), "%s/resource/OSD/FC/%s%s_000.bmp", path_app(), fc_variant, res);
+    // FCs with only a 720p stock sheet (QUIC, ULTR, FONE): scale it rather
+    // than show Betaflight glyphs
+    if (fhd)
+        snprintf(fp[n++], sizeof(fp[0]), "%s/resource/OSD/FC/%s_000.bmp", path_app(), fc_variant);
+    snprintf(fp[n++], sizeof(fp[0]), "%s/resource/OSD/FC/BTFL%s_000.bmp", path_app(), res);
 
     // Optimized for runtime execution
     if (0 == strncmp(fc_variant, "ARDU", sizeof(fc_variant))) {
@@ -1481,17 +1524,42 @@ void load_fc_osd_font(uint8_t fhd) {
         break;
     }
 
-    // serialize the boot-time background load against runtime reloads
-    // triggered from the MSP thread (FC variant / camera mode changes)
-    pthread_mutex_lock(&fc_osd_font_mutex);
-    for (i = 0; i < 3; i++) {
+    for (int i = 0; i < n; i++) {
         if (!load_fc_osd_font_bmp(fp[i], fhd)) {
-            LOGI(" succecss!");
+            snprintf(fc_font_file[fhd ? 1 : 0], sizeof(fc_font_file[0]), "%s", fp[i]);
+            LOGI(" success!");
             break;
         } else
             LOGE(" failed!");
     }
     pthread_mutex_unlock(&fc_osd_font_mutex);
+}
+
+// Path of the sheet each resolution was last loaded from (for the phone
+// app's OSD layout preview).
+void osd_fc_font_file(uint8_t fhd, char *out, size_t size) {
+    pthread_mutex_lock(&fc_osd_font_mutex);
+    snprintf(out, size, "%s", fc_font_file[fhd ? 1 : 0]);
+    pthread_mutex_unlock(&fc_osd_font_mutex);
+}
+
+// Font or colour changed: reload both sheets off the UI thread, then redraw
+// every cell (thread_osd does the invalidation, as after the boot load).
+static void *thread_reload_fc_osd_fonts(void *arg) {
+    (void)arg;
+    load_fc_osd_font(0);
+    load_fc_osd_font(1);
+    fc_fonts_invalidate_pending = true;
+    osd_signal_update();
+    return NULL;
+}
+
+void osd_reload_fc_fonts(void) {
+    pthread_t tid;
+    if (pthread_create(&tid, NULL, thread_reload_fc_osd_fonts, NULL) == 0)
+        pthread_detach(tid);
+    else
+        thread_reload_fc_osd_fonts(NULL);
 }
 
 void osd_shadow_clear(void) {
@@ -1573,10 +1641,15 @@ void *thread_osd(void *ptr) {
             fhd_d = is_fhd;
         }
 
-        // display osd
+        // display osd, with the goggle-side layout (moved/hidden blocks,
+        // whole-OSD shift) applied to the FC part
+        static uint16_t fc_laid_out[HD_VMAX][HD_HMAX];
+        const bool laid_out = !osd_layout_is_identity();
+        if (laid_out)
+            osd_layout_apply(fc_osd, fc_laid_out);
         for (int i = 0; i < HD_VMAX; i++) {
             for (int j = 0; j < HD_HMAX; j++) {
-                uint16_t ch = fc_osd[i][j];
+                uint16_t ch = laid_out ? fc_laid_out[i][j] : fc_osd[i][j];
                 if (ch == 0x20)
                     ch = elrs_osd[i][j];
                 if (ch != osd_buf_shadow[i][j]) {

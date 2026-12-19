@@ -87,6 +87,10 @@ h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var
 .swatches i { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line); display: inline-block; }
 .logo-box { background: #000; border-radius: 8px; padding: 8px; display: inline-flex; min-height: 40px; align-items: center; }
 .logo-box img { max-width: 264px; max-height: 96px; }
+.settings select, .settings input[type=color] { font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.settings input[type=color] { width: 54px; height: 36px; padding: 2px; }
+.font-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.font-row select { flex: 1; min-width: 140px; }
 .login { position: fixed; inset: 0; background: var(--bg); z-index: 30; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
 .login[hidden] { display: none; }
@@ -149,10 +153,47 @@ h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var
       <button class="btn" id="th-cancel">Cancel</button>
     </div>
   </div>
+  <h3>OSD font</h3>
+  <div class="row">
+    <label>FC font and colour <span id="of-state"></span></label>
+    <div class="font-row">
+      <select id="of-font" aria-label="FC OSD font"></select>
+      <input type="color" id="of-color" value="#ffffff" aria-label="OSD text colour">
+      <button class="btn danger" id="of-delete" hidden>Delete</button>
+    </div>
+    <div class="hint" style="margin:8px 0 0">Changes the flight controller OSD straight away. The colour tints the white text; icons keep theirs.</div>
+  </div>
+  <div class="row" id="of-import" hidden>
+    <label>Font from the editor <span id="of-in-name"></span></label>
+    <div class="swatches"><i id="of-in-color"></i></div>
+    <div class="actions" style="padding:10px 0 0">
+      <button class="btn primary" id="of-apply">Install on goggles</button>
+      <button class="btn" id="of-cancel">Cancel</button>
+    </div>
+  </div>
+  <h3>OSD layout</h3>
+  <div class="row">
+    <label>Move the FC OSD <span id="ol-state"></span></label>
+    <canvas id="ol-canvas" width="1200" height="648" style="width:100%;height:auto;touch-action:none;border-radius:8px;background:#4d5a66;display:block"></canvas>
+    <div class="font-row" style="margin-top:10px">
+      <span>Whole OSD</span>
+      <button class="btn" data-shift="-1,0" aria-label="Left">←</button>
+      <button class="btn" data-shift="1,0" aria-label="Right">→</button>
+      <button class="btn" data-shift="0,-1" aria-label="Up">↑</button>
+      <button class="btn" data-shift="0,1" aria-label="Down">↓</button>
+      <span class="hint" style="margin:0" id="ol-shift"></span>
+    </div>
+    <div id="ol-blocks" style="margin-top:8px"></div>
+    <div class="actions" style="padding:10px 0 0">
+      <button class="btn primary" id="ol-save" disabled>Save to goggles</button>
+      <button class="btn" id="ol-reset">Reset all</button>
+    </div>
+    <div class="hint" style="margin:8px 0 0">This is what your flight controller is sending now. Drag across part of it to make a box, then drag the box where you want it, or hide it. The goggles move boxes of cells, so a box stays put even if the FC changes what's in it. Recordings with the OSD in the video use this layout; the separate .osd file keeps the original.</div>
+  </div>
   <div class="actions" style="padding:0">
     <label class="btn primary">Upload theme file<input type="file" id="th-file" accept=".hdztheme,.json,.ini,.png,image/png" hidden></label>
   </div>
-  <p class="hint">Make a theme in the <a id="th-editor" style="color:var(--accent)" target="_blank" rel="noopener">HDZero theme editor</a>, then press Send to goggles there, or download it and upload the .hdztheme file here. A theme.ini or logo.png works too. The logo shows straight away; colours show after the goggles restart.</p>
+  <p class="hint">Make a theme or OSD font in the <a id="th-editor" style="color:var(--accent)" target="_blank" rel="noopener">HDZero theme editor</a>, then press Send to goggles there, or download it and upload the .hdztheme file here. A theme.ini or logo.png works too. The logo shows straight away; colours show after the goggles restart.</p>
 </main>
 
 <section class="player" id="player">
@@ -700,13 +741,300 @@ if (location.hash === "#import" && window.opener) {
   }
 }
 
+/* ---------- OSD font (from the editor, or picked here) ---------- */
+let pendingFont = null, osdFont = null;
+async function loadOsdFont() {
+  try {
+    osdFont = await api("/api/osdfont");
+    const sel = $("of-font");
+    sel.textContent = "";
+    sel.append(new Option("Built-in", ""));
+    for (const f of osdFont.fonts) sel.append(new Option(f, f));
+    sel.value = osdFont.font;
+    $("of-color").value = "#" + osdFont.color.toLowerCase();
+    $("of-delete").hidden = !osdFont.font;
+    $("of-state").textContent = osdFont.sdcard ? "" : "no SD card";
+    if (olData) setTimeout(() => loadOsdLayout(true), 700); // the goggles reload the sheet in the background
+  } catch (e) {
+    toast("Couldn't load the OSD font: " + e.message, true);
+  }
+}
+async function selectOsdFont(font, color) {
+  try {
+    osdFont = await api("/api/osdfont/select", { font, color });
+    loadOsdFont();
+  } catch (e) {
+    toast("Couldn't change the OSD font: " + e.message, true);
+    loadOsdFont();
+  }
+}
+$("of-font").addEventListener("change", () => selectOsdFont($("of-font").value, $("of-color").value.slice(1)));
+$("of-color").addEventListener("change", () => selectOsdFont($("of-font").value, $("of-color").value.slice(1)));
+$("of-delete").addEventListener("click", async () => {
+  const name = $("of-font").value;
+  if (!name || !confirm("Delete the font " + name + " from the SD card?")) return;
+  try { await api("/api/osdfont/delete", { font: name }); toast("Deleted " + name); } catch (e) { toast("Couldn't delete: " + e.message, true); }
+  loadOsdFont();
+});
+
+// { format: "hdzero-osd-font", color: "RRGGBB", name?, files?: { "BTFL_000.bmp": Blob, ... } }
+const FONT_NAME = /^[A-Za-z0-9_\-][A-Za-z0-9 _.\-]{0,30}$/;
+const FONT_FILE = /^[A-Z]{4}(_FHD)?_000\.bmp$/;
+function checkFont(f) {
+  if (!f || f.format !== "hdzero-osd-font" || !/^[0-9a-fA-F]{6}$/.test(f.color || "")) throw new Error("not an OSD font from the editor");
+  const out = { color: f.color.toUpperCase(), name: null, files: [] };
+  if (f.files) {
+    if (!FONT_NAME.test(f.name || "") || f.name.includes("..")) throw new Error("bad font name");
+    out.name = f.name;
+    for (const [file, blob] of Object.entries(f.files)) {
+      if (!FONT_FILE.test(file) || !(blob instanceof Blob) || blob.size > 8 << 20) throw new Error("bad font file " + file);
+      out.files.push([file, blob]);
+    }
+  }
+  return out;
+}
+function offerFont(f) {
+  pendingFont = f;
+  $("of-in-name").textContent = f.name ? f.name + " (" + f.files.map((x) => x[0]).join(", ") + ")" : "colour only";
+  $("of-in-color").style.background = "#" + f.color;
+  $("of-import").hidden = false;
+  showTab("theme");
+}
+async function installFont(f) {
+  try {
+    $("of-apply").disabled = true;
+    for (const [file, blob] of f.files) {
+      toast("Copying " + file + "…");
+      await upload("/api/osdfont/upload?name=" + encodeURIComponent(f.name) + "&file=" + encodeURIComponent(file), blob, "image/bmp");
+    }
+    const cur = osdFont ? osdFont.font : "";
+    await api("/api/osdfont/select", { font: f.name || cur, color: f.color });
+    $("of-import").hidden = true;
+    pendingFont = null;
+    toast("OSD font installed");
+  } catch (e) {
+    toast("Couldn't install the font: " + e.message, true);
+  } finally {
+    $("of-apply").disabled = false;
+    loadOsdFont();
+  }
+}
+$("of-apply").addEventListener("click", () => pendingFont && installFont(pendingFont));
+$("of-cancel").addEventListener("click", () => { pendingFont = null; $("of-import").hidden = true; });
+window.addEventListener("message", (e) => {
+  if (!EDITOR_ORIGINS.includes(e.origin) || !e.data || e.data.type !== "hdz-osd-font") return;
+  try {
+    offerFont(checkFont(e.data.font));
+    e.source.postMessage({ type: "hdz-osd-font-received" }, e.origin);
+  } catch (err) {
+    toast("Font from the editor: " + err.message, true);
+  }
+});
+
+/* ---------- FC OSD layout ---------- */
+const OL = { cols: 50, rows: 18, cw: 24, ch: 36 };
+let olData = null, olEdit = null, olDirty = false, olSheet = null, olSheetKey = "", olDrag = null, olSel = -1;
+
+async function loadOsdLayout(keepEdits) {
+  try {
+    olData = await api("/api/osdlayout");
+    if (!keepEdits || !olEdit) {
+      olEdit = { shift: olData.shift.slice(), blocks: olData.blocks.map((b) => b.slice()) };
+      olDirty = false;
+    }
+    const key = (osdFont ? osdFont.font : "") + "|" + olData.color + "|" + olData.variant;
+    if (key !== olSheetKey) { olSheetKey = key; await loadOsdSheet(olData.color); }
+    $("ol-state").textContent = "FC " + olData.variant;
+    renderOsdLayout();
+  } catch (e) {
+    $("ol-state").textContent = "";
+  }
+}
+
+async function loadOsdSheet(color) {
+  try {
+    const r = await fetch("/api/osdlayout/sheet?t=" + Date.now());
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const bmp = await createImageBitmap(await r.blob());
+    const c = document.createElement("canvas");
+    c.width = bmp.width; c.height = bmp.height;
+    const g = c.getContext("2d");
+    g.drawImage(bmp, 0, 0);
+    const im = g.getImageData(0, 0, c.width, c.height), d = im.data;
+    const cr = parseInt(color.slice(0, 2), 16), cg = parseInt(color.slice(2, 4), 16), cb = parseInt(color.slice(4, 6), 16);
+    for (let i = 0; i < d.length; i += 4) {
+      const R = d[i], G = d[i + 1], B = d[i + 2];
+      if (R === 127 && G === 127 && B === 127) { d[i + 3] = 0; continue; }
+      const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+      if (color !== "FFFFFF" && mn >= 0xA0 && mx - mn <= 0x30) {
+        const l = Math.floor((R + G + B) / 3);
+        d[i] = cr * l / 255; d[i + 1] = cg * l / 255; d[i + 2] = cb * l / 255;
+      }
+    }
+    g.putImageData(im, 0, 0);
+    // 16 x 32 glyphs of 24x36 or 36x54, with or without the 6 px grid
+    // (a font with only a 1080p sheet is scaled for 720p, so it can be either)
+    const lay = [[24, 36, 0], [36, 54, 0], [24, 36, 6], [36, 54, 6]].find(([w, , gp]) => c.width === (w + gp) * 16 + gp);
+    olSheet = lay ? { canvas: c, w: lay[0], h: lay[1], gap: lay[2] } : null;
+  } catch (e) {
+    olSheet = null;
+  }
+}
+
+// Same steps as osd_layout_apply() on the goggles.
+function layOut(grid, L) {
+  const at = (r, c) => grid[r * OL.cols + c];
+  const mid = grid.slice();
+  for (const [r, c, h, w] of L.blocks)
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) mid[(r + y) * OL.cols + c + x] = 0x20;
+  for (const [r, c, h, w, tr, tc, hide] of L.blocks) {
+    if (hide) continue;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const ch = at(r + y, c + x);
+      if (ch !== 0x20) mid[(tr + y) * OL.cols + tc + x] = ch;
+    }
+  }
+  const out = new Array(grid.length).fill(0x20), [sx, sy] = L.shift;
+  for (let r = 0; r < OL.rows; r++) for (let c = 0; c < OL.cols; c++) {
+    const sr = r - sy, sc = c - sx;
+    if (sr >= 0 && sr < OL.rows && sc >= 0 && sc < OL.cols) out[r * OL.cols + c] = mid[sr * OL.cols + sc];
+  }
+  return out;
+}
+
+function renderOsdLayout() {
+  if (!olData || !olEdit) return;
+  const cv = $("ol-canvas"), g = cv.getContext("2d");
+  g.clearRect(0, 0, cv.width, cv.height);
+  const cells = layOut(olData.grid, olEdit);
+  g.font = "28px monospace"; g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
+  for (let r = 0; r < OL.rows; r++) for (let c = 0; c < OL.cols; c++) {
+    const n = cells[r * OL.cols + c];
+    if (n === 0x20 || n === 0) continue;
+    if (olSheet) {
+      const gx = olSheet.gap + (n % 16) * (olSheet.w + olSheet.gap), gy = olSheet.gap + Math.floor(n / 16) * (olSheet.h + olSheet.gap);
+      g.drawImage(olSheet.canvas, gx, gy, olSheet.w, olSheet.h, c * OL.cw, r * OL.ch, OL.cw, OL.ch);
+    } else {
+      g.fillText(n >= 0x20 && n < 0x7f ? String.fromCharCode(n) : "·", c * OL.cw + 12, r * OL.ch + 18);
+    }
+  }
+  const [sx, sy] = olEdit.shift;
+  olEdit.blocks.forEach(([r, c, h, w, tr, tc, hide], i) => {
+    g.lineWidth = 3;
+    g.setLineDash(hide ? [8, 6] : []);
+    g.strokeStyle = i === olSel ? "#ffb02e" : "rgba(255,255,255,.7)";
+    const x = hide ? c : tc, y = hide ? r : tr;
+    g.strokeRect((x + sx) * OL.cw + 1.5, (y + sy) * OL.ch + 1.5, w * OL.cw - 3, h * OL.ch - 3);
+    g.setLineDash([]);
+  });
+  if (olDrag && olDrag.kind === "new") {
+    const { r0, c0, r1, c1 } = olDrag;
+    g.strokeStyle = "#ffb02e"; g.lineWidth = 3;
+    g.strokeRect((Math.min(c0, c1) + sx) * OL.cw, (Math.min(r0, r1) + sy) * OL.ch, (Math.abs(c1 - c0) + 1) * OL.cw, (Math.abs(r1 - r0) + 1) * OL.ch);
+  }
+  $("ol-shift").textContent = sx || sy ? `moved ${sx > 0 ? sx + " right" : sx < 0 ? -sx + " left" : ""}${sx && sy ? ", " : ""}${sy > 0 ? sy + " down" : sy < 0 ? -sy + " up" : ""}` : "not moved";
+  renderBlockList();
+  $("ol-save").disabled = !olDirty;
+}
+
+function renderBlockList() {
+  const box = $("ol-blocks");
+  box.textContent = "";
+  olEdit.blocks.forEach((b, i) => {
+    const row = document.createElement("div");
+    row.className = "font-row";
+    row.style.marginTop = "6px";
+    const t = document.createElement("span");
+    t.textContent = `Box ${i + 1}: ${b[3]}×${b[2]} cells` + (b[6] ? ", hidden" : b[4] !== b[0] || b[5] !== b[1] ? ", moved" : "");
+    t.style.flex = "1";
+    const hide = document.createElement("button");
+    hide.className = "btn"; hide.textContent = b[6] ? "Show" : "Hide";
+    hide.addEventListener("click", () => { b[6] = b[6] ? 0 : 1; olChanged(i); });
+    const back = document.createElement("button");
+    back.className = "btn"; back.textContent = "Put back";
+    back.addEventListener("click", () => { b[4] = b[0]; b[5] = b[1]; b[6] = 0; olChanged(i); });
+    const del = document.createElement("button");
+    del.className = "btn danger"; del.textContent = "Remove";
+    del.addEventListener("click", () => { olEdit.blocks.splice(i, 1); olChanged(-1); });
+    row.append(t, hide, back, del);
+    box.append(row);
+  });
+}
+
+function olChanged(sel) { olDirty = true; olSel = sel; renderOsdLayout(); }
+
+function olCell(e) {
+  const cv = $("ol-canvas"), rc = cv.getBoundingClientRect();
+  const x = (e.clientX - rc.left) * cv.width / rc.width, y = (e.clientY - rc.top) * cv.height / rc.height;
+  return { r: Math.max(0, Math.min(OL.rows - 1, Math.floor(y / OL.ch))), c: Math.max(0, Math.min(OL.cols - 1, Math.floor(x / OL.cw))) };
+}
+$("ol-canvas").addEventListener("pointerdown", (e) => {
+  if (!olEdit) return;
+  e.target.setPointerCapture(e.pointerId);
+  const { r, c } = olCell(e), [sx, sy] = olEdit.shift, lr = r - sy, lc = c - sx;
+  // grab a shown box at its new place (last drawn wins)
+  for (let i = olEdit.blocks.length - 1; i >= 0; i--) {
+    const [, , h, w, tr, tc, hide] = olEdit.blocks[i];
+    if (!hide && lr >= tr && lr < tr + h && lc >= tc && lc < tc + w) {
+      olDrag = { kind: "move", i, dr: lr - tr, dc: lc - tc };
+      olSel = i; renderOsdLayout();
+      return;
+    }
+  }
+  olDrag = { kind: "new", r0: lr, c0: lc, r1: lr, c1: lc };
+});
+$("ol-canvas").addEventListener("pointermove", (e) => {
+  if (!olDrag) return;
+  const { r, c } = olCell(e), [sx, sy] = olEdit.shift, lr = r - sy, lc = c - sx;
+  if (olDrag.kind === "move") {
+    const b = olEdit.blocks[olDrag.i];
+    const tr = Math.max(0, Math.min(OL.rows - b[2], lr - olDrag.dr)), tc = Math.max(0, Math.min(OL.cols - b[3], lc - olDrag.dc));
+    if (tr !== b[4] || tc !== b[5]) { b[4] = tr; b[5] = tc; olDirty = true; }
+  } else {
+    olDrag.r1 = Math.max(0, Math.min(OL.rows - 1, lr)); olDrag.c1 = Math.max(0, Math.min(OL.cols - 1, lc));
+  }
+  renderOsdLayout();
+});
+$("ol-canvas").addEventListener("pointerup", () => {
+  const d = olDrag;
+  olDrag = null;
+  if (d && d.kind === "new") {
+    const r = Math.max(0, Math.min(d.r0, d.r1)), c = Math.max(0, Math.min(d.c0, d.c1));
+    const h = Math.min(OL.rows - r, Math.abs(d.r1 - d.r0) + 1), w = Math.min(OL.cols - c, Math.abs(d.c1 - d.c0) + 1);
+    if (h * w > 1 || d.r0 !== d.r1 || d.c0 !== d.c1) {
+      if (olEdit.blocks.length >= (olData.max_blocks || 16)) toast("That's the most boxes there can be", true);
+      else { olEdit.blocks.push([r, c, h, w, r, c, 0]); olChanged(olEdit.blocks.length - 1); return; }
+    }
+  }
+  renderOsdLayout();
+});
+document.querySelectorAll("[data-shift]").forEach((b) => b.addEventListener("click", () => {
+  if (!olEdit) return;
+  const [dx, dy] = b.dataset.shift.split(",").map(Number), m = (olData && olData.max_shift) || 10;
+  olEdit.shift = [Math.max(-m, Math.min(m, olEdit.shift[0] + dx)), Math.max(-m, Math.min(m, olEdit.shift[1] + dy))];
+  olChanged(olSel);
+}));
+$("ol-reset").addEventListener("click", () => { if (!olEdit) return; olEdit = { shift: [0, 0], blocks: [] }; olChanged(-1); });
+$("ol-save").addEventListener("click", async () => {
+  try {
+    olData = await api("/api/osdlayout", { shift: olEdit.shift.join(","), blocks: olEdit.blocks.map((b) => b.join(",")).join(";") });
+    olDirty = false;
+    toast("OSD layout saved");
+    renderOsdLayout();
+  } catch (e) {
+    toast("Couldn't save the layout: " + e.message, true);
+  }
+});
+// keep the preview live while the Theme tab is open
+setInterval(() => { if (!document.hidden && !$("view-theme").hidden && !olDrag) loadOsdLayout(true); }, 2000);
+
 /* ---------- tabs and refresh ---------- */
 function showTab(name) {
   for (const t of ["clips", "settings", "theme"]) {
     $("tab-" + t).classList.toggle("on", name === t);
     $("view-" + t).hidden = name !== t;
   }
-  if (name === "settings") loadSettings(); else if (name === "theme") loadTheme(); else loadClips();
+  if (name === "settings") loadSettings(); else if (name === "theme") { loadTheme(); loadOsdFont().then(() => loadOsdLayout(false)); } else loadClips();
 }
 $("tab-clips").addEventListener("click", () => showTab("clips"));
 $("tab-settings").addEventListener("click", () => showTab("settings"));
