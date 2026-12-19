@@ -127,6 +127,8 @@ void osd_detecting_show(bool on);
 // True while an auto-detect probe / Auto-BW settle is in flight.
 bool osd_is_detecting(void);
 void load_fc_osd_font(uint8_t);
+// Reload both FC font sheets in the background (custom font/colour changed).
+void osd_reload_fc_fonts(void);
 void *thread_osd(void *ptr);
 void osd_resource_path(char *buf, const char *fmt, osd_resource_t osd_resource_type, ...);
 void osd_toggle();

@@ -16,6 +16,26 @@ firmware. Live at <https://hdzero-theme-editor.bolagnaise.workers.dev/>.
   root, and open Theme on the goggles. The theme is imported and Colors is set
   to Custom.
 
+## OSD font
+
+The **OSD font** panel turns a font image into the two sheets the goggles read
+(16×32 glyphs of 24×36 and 36×54, 24-bit BMP, grey `#7F7F7F` see-through) and
+previews it on the **FPV OSD** page with the chosen text colour.
+
+- Takes HDZero `.bmp`/`.png` sheets (with or without the 6 px grid), and
+  one-column `.png` fonts (Walksnail, WTFOS/DJI). Pick both files of a
+  two-file font (`font_hd.png` + `font_hd_2.png`).
+- **Send font to goggles** posts `{ type: "hdz-osd-font", font }` to the goggle
+  app, where `font` is `{ format: "hdzero-osd-font", version: 1, color:
+  "RRGGBB", name?, files?: { "BTFL_000.bmp": Blob, "BTFL_FHD_000.bmp": Blob } }`.
+  Install uploads each sheet to `POST /api/osdfont/upload?name=&file=` and
+  picks it with `POST /api/osdfont/select` (`font=`, `color=`).
+- Without Wi-Fi, download the two sheets into
+  `resource/OSD/FONTS/<name>/` on the SD card and pick it under OSD › FC Font.
+
+`osd-btfl-hd.png` and `osd-btfl-fhd.png` are the goggles' built-in Betaflight
+sheets (upstream HDZero, MIT), used for the preview.
+
 ## Theme file
 
 `theme.ini` (also accepted by `POST /api/theme` on the goggles):

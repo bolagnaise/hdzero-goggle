@@ -49,6 +49,8 @@
 
 #include "core/common.hh"
 #include "core/dvr.h"
+#include "core/osd.h"
+#include "core/osd_font.h"
 #include "core/settings.h"
 #include "core/web_settings.h"
 #include "platform/paths.h"
@@ -85,6 +87,7 @@ const char *web_server_pin(void) { return ""; }
 #define WEB_RECORDING_RATE (2 << 20) // bytes/s for all transfers while recording
 #define WEB_COOKIE "hdz_auth"
 #define WEB_LOGO_MAX (512 * 1024) // same limit as the status bar loader
+#define WEB_FONT_MAX (8 << 20)    // same limit as the OSD font loader
 
 #ifndef MSG_NOSIGNAL
 #define MSG_NOSIGNAL 0 // macOS: SO_NOSIGPIPE is set on each socket instead
@@ -1014,7 +1017,7 @@ static bool read_request(int sock, request_t *req, char *body, size_t body_size)
     if (req->content_length < 0)
         return false;
     if ((size_t)req->content_length >= body_size) {
-        // streamed by the handler (only /api/logo takes one)
+        // streamed by the handler (only /api/logo and /api/osdfont/upload take one)
         req->pre_len = rest_len < (size_t)req->content_length ? rest_len : (size_t)req->content_length;
         memcpy(req->pre, rest, req->pre_len);
         req->body_pending = true;
@@ -1215,6 +1218,190 @@ static void api_logo_set(int sock, request_t *req, const char *body) {
     api_theme_get(sock);
 }
 
+/* ------------------------------------------------------------------ */
+/* Custom FC OSD fonts (resource/OSD/FONTS/<name>/ on the SD card)     */
+/* ------------------------------------------------------------------ */
+
+static void api_osdfont_get(int sock) {
+    static char names[OSD_FONT_LIST_MAX][OSD_FONT_NAME_MAX];
+    static pthread_mutex_t list_lock = PTHREAD_MUTEX_INITIALIZER;
+    char cur[OSD_FONT_NAME_MAX];
+    uint32_t color;
+    buf_t b = {0};
+
+    osd_font_get(cur, sizeof(cur), &color);
+    buf_printf(&b, "{\"sdcard\":%s,\"color\":\"%06X\",\"font\":", sdcard_mounted() ? "true" : "false",
+               (unsigned)color);
+    buf_json_str(&b, cur);
+    buf_puts(&b, ",\"fonts\":[");
+    pthread_mutex_lock(&list_lock);
+    int n = osd_font_list(names, OSD_FONT_LIST_MAX);
+    for (int i = 0; i < n; i++) {
+        if (i)
+            buf_puts(&b, ",");
+        buf_json_str(&b, names[i]);
+    }
+    pthread_mutex_unlock(&list_lock);
+    buf_puts(&b, "]}");
+    send_json(sock, &b);
+    free(b.data);
+}
+
+// True if the 54-byte header is a sheet the OSD font loader takes.
+static bool font_bmp_header_ok(const uint8_t *h) {
+    if (h[0] != 'B' || h[1] != 'M')
+        return false;
+    const int32_t w = (int32_t)(h[18] | h[19] << 8 | h[20] << 16 | (uint32_t)h[21] << 24);
+    int32_t ht = (int32_t)(h[22] | h[23] << 8 | h[24] << 16 | (uint32_t)h[25] << 24);
+    const int bits = h[28] | h[29] << 8;
+    const uint32_t comp = h[30] | h[31] << 8 | h[32] << 16 | (uint32_t)h[33] << 24;
+    if (ht < 0)
+        ht = -ht;
+    if (bits != 24 || comp != 0)
+        return false;
+    static const int gw[] = {OSD_WIDTH_HD, OSD_WIDTH_FHD}, gh[] = {OSD_HEIGHT_HD, OSD_HEIGHT_FHD};
+    for (int i = 0; i < 2; i++)
+        for (int bd = 0; bd <= OSD_BOUNDRY_1; bd += OSD_BOUNDRY_1)
+            if (w == (gw[i] + bd) * OSD_HNUM + bd && ht == (gh[i] + bd) * OSD_VNUM + bd)
+                return true;
+    return false;
+}
+
+// ?name=<font folder>&file=BTFL_000.bmp (or BTFL_FHD_000.bmp, INAV_..., ...)
+// Body: the 24-bit BMP sheet, streamed to the SD card.
+static void api_osdfont_upload(int sock, request_t *req, const char *body, const char *query) {
+    char name[OSD_FONT_NAME_MAX + 8] = "", file[32] = "";
+    form_get(query, "name", name, sizeof(name));
+    form_get(query, "file", file, sizeof(file));
+    const long total = req->content_length;
+    if (!osd_font_name_valid(name) || !osd_font_file_valid(file)) {
+        send_error(sock, 400, "Bad Request", "bad font or file name");
+        return;
+    }
+    if (total < 54 || total > WEB_FONT_MAX) {
+        send_error(sock, 413, "Payload Too Large", "font sheet must be a BMP under 8 MB");
+        return;
+    }
+    if (!sdcard_mounted()) {
+        send_error(sock, 409, "Conflict", "no SD card");
+        return;
+    }
+
+    char dir[256], path[320], tmp[336];
+    snprintf(dir, sizeof(dir), "%s/resource", path_extsd());
+    mkdir(dir, 0755);
+    snprintf(dir, sizeof(dir), "%s/resource/OSD", path_extsd());
+    mkdir(dir, 0755);
+    snprintf(dir, sizeof(dir), "%s/" OSD_FONT_DIR, path_extsd());
+    mkdir(dir, 0755);
+    osd_font_dir(dir, sizeof(dir), name);
+    mkdir(dir, 0755);
+    snprintf(path, sizeof(path), "%s/%s", dir, file);
+    snprintf(tmp, sizeof(tmp), "%s.part", path);
+
+    static pthread_mutex_t font_upload_lock = PTHREAD_MUTEX_INITIALIZER;
+    pthread_mutex_lock(&font_upload_lock);
+    FILE *f = fopen(tmp, "wb");
+    if (!f) {
+        pthread_mutex_unlock(&font_upload_lock);
+        send_error(sock, 500, "Internal Server Error", "couldn't write the SD card");
+        return;
+    }
+    uint8_t head[54];
+    size_t have = req->body_pending ? req->pre_len : (size_t)total;
+    const uint8_t *first = (const uint8_t *)(req->body_pending ? req->pre : body);
+    size_t hlen = have < sizeof(head) ? have : sizeof(head);
+    memcpy(head, first, hlen);
+    bool ok = fwrite(first, 1, have, f) == have;
+    static __thread uint8_t chunk[16384];
+    while (ok && have < (size_t)total) {
+        size_t want = (size_t)total - have;
+        ssize_t n = recv(sock, chunk, want < sizeof(chunk) ? want : sizeof(chunk), 0);
+        if (n < 0 && errno == EINTR)
+            continue;
+        if (n <= 0) {
+            ok = false;
+            break;
+        }
+        if (hlen < sizeof(head)) {
+            size_t c = sizeof(head) - hlen < (size_t)n ? sizeof(head) - hlen : (size_t)n;
+            memcpy(head + hlen, chunk, c);
+            hlen += c;
+        }
+        ok = fwrite(chunk, 1, (size_t)n, f) == (size_t)n;
+        have += (size_t)n;
+    }
+    ok = fflush(f) == 0 && ok;
+    fsync(fileno(f));
+    ok = fclose(f) == 0 && ok;
+    const bool header_ok = hlen == sizeof(head) && font_bmp_header_ok(head);
+    if (!ok || !header_ok || rename(tmp, path) != 0) {
+        unlink(tmp);
+        rmdir(dir); // only goes if it's empty: a new font that never got a sheet
+        pthread_mutex_unlock(&font_upload_lock);
+        if (have < (size_t)total)
+            return; // phone went away
+        if (!header_ok)
+            send_error(sock, 415, "Unsupported Media Type",
+                       "not a font sheet: needs a 24-bit BMP of 16x32 glyphs (384x1152 or 576x1728)");
+        else
+            send_error(sock, 500, "Internal Server Error", "couldn't write the SD card");
+        return;
+    }
+    pthread_mutex_unlock(&font_upload_lock);
+    LOGI("web: osd font %s/%s, %ld bytes", name, file, total);
+
+    // a sheet of the font in use changed: reload it
+    char cur[OSD_FONT_NAME_MAX];
+    osd_font_get(cur, sizeof(cur), NULL);
+    if (strcmp(cur, name) == 0)
+        osd_reload_fc_fonts();
+    api_osdfont_get(sock);
+}
+
+// Form: font=<name or empty for built-in>&color=RRGGBB
+static void api_osdfont_select(int sock, const char *form) {
+    char name[OSD_FONT_NAME_MAX + 8] = "", col[16] = "";
+    uint32_t color;
+    osd_font_get(NULL, 0, &color);
+    bool has_font = form_get(form, "font", name, sizeof(name));
+    char cur[OSD_FONT_NAME_MAX];
+    osd_font_get(cur, sizeof(cur), NULL);
+    if (!has_font)
+        snprintf(name, sizeof(name), "%s", cur);
+    if (form_get(form, "color", col, sizeof(col))) {
+        const char *c = col[0] == '#' ? col + 1 : col;
+        char *end;
+        unsigned long v = strtoul(c, &end, 16);
+        if (strlen(c) != 6 || *end) {
+            send_error(sock, 400, "Bad Request", "color must be RRGGBB");
+            return;
+        }
+        color = (uint32_t)v;
+    }
+    if (name[0]) {
+        char dir[256];
+        struct stat st;
+        osd_font_dir(dir, sizeof(dir), name);
+        if (!osd_font_name_valid(name) || stat(dir, &st) != 0 || !S_ISDIR(st.st_mode)) {
+            send_error(sock, 404, "Not Found", "no such font on the SD card");
+            return;
+        }
+    }
+    osd_font_select(name, color);
+    api_osdfont_get(sock);
+}
+
+static void api_osdfont_delete(int sock, const char *form) {
+    char name[OSD_FONT_NAME_MAX + 8] = "";
+    form_get(form, "font", name, sizeof(name));
+    if (!osd_font_delete(name)) {
+        send_error(sock, 404, "Not Found", "no such font on the SD card");
+        return;
+    }
+    api_osdfont_get(sock);
+}
+
 static void handle_request(int sock) {
     static __thread request_t req;
     char body[WEB_BODY_MAX];
@@ -1240,7 +1427,7 @@ static void handle_request(int sock) {
         send_error(sock, 401, "Unauthorized", "pin");
         return;
     }
-    if (req.body_pending && !(post && strcmp(p, "/api/logo") == 0)) {
+    if (req.body_pending && !(post && (strcmp(p, "/api/logo") == 0 || strcmp(p, "/api/osdfont/upload") == 0))) {
         send_error(sock, 413, "Payload Too Large", "request too large");
         return;
     }
@@ -1299,6 +1486,14 @@ static void handle_request(int sock) {
     } else if (get && strcmp(p, "/api/logo") == 0) {
         logo_path(path, sizeof(path));
         serve_file(sock, path, "logo.png", NULL, false, false);
+    } else if (get && strcmp(p, "/api/osdfont") == 0) {
+        api_osdfont_get(sock);
+    } else if (post && strcmp(p, "/api/osdfont/upload") == 0) {
+        api_osdfont_upload(sock, &req, body, req.query);
+    } else if (post && strcmp(p, "/api/osdfont/select") == 0) {
+        api_osdfont_select(sock, form);
+    } else if (post && strcmp(p, "/api/osdfont/delete") == 0) {
+        api_osdfont_delete(sock, form);
     } else if (post && strcmp(p, "/api/logo") == 0) {
         api_logo_set(sock, &req, body);
     } else {

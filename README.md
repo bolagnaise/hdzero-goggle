@@ -177,6 +177,27 @@ Getting it onto the goggles, pick one:
 Then choose **Theme → Colors → Custom**. Colours apply after a restart; a new
 logo shows straight away.
 
+### Your own OSD font and colour
+
+Betaflight (and INAV, ArduPilot...) only sends character codes over MSP
+DisplayPort; the goggles draw every glyph. So the OSD font is a goggle setting
+and nothing changes on the quad.
+
+- **OSD → FC Font** steps through the fonts on your SD card, and
+  **OSD → Font Color** tints the white text (White, Yellow, Orange, Red, Pink,
+  Purple, Blue, Cyan, Green). Outlines and coloured icons keep their colours.
+  Both change the OSD straight away.
+- Fonts live in `resource/OSD/FONTS/<name>/` on the SD card as
+  `BTFL_000.bmp` (720p) and `BTFL_FHD_000.bmp` (1080p), or `INAV_...`,
+  `ARDU_...` for other FCs. One of the two sizes is enough; the other is
+  scaled.
+- Easiest: drop a font into the **OSD font** panel of the
+  [theme editor](https://hdzero-theme-editor.bolagnaise.workers.dev/). It
+  takes HDZero `.bmp` sheets and `.png` fonts made for Walksnail or WTFOS,
+  shows them on an FPV preview, and sends both sizes to the goggles (or
+  downloads them for the SD card). The phone app's *Theme* tab can switch
+  fonts, change the colour and delete fonts too.
+
 ### ELRS Backpack, bundled
 
 - The goggles ship with **ExpressLRS Backpack 1.5.9** built from source, so

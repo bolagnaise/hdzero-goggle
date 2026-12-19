@@ -121,6 +121,15 @@ input[type=text], select { width: 100%; padding: 8px 10px; border: 1px solid var
 footer { padding: 0 24px 30px; color: var(--ink-2); font-size: 14px; }
 footer a { color: inherit; }
 
+/* ---------- OSD font ---------- */
+.fpv { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.swatch-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+.swatch-row button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--rule); cursor: pointer; padding: 0; }
+.swatch-row button[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+.swatch-row input[type=color] { width: 44px; height: 32px; border: 1px solid var(--rule); border-radius: 8px; padding: 2px; }
+.font-info { margin: 10px 0 0; font-size: 15px; color: var(--ink-2); }
+.glyphs { display: block; width: 100%; height: auto; margin-top: 10px; border-radius: 6px; background: #7f7f7f; image-rendering: pixelated; }
+
 @media (max-width: 980px) {
   .app { grid-template-columns: 1fr; padding: 14px; gap: 14px; }
   .stage { position: sticky; top: 0; z-index: 3; background: var(--bench); padding-top: 8px; margin-top: -8px; }
@@ -144,6 +153,7 @@ footer a { color: inherit; }
       <button data-page="scan" aria-pressed="true">Scan Now</button>
       <button data-page="theme" aria-pressed="false">Theme</button>
       <button data-page="record" aria-pressed="false">Sliders</button>
+      <button data-page="fpv" aria-pressed="false">FPV OSD</button>
     </div>
     <p class="note">The preview follows the goggle layout at 1920×1080. Click a colour's name to see where it shows.</p>
   </section>
@@ -202,6 +212,34 @@ footer a { color: inherit; }
         <div class="color" style="border:0"><input type="color" id="lcolor2" value="#db4345" aria-label="Second word colour"><div class="name">Second word colour<small>Used from the second word on</small></div><span></span></div>
       </div>
       <canvas class="logo-canvas" id="logo-canvas" width="264" height="96" hidden aria-label="Logo as it will be sent"></canvas>
+    </section>
+
+    <section class="panel" id="osd-panel">
+      <h2>OSD font</h2>
+      <p>The flight controller only sends characters; the goggles draw them. So the OSD font and colour are set here, with nothing to change in Betaflight.</p>
+      <div class="drop" id="font-drop" tabindex="0" role="button">Drop a font here or choose a file<br><small>HDZero .bmp, or a .png font sheet (HDZero, Walksnail, WTFOS/DJI). Pick both files of a two-file font.</small></div>
+      <input type="file" id="font-file" accept=".bmp,.png,image/bmp,image/png" multiple hidden>
+      <p class="font-info" id="font-info">Using the goggles' built-in Betaflight font.</p>
+      <canvas class="glyphs" id="glyphs" width="384" height="144" aria-label="Font glyphs"></canvas>
+      <div class="field"><label for="font-name">Font name on the goggles</label>
+        <input type="text" id="font-name" maxlength="31" autocomplete="off" value="My Font"></div>
+      <div class="field"><label for="font-fc">Flight controller</label>
+        <select id="font-fc">
+          <option value="BTFL">Betaflight</option>
+          <option value="INAV">INAV</option>
+          <option value="ARDU">ArduPilot</option>
+          <option value="EMUF">EmuFlight</option>
+          <option value="QUIC">QuickSilver</option>
+        </select></div>
+      <div class="field"><label>Text colour</label>
+        <div class="swatch-row" id="font-colors"></div>
+        <small style="color:var(--ink-2)">Tints the white text. Outlines, the see-through background and coloured icons stay as they are.</small></div>
+      <div class="actions">
+        <button class="btn primary" id="font-send">Send font to goggles</button>
+        <button class="btn" id="font-dl" disabled>Download for the SD card</button>
+        <button class="btn" id="font-reset" hidden>Back to built-in</button>
+      </div>
+      <p class="status" id="font-status" role="status"></p>
     </section>
 
     <section class="panel">
@@ -334,6 +372,7 @@ function el(tag, cls, css, html) {
 function renderPreview() {
   const c = state.colors, osd = $("osd");
   osd.textContent = "";
+  if (state.page === "fpv") { osd.append(drawFpv()); fitPreview(); return; }
   const roleOf = (e, key) => { e.dataset.role = (e.dataset.role ? e.dataset.role + " " : "") + key; return e; };
 
   // status bar
@@ -729,26 +768,326 @@ function status(msg, err) {
   $("status").textContent = msg;
   $("status").style.color = err ? "#b3261e" : "";
 }
-$("send").addEventListener("click", () => {
+// Opens the goggle web app (/#import) and hands it the theme or the OSD font
+// with postMessage. The goggle page installs nothing until Install is pressed.
+function sendToGoggles(payload, say) {
   let addr = $("addr").value.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
-  if (!/^[a-zA-Z0-9.\-]+(:\d+)?$/.test(addr)) { status("Enter the goggle address shown on their Wi-Fi page, such as 192.168.2.122.", true); return; }
+  if (!/^[a-zA-Z0-9.\-]+(:\d+)?$/.test(addr)) { say("Enter the goggle address (under Send to goggles below), such as 192.168.2.122.", true); return; }
   localStorage.setItem("hdz-addr", addr);
   const origin = "http://" + addr;
   const w = window.open(origin + "/#import", "hdz-goggles");
-  if (!w) { status("Your browser blocked the new tab. Allow pop-ups for this page, or download the theme file instead.", true); return; }
-  sendTarget = { w, origin, theme: themePackage(), sent: false };
-  status("Opening the goggles… If nothing happens, check you're on the goggles' Wi-Fi.");
-  setTimeout(() => { if (sendTarget && !sendTarget.sent) status("The goggles haven't answered. Check the address and Wi-Fi, or download the theme file and upload it in the goggle web app.", true); }, 15000);
-});
+  if (!w) { say("Your browser blocked the new tab. Allow pop-ups for this page, or download the files instead.", true); return; }
+  sendTarget = { w, origin, payload, say, sent: false };
+  say("Opening the goggles… If nothing happens, check you're on the goggles' Wi-Fi.");
+  setTimeout(() => { if (sendTarget && sendTarget.w === w && !sendTarget.sent) say("The goggles haven't answered. Check the address and Wi-Fi (goggles need the firmware with the web app), or download the files instead.", true); }, 15000);
+}
+$("send").addEventListener("click", () => sendToGoggles({ theme: themePackage() }, status));
 window.addEventListener("message", (e) => {
   if (!sendTarget || e.source !== sendTarget.w || e.origin !== sendTarget.origin || !e.data) return;
   if (e.data.type === "hdz-ready") {
-    sendTarget.w.postMessage({ type: "hdz-theme", theme: sendTarget.theme }, sendTarget.origin);
+    if (sendTarget.payload.theme) sendTarget.w.postMessage({ type: "hdz-theme", theme: sendTarget.payload.theme }, sendTarget.origin);
+    if (sendTarget.payload.font) sendTarget.w.postMessage({ type: "hdz-osd-font", font: sendTarget.payload.font }, sendTarget.origin);
   } else if (e.data.type === "hdz-theme-received") {
     sendTarget.sent = true;
-    status("Sent. Press Install on goggles in the goggle tab, then restart the goggles for the colours.");
+    sendTarget.say("Sent. Press Install on goggles in the goggle tab, then restart the goggles for the colours.");
+  } else if (e.data.type === "hdz-osd-font-received") {
+    sendTarget.sent = true;
+    sendTarget.say("Sent. Press Install on goggles in the goggle tab. The OSD changes straight away.");
   }
 });
+
+/* ---------- OSD font ---------- */
+// The goggles keep two sheets per FC: 16x32 glyphs of 24x36 (720p) and of
+// 36x54 (1080p), as 24-bit BMPs with grey #7F7F7F as the see-through colour.
+// Any font image is cut into 512 glyphs here and redrawn at both sizes.
+const KEY = [127, 127, 127];
+const SIZES = { hd: [24, 36], fhd: [36, 54] };
+const FONT_COLORS = ["#FFFFFF", "#FFE14D", "#FF9A2E", "#FF4D4D", "#FF7AD9", "#B98CFF", "#5AA9FF", "#4DF2FF", "#5CFF6E"];
+const font = {
+  custom: false,      // a font was loaded (else the built-in Betaflight one)
+  sheets: null,       // { hd: ImageData, fhd: ImageData } untinted, key grey background
+  color: "#FFFFFF",
+  source: "",
+};
+
+function loadImage(src) {
+  return new Promise((ok, fail) => {
+    const im = new Image();
+    im.onload = () => ok(im);
+    im.onerror = () => fail(new Error("couldn't read the image"));
+    im.src = src;
+  });
+}
+function pixels(im) {
+  const c = document.createElement("canvas");
+  c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height;
+  const g = c.getContext("2d", { willReadFrequently: true });
+  g.drawImage(im, 0, 0);
+  return g.getImageData(0, 0, c.width, c.height);
+}
+
+// Work out how glyphs sit in an image: [glyph w, glyph h, columns, gap, count].
+function fontLayout(w, h) {
+  for (const [gw, gh] of [[24, 36], [36, 54]]) // HDZero sheets with the 6 px grid
+    if (w === (gw + 6) * 16 + 6 && h === (gh + 6) * 32 + 6) return { gw, gh, cols: 16, gap: 6, count: 512 };
+  for (const cols of [16, 1, 2, 4, 8, 32]) {
+    if (w % cols) continue;
+    const gw = w / cols, gh = gw * 1.5;
+    if (!Number.isInteger(gh) || h % gh) continue;
+    const count = cols * (h / gh);
+    if (count === 256 || count === 512) return { gw, gh, cols, gap: 0, count };
+  }
+  return null;
+}
+
+// Cut glyphs out of one image. Returns an array of {data, w, h} with alpha:
+// see-through where the image has alpha, or (an opaque image) where it shows
+// its most common colour, which is the background on every font sheet.
+function cutGlyphs(img) {
+  const L = fontLayout(img.width, img.height);
+  if (!L) throw new Error(`a ${img.width}×${img.height} image isn't a font sheet I know (16 columns of 2:3 glyphs, or one column)`);
+  const d = img.data;
+  let hasAlpha = false;
+  for (let i = 3; i < d.length; i += 4) if (d[i] < 250) { hasAlpha = true; break; }
+  let bg = null;
+  if (!hasAlpha) {
+    const count = new Map();
+    for (let i = 0; i < d.length; i += 4 * 7) { const k = d[i] << 16 | d[i + 1] << 8 | d[i + 2]; count.set(k, (count.get(k) || 0) + 1); }
+    bg = [...count.entries()].sort((a, b) => b[1] - a[1])[0][0];
+  }
+  const out = [];
+  for (let n = 0; n < L.count; n++) {
+    const col = n % L.cols, row = Math.floor(n / L.cols);
+    const x0 = L.gap + col * (L.gw + L.gap), y0 = L.gap + row * (L.gh + L.gap);
+    const g = new ImageData(L.gw, L.gh);
+    for (let y = 0; y < L.gh; y++) for (let x = 0; x < L.gw; x++) {
+      const s = ((y0 + y) * img.width + x0 + x) * 4, t = (y * L.gw + x) * 4;
+      const r = d[s], gg = d[s + 1], b = d[s + 2];
+      const a = hasAlpha ? d[s + 3] : ((r << 16 | gg << 8 | b) === bg ? 0 : 255);
+      g.data[t] = r; g.data[t + 1] = gg; g.data[t + 2] = b; g.data[t + 3] = a;
+    }
+    out.push(g);
+  }
+  return out;
+}
+
+// Draw glyphs into a 16x32 sheet of one goggle size, key grey behind.
+function buildSheet(glyphs, [w, h]) {
+  const sheet = new ImageData(16 * w, 32 * h);
+  const sd = sheet.data;
+  for (let i = 0; i < sd.length; i += 4) { sd[i] = KEY[0]; sd[i + 1] = KEY[1]; sd[i + 2] = KEY[2]; sd[i + 3] = 255; }
+  const src = document.createElement("canvas"), dst = document.createElement("canvas");
+  dst.width = w; dst.height = h;
+  const dg = dst.getContext("2d", { willReadFrequently: true });
+  dg.imageSmoothingQuality = "high";
+  glyphs.slice(0, 512).forEach((g, n) => {
+    if (!g) return;
+    src.width = g.width; src.height = g.height;
+    src.getContext("2d").putImageData(g, 0, 0);
+    dg.clearRect(0, 0, w, h);
+    dg.imageSmoothingEnabled = g.width !== w; // 1:1 stays pixel exact
+    dg.drawImage(src, 0, 0, w, h);
+    const p = dg.getImageData(0, 0, w, h).data;
+    const x0 = (n % 16) * w, y0 = Math.floor(n / 16) * h;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const s = (y * w + x) * 4;
+      if (p[s + 3] < 110) continue; // stays see-through
+      const t = ((y0 + y) * sheet.width + x0 + x) * 4;
+      let r = p[s], gg = p[s + 1], b = p[s + 2];
+      if (r === 127 && gg === 127 && b === 127) b = 128; // not the key colour
+      sd[t] = r; sd[t + 1] = gg; sd[t + 2] = b;
+    }
+  });
+  return sheet;
+}
+
+// Same rule as the firmware (osd_font_tint_px): light grey/white takes the colour.
+function tint(sheet, hex) {
+  const out = new ImageData(new Uint8ClampedArray(sheet.data), sheet.width, sheet.height);
+  if (hex.toUpperCase() === "#FFFFFF") return out;
+  const [cr, cg, cb] = rgb(hex), d = out.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    if (mn < 0xA0 || mx - mn > 0x30) continue;
+    const l = Math.floor((r + g + b) / 3);
+    d[i] = Math.floor(cr * l / 255); d[i + 1] = Math.floor(cg * l / 255); d[i + 2] = Math.floor(cb * l / 255);
+    if (d[i] === 127 && d[i + 1] === 127 && d[i + 2] === 127) d[i + 2] = 128;
+  }
+  return out;
+}
+
+// 24-bit bottom-up BMP, the format the goggle loader reads.
+function bmpBlob(img) {
+  const w = img.width, h = img.height, row = (w * 3 + 3) & ~3, size = 54 + row * h;
+  const buf = new ArrayBuffer(size), v = new DataView(buf), u = new Uint8Array(buf);
+  v.setUint16(0, 0x4D42, true); v.setUint32(2, size, true); v.setUint32(10, 54, true);
+  v.setUint32(14, 40, true); v.setInt32(18, w, true); v.setInt32(22, h, true);
+  v.setUint16(26, 1, true); v.setUint16(28, 24, true); v.setUint32(34, row * h, true);
+  v.setUint32(38, 2834, true); v.setUint32(42, 2834, true);
+  for (let y = 0; y < h; y++) {
+    let o = 54 + (h - 1 - y) * row, s = y * w * 4;
+    for (let x = 0; x < w; x++, s += 4) { u[o++] = img.data[s + 2]; u[o++] = img.data[s + 1]; u[o++] = img.data[s]; }
+  }
+  return new Blob([buf], { type: "image/bmp" });
+}
+
+async function loadBuiltinFont() {
+  const [hd, fhd] = await Promise.all([loadImage("osd-btfl-hd.png"), loadImage("osd-btfl-fhd.png")]);
+  font.sheets = { hd: pixels(hd), fhd: pixels(fhd) };
+  font.custom = false;
+  font.source = "";
+}
+
+async function loadFontFiles(files) {
+  // a two-file font (WTFOS font_hd.png + font_hd_2.png): the _2 file holds glyphs 256-511
+  const second = (f) => (/_2\.[a-z]+$/i.test(f.name) ? 1 : 0);
+  files = [...files].sort((a, b) => second(a) - second(b) || a.name.localeCompare(b.name, undefined, { numeric: true }));
+  let glyphs = [], fhdSheet = null, hdSheet = null;
+  for (const f of files) {
+    const url = URL.createObjectURL(f);
+    try {
+      const img = pixels(await loadImage(url));
+      const L = fontLayout(img.width, img.height);
+      // An HDZero sheet of the exact goggle size keeps its pixels for that size.
+      if (L && L.count === 512 && L.cols === 16 && L.gap === 0) {
+        if (L.gw === 24) hdSheet = cutGlyphs(img); else if (L.gw === 36) fhdSheet = cutGlyphs(img);
+      }
+      glyphs = glyphs.concat(cutGlyphs(img)); // a 2-file font: glyphs 0-255 then 256-511
+    } finally { URL.revokeObjectURL(url); }
+  }
+  if (!glyphs.length) throw new Error("no glyphs found");
+  // Sharpest source for each size: its own sheet, else the bigger glyphs scaled.
+  font.sheets = { hd: buildSheet(hdSheet || fhdSheet || glyphs, SIZES.hd), fhd: buildSheet(fhdSheet || glyphs, SIZES.fhd) };
+  font.custom = true;
+  font.source = files.map((f) => f.name).join(" + ");
+  const base = files[0].name.replace(/\.[a-z]+$/i, "").replace(/(_?(FHD|HD|SD))?(_?0*0?0|_2)?$/i, "").replace(/^(BTFL|INAV|ARDU|EMUF|QUIC|font)[_-]/i, "");
+  const nice = base.replace(/[^A-Za-z0-9 _.-]+/g, " ").trim().slice(0, 31);
+  if (nice) $("font-name").value = nice;
+}
+
+function showGlyphs() {
+  const c = $("glyphs"), g = c.getContext("2d");
+  // first 4 rows: punctuation, digits, letters
+  const t = tint(font.sheets.hd, font.color);
+  const tmp = document.createElement("canvas");
+  tmp.width = t.width; tmp.height = t.height;
+  tmp.getContext("2d").putImageData(t, 0, 0);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(tmp, 0, 36, 384, 144, 0, 0, 384, 144);
+  $("font-info").textContent = font.custom ? "Loaded " + font.source + "." : "Using the goggles' built-in Betaflight font. Load a font, or just pick a colour.";
+  $("font-dl").disabled = !font.custom;
+  $("font-reset").hidden = !font.custom;
+}
+
+// FPV preview: the mock Betaflight OSD the emulator uses, drawn with the
+// 1080p sheet at the goggle's grid offset (30, 60), over a sky.
+const FPV_TEXT = [
+  [0, 1, "\x90 16.8\x06"], [0, 22, "\x9B05:23"], [0, 43, "\x01 98"], [1, 1, "\x9A12.4"], [1, 44, "\x7B 99"],
+  [8, 1, "\x7F 42\x0C"], [8, 24, "\x7E"], [8, 44, "58\x9E"],
+  [16, 1, "\x04 42%"], [16, 23, "ACRO"], [16, 42, "1250\x07"],
+  [17, 1, "\x1E\x1F12"], [17, 20, "\x11 128\x0C"], [17, 46, "REC"],
+];
+let fpvCache = null;
+function drawFpv() {
+  const c = el("canvas", "fpv");
+  c.width = 1920; c.height = 1080;
+  const g = c.getContext("2d");
+  const sky = g.createLinearGradient(0, 0, 0, 1080);
+  sky.addColorStop(0, "#6f9ccc"); sky.addColorStop(0.52, "#c9dbe8"); sky.addColorStop(0.53, "#5d7147"); sky.addColorStop(1, "#2f3d24");
+  g.fillStyle = sky; g.fillRect(0, 0, 1920, 1080);
+  g.fillStyle = "#4a5c37";
+  for (let i = 0; i < 14; i++) g.fillRect(i * 150 - 40, 570 + (i % 3) * 18, 90, 40 + (i % 4) * 22);
+  if (!font.sheets) return c;
+  const key = font.color + (font.custom ? font.source : "");
+  if (!fpvCache || fpvCache.key !== key || fpvCache.sheets !== font.sheets) {
+    const t = tint(font.sheets.fhd, font.color);
+    // key grey -> transparent, like the goggle compositor
+    for (let i = 0; i < t.data.length; i += 4)
+      if (t.data[i] === 127 && t.data[i + 1] === 127 && t.data[i + 2] === 127) t.data[i + 3] = 0;
+    const s = document.createElement("canvas");
+    s.width = t.width; s.height = t.height;
+    s.getContext("2d").putImageData(t, 0, 0);
+    fpvCache = { key, sheets: font.sheets, canvas: s };
+  }
+  // symbols are Betaflight codes; other FCs' fonts put different icons there
+  const bfCodes = ["BTFL", "EMUF", "QUIC"].includes($("font-fc").value) || !font.custom;
+  for (const [r, col, text] of FPV_TEXT) {
+    [...text].forEach((ch, k) => {
+      let n = ch.charCodeAt(0);
+      if (!bfCodes && (n < 0x20 || n > 0x5f)) n = 0x20;
+      g.drawImage(fpvCache.canvas, (n % 16) * 36, Math.floor(n / 16) * 54, 36, 54, 30 + (col + k) * 36, 60 + r * 54, 36, 54);
+    });
+  }
+  return c;
+}
+
+function fontChanged() {
+  fpvCache = null;
+  showGlyphs();
+  document.querySelectorAll("#font-colors button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === font.color)));
+  $("font-color").value = font.color.toLowerCase();
+  if (state.page === "fpv") renderPreview();
+  try { localStorage.setItem("hdz-osd-color", font.color); } catch (e) { /* private mode */ }
+}
+
+function buildFontColors() {
+  const box = $("font-colors");
+  for (const c of FONT_COLORS) {
+    const b = el("button", null, { background: c });
+    b.type = "button"; b.dataset.c = c; b.title = c;
+    b.setAttribute("aria-label", "Text colour " + c);
+    b.addEventListener("click", () => { font.color = c; fontChanged(); });
+    box.append(b);
+  }
+  const pick = Object.assign(document.createElement("input"), { type: "color", id: "font-color", value: "#ffffff" });
+  pick.setAttribute("aria-label", "Any text colour");
+  pick.addEventListener("input", () => { font.color = norm(pick.value); fontChanged(); });
+  box.append(pick);
+}
+
+async function takeFontFiles(files) {
+  if (!files || !files.length) return;
+  try {
+    await loadFontFiles(files);
+    fontStatus("");
+    if (state.page !== "fpv") setPage("fpv");
+    fontChanged();
+  } catch (err) {
+    fontStatus("Couldn't use that font: " + err.message, true);
+  }
+}
+$("font-drop").addEventListener("click", () => $("font-file").click());
+$("font-drop").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("font-file").click(); } });
+$("font-file").addEventListener("change", (e) => { const f = [...e.target.files]; e.target.value = ""; takeFontFiles(f); });
+$("font-drop").addEventListener("dragover", (e) => { e.preventDefault(); $("font-drop").classList.add("over"); });
+$("font-drop").addEventListener("dragleave", () => $("font-drop").classList.remove("over"));
+$("font-drop").addEventListener("drop", (e) => { e.preventDefault(); $("font-drop").classList.remove("over"); takeFontFiles(e.dataTransfer.files); });
+$("font-reset").addEventListener("click", async () => { await loadBuiltinFont(); fontChanged(); });
+
+function fontStatus(msg, err) {
+  $("font-status").textContent = msg;
+  $("font-status").style.color = err ? "#b3261e" : "";
+}
+const fontName = () => $("font-name").value.trim().replace(/[^A-Za-z0-9 _.-]+/g, " ").replace(/^[ .]+/, "").replace(/\.\.+/g, ".").slice(0, 31) || "My Font";
+
+// What goes to the goggles: the colour, plus both sheets when a font is loaded.
+function fontPackage() {
+  const pkg = { format: "hdzero-osd-font", version: 1, color: font.color.slice(1) };
+  if (font.custom) {
+    const fc = $("font-fc").value;
+    pkg.name = fontName();
+    pkg.files = { [fc + "_000.bmp"]: bmpBlob(font.sheets.hd), [fc + "_FHD_000.bmp"]: bmpBlob(font.sheets.fhd) };
+  }
+  return pkg;
+}
+$("font-dl").addEventListener("click", () => {
+  const pkg = fontPackage();
+  for (const [file, blob] of Object.entries(pkg.files || {})) download(file, blob);
+  fontStatus(`Put both files in resource/OSD/FONTS/${pkg.name}/ on the SD card, then pick ${pkg.name} under OSD › FC Font on the goggles.`);
+});
+$("font-send").addEventListener("click", () => sendToGoggles({ font: fontPackage() }, fontStatus));
+$("font-fc").addEventListener("change", () => { if (state.page === "fpv") renderPreview(); });
+$("font-name").addEventListener("change", () => { $("font-name").value = fontName(); });
 
 /* ---------- persistence ---------- */
 function save() {
@@ -775,6 +1114,9 @@ restore();
 $("name").value = state.name;
 syncColors();
 setLogoMode("none");
+buildFontColors();
+try { const c = localStorage.getItem("hdz-osd-color"); if (c && HEX.test(c)) font.color = norm(c); } catch (e) { /* ignore */ }
+loadBuiltinFont().then(fontChanged).catch(() => fontStatus("Couldn't load the built-in font preview.", true));
 </script>
 </body>
 </html>

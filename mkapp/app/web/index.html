@@ -87,6 +87,10 @@ h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var
 .swatches i { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line); display: inline-block; }
 .logo-box { background: #000; border-radius: 8px; padding: 8px; display: inline-flex; min-height: 40px; align-items: center; }
 .logo-box img { max-width: 264px; max-height: 96px; }
+.settings select, .settings input[type=color] { font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.settings input[type=color] { width: 54px; height: 36px; padding: 2px; }
+.font-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.font-row select { flex: 1; min-width: 140px; }
 .login { position: fixed; inset: 0; background: var(--bg); z-index: 30; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
 .login[hidden] { display: none; }
@@ -149,10 +153,28 @@ h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var
       <button class="btn" id="th-cancel">Cancel</button>
     </div>
   </div>
+  <h3>OSD font</h3>
+  <div class="row">
+    <label>FC font and colour <span id="of-state"></span></label>
+    <div class="font-row">
+      <select id="of-font" aria-label="FC OSD font"></select>
+      <input type="color" id="of-color" value="#ffffff" aria-label="OSD text colour">
+      <button class="btn danger" id="of-delete" hidden>Delete</button>
+    </div>
+    <div class="hint" style="margin:8px 0 0">Changes the flight controller OSD straight away. The colour tints the white text; icons keep theirs.</div>
+  </div>
+  <div class="row" id="of-import" hidden>
+    <label>Font from the editor <span id="of-in-name"></span></label>
+    <div class="swatches"><i id="of-in-color"></i></div>
+    <div class="actions" style="padding:10px 0 0">
+      <button class="btn primary" id="of-apply">Install on goggles</button>
+      <button class="btn" id="of-cancel">Cancel</button>
+    </div>
+  </div>
   <div class="actions" style="padding:0">
     <label class="btn primary">Upload theme file<input type="file" id="th-file" accept=".hdztheme,.json,.ini,.png,image/png" hidden></label>
   </div>
-  <p class="hint">Make a theme in the <a id="th-editor" style="color:var(--accent)" target="_blank" rel="noopener">HDZero theme editor</a>, then press Send to goggles there, or download it and upload the .hdztheme file here. A theme.ini or logo.png works too. The logo shows straight away; colours show after the goggles restart.</p>
+  <p class="hint">Make a theme or OSD font in the <a id="th-editor" style="color:var(--accent)" target="_blank" rel="noopener">HDZero theme editor</a>, then press Send to goggles there, or download it and upload the .hdztheme file here. A theme.ini or logo.png works too. The logo shows straight away; colours show after the goggles restart.</p>
 </main>
 
 <section class="player" id="player">
@@ -700,13 +722,102 @@ if (location.hash === "#import" && window.opener) {
   }
 }
 
+/* ---------- OSD font (from the editor, or picked here) ---------- */
+let pendingFont = null, osdFont = null;
+async function loadOsdFont() {
+  try {
+    osdFont = await api("/api/osdfont");
+    const sel = $("of-font");
+    sel.textContent = "";
+    sel.append(new Option("Built-in", ""));
+    for (const f of osdFont.fonts) sel.append(new Option(f, f));
+    sel.value = osdFont.font;
+    $("of-color").value = "#" + osdFont.color.toLowerCase();
+    $("of-delete").hidden = !osdFont.font;
+    $("of-state").textContent = osdFont.sdcard ? "" : "no SD card";
+  } catch (e) {
+    toast("Couldn't load the OSD font: " + e.message, true);
+  }
+}
+async function selectOsdFont(font, color) {
+  try {
+    osdFont = await api("/api/osdfont/select", { font, color });
+    loadOsdFont();
+  } catch (e) {
+    toast("Couldn't change the OSD font: " + e.message, true);
+    loadOsdFont();
+  }
+}
+$("of-font").addEventListener("change", () => selectOsdFont($("of-font").value, $("of-color").value.slice(1)));
+$("of-color").addEventListener("change", () => selectOsdFont($("of-font").value, $("of-color").value.slice(1)));
+$("of-delete").addEventListener("click", async () => {
+  const name = $("of-font").value;
+  if (!name || !confirm("Delete the font " + name + " from the SD card?")) return;
+  try { await api("/api/osdfont/delete", { font: name }); toast("Deleted " + name); } catch (e) { toast("Couldn't delete: " + e.message, true); }
+  loadOsdFont();
+});
+
+// { format: "hdzero-osd-font", color: "RRGGBB", name?, files?: { "BTFL_000.bmp": Blob, ... } }
+const FONT_NAME = /^[A-Za-z0-9_\-][A-Za-z0-9 _.\-]{0,30}$/;
+const FONT_FILE = /^[A-Z]{4}(_FHD)?_000\.bmp$/;
+function checkFont(f) {
+  if (!f || f.format !== "hdzero-osd-font" || !/^[0-9a-fA-F]{6}$/.test(f.color || "")) throw new Error("not an OSD font from the editor");
+  const out = { color: f.color.toUpperCase(), name: null, files: [] };
+  if (f.files) {
+    if (!FONT_NAME.test(f.name || "") || f.name.includes("..")) throw new Error("bad font name");
+    out.name = f.name;
+    for (const [file, blob] of Object.entries(f.files)) {
+      if (!FONT_FILE.test(file) || !(blob instanceof Blob) || blob.size > 8 << 20) throw new Error("bad font file " + file);
+      out.files.push([file, blob]);
+    }
+  }
+  return out;
+}
+function offerFont(f) {
+  pendingFont = f;
+  $("of-in-name").textContent = f.name ? f.name + " (" + f.files.map((x) => x[0]).join(", ") + ")" : "colour only";
+  $("of-in-color").style.background = "#" + f.color;
+  $("of-import").hidden = false;
+  showTab("theme");
+}
+async function installFont(f) {
+  try {
+    $("of-apply").disabled = true;
+    for (const [file, blob] of f.files) {
+      toast("Copying " + file + "…");
+      await upload("/api/osdfont/upload?name=" + encodeURIComponent(f.name) + "&file=" + encodeURIComponent(file), blob, "image/bmp");
+    }
+    const cur = osdFont ? osdFont.font : "";
+    await api("/api/osdfont/select", { font: f.name || cur, color: f.color });
+    $("of-import").hidden = true;
+    pendingFont = null;
+    toast("OSD font installed");
+  } catch (e) {
+    toast("Couldn't install the font: " + e.message, true);
+  } finally {
+    $("of-apply").disabled = false;
+    loadOsdFont();
+  }
+}
+$("of-apply").addEventListener("click", () => pendingFont && installFont(pendingFont));
+$("of-cancel").addEventListener("click", () => { pendingFont = null; $("of-import").hidden = true; });
+window.addEventListener("message", (e) => {
+  if (!EDITOR_ORIGINS.includes(e.origin) || !e.data || e.data.type !== "hdz-osd-font") return;
+  try {
+    offerFont(checkFont(e.data.font));
+    e.source.postMessage({ type: "hdz-osd-font-received" }, e.origin);
+  } catch (err) {
+    toast("Font from the editor: " + err.message, true);
+  }
+});
+
 /* ---------- tabs and refresh ---------- */
 function showTab(name) {
   for (const t of ["clips", "settings", "theme"]) {
     $("tab-" + t).classList.toggle("on", name === t);
     $("view-" + t).hidden = name !== t;
   }
-  if (name === "settings") loadSettings(); else if (name === "theme") loadTheme(); else loadClips();
+  if (name === "settings") loadSettings(); else if (name === "theme") { loadTheme(); loadOsdFont(); } else loadClips();
 }
 $("tab-clips").addEventListener("click", () => showTab("clips"));
 $("tab-settings").addEventListener("click", () => showTab("settings"));
