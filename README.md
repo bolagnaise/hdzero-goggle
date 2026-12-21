@@ -3,52 +3,51 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-9.6.0-222?style=for-the-badge" alt="Version 9.6.0">
-  <img src="https://img.shields.io/badge/HDZero-Goggles%202%20%C2%B7%20Goggles%20%C2%B7%20BoxPro-444?style=for-the-badge" alt="Goggles 2, Goggles, BoxPro">
+  Custom firmware for the <b>HDZero Goggles 2</b>.<br>
+  Also for the original Goggles and the BoxPro.
 </p>
 
 <p align="center">
   <a href="https://github.com/bolagnaise/hdzero-goggle/releases/latest"><img src="https://img.shields.io/github/v/release/bolagnaise/hdzero-goggle?style=for-the-badge&label=Download&color=2ea043" alt="Download the latest release"></a>
+  <img src="https://img.shields.io/badge/firmware-9.6.0-222?style=for-the-badge" alt="Firmware version 9.6.0">
+  <img src="https://img.shields.io/badge/HDZero-Goggles%202%20%C2%B7%20Goggles%20%C2%B7%20BoxPro-444?style=for-the-badge" alt="Goggles 2, Goggles, BoxPro">
 </p>
 
 <p align="center">
   <a href="https://github.com/bolagnaise/hdzero-goggle/releases/latest"><b>Download</b></a> ·
+  <a href="#at-a-glance"><b>At a glance</b></a> ·
+  <a href="#screenshots"><b>Screenshots</b></a> ·
   <a href="#features"><b>Features</b></a> ·
-  <a href="#see-it"><b>Screenshots</b></a> ·
   <a href="#install"><b>Install</b></a> ·
+  <a href="#back-to-stock"><b>Back to stock</b></a> ·
   <a href="#licence-and-notices"><b>Licence</b></a>
 </p>
-
-
-<p align="center">
-  <a href="https://youtu.be/jsHh3IcZ91o">
-    <img src="docs/showcase/thumbnail.jpg" alt="Feature tour video (4:24)" width="720">
-  </a>
-  <br>
-  <sub><b><a href="https://youtu.be/jsHh3IcZ91o">▶ Watch the feature tour (4:24)</a></b></sub>
-</p>
-
-Custom firmware for the **HDZero Goggles 2** (also for the original Goggles
-and the BoxPro), built on the open-source HDZero goggle code.
 
 It records when you plug in a battery. It keeps your clip when the battery
 falls out. It boots faster, it's themed, it puts your DVR on your phone, and it
 does a pile of things a goggle firmware should probably have done already.
 
 This repository publishes the firmware releases. Grab the `.bin` for your
-goggles from [Releases](https://github.com/bolagnaise/hdzero-goggle/releases/latest).
+goggles from **[Releases](https://github.com/bolagnaise/hdzero-goggle/releases/latest)**,
+copy it to an SD card and [flash it](#install).
 
-### At a glance
+<p align="center">
+  <a href="https://youtu.be/jsHh3IcZ91o">
+    <img src="docs/showcase/thumbnail.jpg" alt="Feature tour video on YouTube (4:24)" width="720">
+  </a>
+  <br>
+  <sub><b><a href="https://youtu.be/jsHh3IcZ91o">▶ Watch the feature tour on YouTube (4:24)</a></b></sub>
+</p>
+
+## At a glance
 
 | | | |
 |:--|:--|:--|
 | 🎥 **Recording that records**<br>Auto-record that recovers, power-cut-proof MP4, rolling recording | 🛩️ **Record Mode *Arm***<br>Clips start when the quad arms and stop when it disarms | 🧾 **OSD + telemetry files**<br>`.osd` for OSD overlay tools, `.srt` subtitles with link, battery and GPS |
 | 📱 **DVR on your phone**<br>Browse, play, star, download and delete clips over Wi-Fi, PIN-protected | 📶 **Wi-Fi that works**<br>Hotspot / Join Wi-Fi, a network picker with 10 saved networks, a faster hotspot | ⚡ **Faster boot**<br>Background chip bring-up, no fixed sleeps, `boot:` timestamps |
-| 🕒 **A clock that's right**<br>NTP sync over Wi-Fi, time zones, drift correction | 🎨 **Themes and logos**<br>Built-in themes, or design your own in the [web theme editor](https://hdzero-theme-editor.bolagnaise.workers.dev/) and send it to the goggles | 📡 **ELRS Backpack bundled**<br>1.5.9 from source, plus telemetry and bob9's race-day patches |
+| 🕒 **A clock that's right**<br>NTP sync over Wi-Fi, time zones, drift correction | 🎨 **Themes and logos**<br>Built-in themes, or design your own in the [web theme editor](https://hdzero-theme-editor.bolagnaise.workers.dev/) and send it to the goggles | 📡 **ELRS Backpack bundled**<br>1.5.9, plus telemetry and bob9's race-day patches |
 
-<a id="see-it"></a>
-
-### See it
+## Screenshots
 
 | | |
 |:--:|:--:|
@@ -62,7 +61,7 @@ goggles from [Releases](https://github.com/bolagnaise/hdzero-goggle/releases/lat
   <sub>The phone web app: PIN sign-in, clips, player, Record Options.</sub>
 </p>
 
-<sub>Screenshots are from the SDL emulator, so the battery reads 0 V and there's no SD card. Your goggles will be less dramatic.</sub>
+<sub>Screenshots are from the emulator, so the battery reads 0 V and there's no SD card. Your goggles will be less dramatic.</sub>
 
 ---
 
@@ -90,7 +89,7 @@ goggles from [Releases](https://github.com/bolagnaise/hdzero-goggle/releases/lat
     changes and while the menu is open, so you can record the menu too.
   - *Arm*: starts when the quad arms and stops when it disarms, so every clip
     is the flight and nothing but the flight. Needs arm telemetry from the
-    bundled backpack (see below); without it, it behaves like Auto.
+    [bundled backpack](#elrs-backpack-bundled); without it, it behaves like Auto.
 - **Auto DVR Stop Delay.** Brief dropouts don't split your clip in two.
 
 ### Clips you can do something with afterwards
@@ -140,8 +139,8 @@ goggles from [Releases](https://github.com/bolagnaise/hdzero-goggle/releases/lat
 
 ### Make your own theme
 
-**[Open the theme editor](https://hdzero-theme-editor.bolagnaise.workers.dev/)**. It's free, it runs in your browser, and
-nothing to install.
+**[Open the theme editor](https://hdzero-theme-editor.bolagnaise.workers.dev/)**.
+It's free, it runs in your browser, and there's nothing to install.
 
 - Start from a preset or pick your own colours: bars, panels, accent,
   selection, sliders, titles and the go/no-go greens. It warns you when text
@@ -183,8 +182,8 @@ and nothing changes on the quad.
   takes HDZero `.bmp` sheets and `.png` fonts made for Walksnail or WTFOS,
   shows them on an FPV preview, and sends both sizes to the goggles (or
   downloads them for the SD card). Click any character there to swap it for
-  your own image, like a logo in place of an icon. The phone app's *Theme* tab can switch
-  fonts, change the colour and delete fonts too.
+  your own image, like a logo in place of an icon. The phone app's *Theme* tab
+  can switch fonts, change the colour and delete fonts too.
 - **Move the FC OSD on the goggles.** In the phone app's *Theme* tab,
   *OSD layout* shows what your FC is sending right now. Shift the whole OSD,
   or drag a box around part of it and drop it somewhere else or hide it.
@@ -194,9 +193,9 @@ and nothing changes on the quad.
 
 ### ELRS Backpack, bundled
 
-- The goggles ship with **ExpressLRS Backpack 1.5.9** built from source, so
-  *Update ESP32* on the Firmware page works without files on the SD card. Put a
-  `firmware.bin` in an `ELRS` folder on the card if you'd rather flash your own.
+- The goggles ship with **ExpressLRS Backpack 1.5.9**, so *Update ESP32* on the
+  Firmware page works without files on the SD card. Put a `firmware.bin` in an
+  `ELRS` folder on the card if you'd rather flash your own.
 - Our build adds one small patch: it forwards the radio's CRSF telemetry (link,
   battery, GPS, flight mode) to the goggles. That's what powers the `.srt`
   subtitles and Record Mode *Arm*. Turn on **Backpack telemetry (ESP-NOW)** on
@@ -208,6 +207,7 @@ and nothing changes on the quad.
   L1-L8 included, and other goggles or a race timer on your bind phrase follow.
   The stock backpack drops it. It also forwards race-timer DVR names and
   relays the clock from your TX backpack. Thanks, bob9.
+- The backpack's source, patches included, is in [`backpack/`](backpack).
 
 ### Your DVR, on your phone
 
@@ -260,8 +260,10 @@ on the hotspot) in your phone's browser, and the SD card can stay where it is.
 ### Still cooking
 
 > [!WARNING]
-> These are in the code and built by CI, but haven't been flown and checked on
-> real goggles yet. Report back, and be nice about it.
+> These are in the releases, but haven't been flown and checked on real
+> goggles yet. Report back in an
+> [issue](https://github.com/bolagnaise/hdzero-goggle/issues), and be nice
+> about it.
 >
 > - Screen recorder of the menu (Record Mode *Screen*).
 > - Record Mode *Arm* and the `.srt` subtitles (need the patched backpack flashed
@@ -278,34 +280,20 @@ on the hotspot) in your phone's browser, and the SD card can stay where it is.
 
 ### 1. Get the firmware
 
-**[Download the latest release](https://github.com/bolagnaise/hdzero-goggle/releases/latest)** and pick the file for your goggles:
+**[Download the latest release](https://github.com/bolagnaise/hdzero-goggle/releases/latest)**
+and pick the file for your goggles.
 
-- Goggles 2: `HDZERO_GOGGLE2-v1.3-….bin`
-- Original Goggles: `HDZERO_GOGGLE-v1.3-….bin`
-- BoxPro: `HDZERO_BOXPRO-v1.3-….bin`
+#### Which file?
 
-### 2. Going back to stock HDZero
+| Your goggles | File (v1.3 shown) |
+|:--|:--|
+| Goggles 2 | `HDZERO_GOGGLE2-v1.3-….bin` |
+| Original Goggles | `HDZERO_GOGGLE-v1.3-….bin` |
+| BoxPro | `HDZERO_BOXPRO-v1.3-….bin` |
 
-<details>
-<summary><b>How to get back to stock HDZero</b> (to undo this firmware, or before flashing it over another custom build)</summary>
+Coming from another custom build? Go [back to stock](#back-to-stock) first.
 
-To put your goggles back on stock HDZero, either:
-
-- **From the menu:** Firmware Update → Browse Releases → pick the stock HDZero
-  entry → *Restore vendor firmware*, and confirm the downgrade. Or:
-- **SD recovery** (works even when the menu doesn't):
-  1. Download the official Goggle 2 package from
-     [hd-zero.com/document](https://www.hd-zero.com/document) and unzip it.
-  2. On an **empty FAT32** card, copy only the three files from its `Recovery`
-     folder: `HDZG_OS.bin`, `HDZGOGGLE_RX.bin`, `HDZGOGGLE_VA.bin`.
-  3. On a Mac, run `dot_clean /Volumes/<card name>` to remove the hidden `._`
-     files, then eject.
-  4. Unplug everything except power, insert the card, power on and **wait
-     5 minutes**. It worked if the three files are gone from the card.
-
-</details>
-
-### 3. Flash it
+### 2. Flash it
 
 1. Copy the `.bin` to the root of a FAT32 SD card.
 2. On the goggles: **Firmware → Update Goggle**, pick the file, wait for the
@@ -313,7 +301,7 @@ To put your goggles back on stock HDZero, either:
 3. Optional: **Firmware → Update ESP32** to install the bundled backpack (needed
    for telemetry subtitles and Record Mode *Arm*).
 
-### 4. Set it up
+### 3. Set it up
 
 - **Record Option:** Record Mode, Record OSD (Video / File / Both / Off),
   Rolling Recording, Auto DVR Stop Delay.
@@ -322,27 +310,52 @@ To put your goggles back on stock HDZero, either:
   [theme editor](https://hdzero-theme-editor.bolagnaise.workers.dev/).
 - **Wi-Fi:** connect it to your network once and the clock sorts itself out.
 
----
+## Back to stock
 
+To undo this firmware, or before flashing it over another custom build, put
+your goggles back on stock HDZero. Either way works.
+
+**From the menu:** Firmware Update → Browse Releases → pick the stock HDZero
+entry → *Restore vendor firmware*, and confirm the downgrade.
+
+**SD recovery** (works even when the menu doesn't):
+
+1. Download the official Goggle 2 package from
+   [hd-zero.com/document](https://www.hd-zero.com/document) and unzip it.
+2. On an **empty FAT32** card, copy only the three files from its `Recovery`
+   folder: `HDZG_OS.bin`, `HDZGOGGLE_RX.bin`, `HDZGOGGLE_VA.bin`.
+3. On a Mac, run `dot_clean /Volumes/<card name>` to remove the hidden `._`
+   files, then eject.
+4. Unplug everything except power, insert the card, power on and **wait
+   5 minutes**. It worked if the three files are gone from the card.
+
+---
 
 ## Licence and notices
 
-- The firmware releases are free to download and install on your own goggles.
-  Its source code is not published. See [NOTICE.md](NOTICE.md).
-- It's built on the HDZero goggle code, which HDZero publishes under the
-  **MIT licence**: [LICENSE-HDZERO-MIT](LICENSE-HDZERO-MIT). Thanks, HDZero.
-- The bundled ExpressLRS Backpack is GPL-3.0. Its full source (upstream tag
-  plus our patches, including bob9's race-day changes) is in
+© 2026 bolagnaise. All rights reserved.
+
+- **The firmware.** The releases are free to download and install on your own
+  goggles. The source code isn't published.
+- **HDZero.** It's built on HDZero's goggle code, which HDZero publishes under
+  the MIT licence: [LICENSE-HDZERO-MIT](LICENSE-HDZERO-MIT). Thanks, HDZero.
+- **ExpressLRS Backpack.** The bundled backpack is GPL-3.0. Its full source
+  (the upstream tag plus our patches, including
+  [bob9](https://github.com/bob9)'s race-day changes) is in
   [`backpack/`](backpack).
-- No warranty. If it bricks your goggles, you get to keep both halves (and the
-  SD recovery steps above).
+- **hls.js.** The phone app's video player fallback is Apache-2.0:
+  [LICENSE-hls.js.txt](LICENSE-hls.js.txt).
+- **No warranty.** If it bricks your goggles, you get to keep both halves (and
+  the [SD recovery steps](#back-to-stock) above).
 
----
+The details are in [NOTICE.md](NOTICE.md).
 
----
+## Bugs and the HDZero community
 
-## HDZero community
+Found a bug in this firmware? Open an
+[issue](https://github.com/bolagnaise/hdzero-goggle/issues) here. Please don't
+take it to the official HDZero channels; it isn't theirs to fix.
 
-Official HDZero [Discord](https://discord.gg/kGsnEDMb2V) and
-[Facebook group](https://www.facebook.com/groups/hdzero). Please don't take bugs
-in this custom firmware to the official channels; open an [issue](https://github.com/bolagnaise/hdzero-goggle/issues) here instead.
+For everything else HDZero, there's the official
+[Discord](https://discord.gg/kGsnEDMb2V) and
+[Facebook group](https://www.facebook.com/groups/hdzero).
