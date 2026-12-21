@@ -1,0 +1,270 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+Patch to ExpressLRS Backpack (GPL-3.0). Taken from bob9's race-day backpack
+fork, https://github.com/bob9/Backpack (branch race-day-with-auto-vtx, commits
+4bd650e, c0bc4f4, f14d881), which is GPL-3.0 like upstream. Credit: bob9.
+
+- Goggle-initiated channel changes (Send VTX, Auto Send VTX, dial long-press)
+  arrive as MSP_ELRS_BACKPACK_SET_CHANNEL_INDEX (0x0301), which the stock
+  backpack drops. This rebroadcasts them over ESP-NOW as MSP_SET_VTX_CONFIG,
+  so the TX backpack/radio retunes the quad's VTX (VTX Admin), including the
+  HDZero Lowband channels L1-L8 (ELRS index 40-47), and bound goggles and race
+  timers follow.
+- Forwards MSP_ELRS_BACKPACK_SET_DVR_NAME (0x030F) race labels to the goggles.
+- TX backpack relays MSP_ELRS_BACKPACK_SET_RTC to the goggle backpack over
+  ESP-NOW (on request at VRx boot, and when the radio/timer sends it), and the
+  VRx backpack passes it on to the goggles outside Wi-Fi mode too.
+Applied by scripts/build_backpack.sh after 0001.
+
+diff --git a/lib/MSP/msptypes.h b/lib/MSP/msptypes.h
+index 2c05fbb..94b9ad4 100644
+--- a/lib/MSP/msptypes.h
++++ b/lib/MSP/msptypes.h
+@@ -50,6 +50,7 @@
+ #define MSP_ELRS_BACKPACK_SET_OSD_ELEMENT       0x030C
+ #define MSP_ELRS_BACKPACK_SET_HEAD_TRACKING     0x030D  // enable/disable head-tracking forwarding packets to the TX
+ #define MSP_ELRS_BACKPACK_SET_RTC               0x030E
++#define MSP_ELRS_BACKPACK_SET_DVR_NAME          0x030F
+ 
+ // incoming, packets originating from the VRx
+ #define MSP_ELRS_BACKPACK_SET_MODE              0x0380  // enable wifi/binding mode
+diff --git a/src/Tx_main.cpp b/src/Tx_main.cpp
+index c37911f..84fa71a 100644
+--- a/src/Tx_main.cpp
++++ b/src/Tx_main.cpp
+@@ -17,6 +17,9 @@
+ #include "options.h"
+ #include "helpers.h"
+ 
++#include "time.h"
++#include <sys/time.h>
++
+ #include "device.h"
+ #include "devWIFI.h"
+ #include "devButton.h"
+@@ -39,6 +42,7 @@ unsigned long rebootTime = 0;
+ 
+ bool cacheFull = false;
+ bool sendCached = false;
++bool sendRTC = false;
+ 
+ device_t *ui_devices[] = {
+ #ifdef PIN_LED
+@@ -98,6 +102,8 @@ void ProcessMSPPacketFromPeer(mspPacket_t *packet)
+       {
+         sendCached = true;
+       }
++      // the vrx-backpack just booted, so send it the time as well
++      sendRTC = true;
+       break;
+     }
+     case MSP_ELRS_BACKPACK_SET_PTR: {
+@@ -240,6 +246,25 @@ void ProcessMSPPacketFromTX(mspPacket_t *packet)
+     HandleConfigMsg(packet);
+     break;
+ 
++  case MSP_ELRS_BACKPACK_SET_RTC:
++    DBGLN("Processing MSP_ELRS_BACKPACK_SET_RTC...");
++    // Seed our local clock from the payload, then forward the
++    // time on to the VRX backpack
++    if (packet->payloadSize >= 6)
++    {
++      tm timeData = {};
++      timeData.tm_year = packet->payload[0];
++      timeData.tm_mon = packet->payload[1];
++      timeData.tm_mday = packet->payload[2];
++      timeData.tm_hour = packet->payload[3];
++      timeData.tm_min = packet->payload[4];
++      timeData.tm_sec = packet->payload[5];
++      timeval tv = {mktime(&timeData), 0};
++      settimeofday(&tv, NULL);
++      sendMSPViaEspnow(packet);
++    }
++    break;
++
+   case MSP_ELRS_BIND:
+     DBG("MSP_ELRS_BIND = ");
+     for (int i = 0; i < 6; i++)
+@@ -307,6 +332,31 @@ void sendMSPViaWiFiUDP(mspPacket_t *packet)
+   SendTxBackpackTelemetryViaUDP(dataOutput, packetSize);
+ }
+ 
++void SendRTCViaEspnow()
++{
++  time_t now = time(NULL);
++  if (now < 1704067200) // 1 Jan 2024 - the local clock has not been set
++  {
++    return;
++  }
++
++  tm timeData;
++  localtime_r(&now, &timeData);
++
++  mspPacket_t packet;
++  packet.reset();
++  packet.makeCommand();
++  packet.function = MSP_ELRS_BACKPACK_SET_RTC;
++  packet.addByte(timeData.tm_year);
++  packet.addByte(timeData.tm_mon);
++  packet.addByte(timeData.tm_mday);
++  packet.addByte(timeData.tm_hour);
++  packet.addByte(timeData.tm_min);
++  packet.addByte(timeData.tm_sec);
++
++  sendMSPViaEspnow(&packet);
++}
++
+ void SendCachedMSP()
+ {
+   if (!cacheFull)
+@@ -488,4 +538,11 @@ void loop()
+     SendCachedMSP();
+     sendCached = false;
+   }
++
++  // Send the time to the VRX backpack when it requests it at boot
++  if (connectionState == running && sendRTC)
++  {
++    sendRTC = false;
++    SendRTCViaEspnow();
++  }
+ }
+diff --git a/src/Vrx_main.cpp b/src/Vrx_main.cpp
+index e992127..c2843e7 100644
+--- a/src/Vrx_main.cpp
++++ b/src/Vrx_main.cpp
+@@ -19,6 +19,9 @@
+ #include "config.h"
+ #include "crsf_protocol.h"
+ 
++#include "time.h"
++#include <sys/time.h>
++
+ #include "device.h"
+ #include "devWIFI.h"
+ #include "devButton.h"
+@@ -245,6 +248,30 @@ void ProcessMSPPacket(mspPacket_t *packet)
+     DBGLN("Processing MSP_ELRS_SET_OSD...");
+     vrxModule.SetOSD(packet);
+     break;
++  case MSP_ELRS_BACKPACK_SET_RTC:
++    DBGLN("Processing MSP_ELRS_BACKPACK_SET_RTC...");
++    if (packet->payloadSize >= 6)
++    {
++      // Set our local clock from the payload, then flag the time
++      // to be sent on to the goggles from the main loop
++      tm timeData = {};
++      timeData.tm_year = packet->readByte();
++      timeData.tm_mon = packet->readByte();
++      timeData.tm_mday = packet->readByte();
++      timeData.tm_hour = packet->readByte();
++      timeData.tm_min = packet->readByte();
++      timeData.tm_sec = packet->readByte();
++      timeval tv = {mktime(&timeData), 0};
++      settimeofday(&tv, NULL);
++      sendRTCChangesToVrx = true;
++    }
++    break;
++  case MSP_ELRS_BACKPACK_SET_DVR_NAME:
++    DBGLN("Processing MSP_ELRS_BACKPACK_SET_DVR_NAME...");
++    // Race label for the goggles to name the next DVR recording with;
++    // forwarded verbatim over the goggle serial link
++    vrxModule.ForwardPacket(packet);
++    break;
+   case MSP_ELRS_BACKPACK_SET_HEAD_TRACKING:
+     DBGLN("Processing MSP_ELRS_BACKPACK_SET_HEAD_TRACKING...");
+     headTrackingEnabled = packet->readByte();
+@@ -524,6 +551,11 @@ void loop()
+     sendHeadTrackingChangesToVrx = false;
+     vrxModule.SendHeadTrackingEnableCmd(headTrackingEnabled);
+   }
++  if (sendRTCChangesToVrx)
++  {
++    sendRTCChangesToVrx = false;
++    vrxModule.SetRTC();
++  }
+ 
+ #if !defined(NO_AUTOBIND)
+   // Power cycle must be done within 30s.  Long timeout to allow goggles to boot and shutdown correctly e.g. Orqa.
+@@ -536,11 +568,6 @@ void loop()
+ 
+   if (connectionState == wifiUpdate)
+   {
+-    if (sendRTCChangesToVrx)
+-    {
+-      sendRTCChangesToVrx = false;
+-      vrxModule.SetRTC();
+-    }
+     return;
+   }
+ 
+diff --git a/src/module_base.cpp b/src/module_base.cpp
+index 989eb4e..d2c49d2 100644
+--- a/src/module_base.cpp
++++ b/src/module_base.cpp
+@@ -39,6 +39,11 @@ ModuleBase::SetOSD(mspPacket_t *packet)
+ {
+ }
+ 
++void
++ModuleBase::ForwardPacket(mspPacket_t *packet)
++{
++}
++
+ void
+ ModuleBase::SendHeadTrackingEnableCmd(bool enable)
+ {
+@@ -159,12 +164,34 @@ MSPModuleBase::Loop(uint32_t now)
+                 ptrChannelData[2] = packet->payload[4] + (packet->payload[5] << 8);
+                 sendMSPViaEspnow(packet);
+             }
++            else if (packet->function == MSP_ELRS_BACKPACK_SET_CHANNEL_INDEX &&
++                     packet->type == MSP_PACKET_COMMAND &&
++                     packet->payloadSize >= 1 && packet->payload[0] < 48)
++            {
++                // VRx-initiated channel change (e.g. HDZero goggles "Send VTX"):
++                // rebroadcast over ESP-NOW as MSP_SET_VTX_CONFIG, the opcode
++                // peers act on over the air; 0x0301 is only a UART opcode and
++                // is dropped as unknown by ESP-NOW receivers.
++                mspPacket_t out;
++                out.reset();
++                out.makeCommand();
++                out.function = MSP_SET_VTX_CONFIG;
++                out.addByte(packet->payload[0]);
++                sendMSPViaEspnow(&out);
++            }
+             msp.markPacketReceived();
+         }
+     }
+ }
+ 
+ 
++// Pass a packet through to the connected device (e.g. the goggles) verbatim
++void
++MSPModuleBase::ForwardPacket(mspPacket_t *packet)
++{
++    msp.sendPacket(packet, m_port);
++}
++
+ void
+ MSPModuleBase::sendResponse(uint16_t function, const uint8_t *response, uint32_t responseSize)
+ {
+diff --git a/src/module_base.h b/src/module_base.h
+index cace5ab..44fe18e 100644
+--- a/src/module_base.h
++++ b/src/module_base.h
+@@ -11,6 +11,7 @@ public:
+     void SendIndexCmd(uint8_t index);
+     void SetRecordingState(uint8_t recordingState, uint16_t delay);
+     void SetOSD(mspPacket_t *packet);
++    void ForwardPacket(mspPacket_t *packet);
+     void SendHeadTrackingEnableCmd(bool enable);
+     void SetRTC();
+     void SendLinkTelemetry(uint8_t *rawCrsfPacket);
+@@ -24,6 +25,7 @@ class MSPModuleBase : public ModuleBase
+ public:
+     MSPModuleBase(Stream *port) : m_port(port) {};
+     void Loop(uint32_t);
++    void ForwardPacket(mspPacket_t *packet);
+ 
+     void sendResponse(uint16_t function, const uint8_t *response, uint32_t responseSize);
+ 
