@@ -16,6 +16,18 @@ GPL-3.0, so its complete corresponding source is published here.
 
 The goggles show the bundled version as `1.5.9+hdz-telemetry+bob9-raceday`.
 
+| Firmware release | Backpack source |
+|------------------|-----------------|
+| v1, v1.1 | tag 1.5.9 + `0001` only (version `1.5.9+hdz-telemetry`) |
+| v1.2, v1.3 and later | tag 1.5.9 + `0001` + `0002` |
+
+Earlier race-day test builds did not bundle the Backpack.
+
+`build_backpack.sh` is the script the firmware build uses (it expects the
+patches in `scripts/backpack/` of the firmware tree; the steps below do the
+same by hand). From v1.4 each release also attaches a
+`expresslrs-backpack-*-hdzero-source.tar.gz` with the exact source it bundles.
+
 ## Build it
 
 ```sh
