@@ -27,8 +27,8 @@
 - **Faster boot**, and a clock that sets itself over Wi-Fi.
 
 <p align="center">
-  <a href="https://youtu.be/jsHh3IcZ91o"><img src="docs/showcase/thumbnail.jpg" alt="Feature tour video on YouTube (4:24)" width="640"></a><br>
-  <sub><a href="https://youtu.be/jsHh3IcZ91o">▶ Watch the feature tour on YouTube (4:24)</a></sub>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#feature-tour"><img src="docs/showcase/thumbnail.jpg" alt="Feature tour video (1:49)" width="640"></a><br>
+  <sub><a href="https://bolagnaise.github.io/hdzero-goggle/#feature-tour">▶ Watch the feature tour (1:49)</a></sub>
 </p>
 
 ## Install

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HDZero Goggles custom firmware: setup videos</title>
+<title>HDZero Goggles custom firmware: feature tour and setup videos</title>
 <meta name="description" content="Short setup videos for every feature of the custom firmware for HDZero Goggles.">
 <style>
 :root{color-scheme:dark;--bg:#101114;--pan:#181a1f;--line:#30333b;--text:#f0f1f3;--dim:#a3a8b2;--accent:#ff8c1a}
@@ -20,6 +20,7 @@ nav.links a{display:inline-block;margin:0 18px 8px 0;padding:6px 0}
 .grid a:hover img,.grid a:focus-visible img{border-color:var(--accent)}
 a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:10px}
 section{border-top:1px solid var(--line);padding:40px 0;scroll-margin-top:8px}
+.tour{padding:32px 0 36px}.tour .vid{max-width:960px}.tour p{color:var(--dim);margin:14px 0 0}
 h2{font-size:28px;line-height:1.2;margin:0 0 18px}
 .row{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:32px;align-items:start}
 @media (max-width:900px){.row{grid-template-columns:minmax(0,1fr);gap:18px}header{padding-top:36px}}
@@ -36,12 +37,18 @@ footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px;padding:
 <body>
 <div class="wrap">
 <header>
-<h1>Setup videos</h1>
-<p>A short video for each feature of the custom firmware for HDZero Goggles. They show Goggles 2 on release v1.7, or v1.6 where the menus haven&rsquo;t changed. A few menus differ on the original Goggles and the BoxPro.</p>
+<h1>Custom firmware videos</h1>
+<p>A feature tour, then a short setup video for each feature of the custom firmware for HDZero Goggles. The setup videos show Goggles 2 on release v1.7, or v1.6 where the menus haven&rsquo;t changed. A few menus differ on the original Goggles and the BoxPro.</p>
 <p><b>Wi-Fi:</b> Goggles 2 and the BoxPro+ have it built in. The original Goggles need the Expansion Module V2. The standard BoxPro doesn&rsquo;t have it.</p>
 <nav class="links"><a href="https://github.com/bolagnaise/hdzero-goggle/releases/latest">Download the firmware</a><a href="https://hdzero-theme-editor.bolagnaise.workers.dev/">Theme editor</a><a href="https://github.com/bolagnaise/hdzero-goggle">GitHub</a></nav>
 </header>
 <main>
+<section id="feature-tour" class="tour">
+<h2>Feature tour</h2>
+<div class="vid"><video controls playsinline preload="none" poster="videos/feature-tour.jpg" width="1920" height="1080" aria-label="Feature tour"><source src="videos/feature-tour.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/feature-tour.vtt"></video></div>
+<p>What the firmware does, in under two minutes. Features that haven&rsquo;t been tested on real goggles are marked in the video.</p>
+</section>
+<h2 id="setup-videos">Setup videos</h2>
 <div class="grid">
 <a href="#install-and-update"><img src="videos/install-and-update.jpg" alt="Install and update" width="960" height="540" loading="lazy"></a>
 <a href="#dial-and-buttons"><img src="videos/dial-and-buttons.jpg" alt="Dial and buttons" width="960" height="540" loading="lazy"></a>
