@@ -1,0 +1,30 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+Copyright (c) 2026 bolagnaise. Patch to ExpressLRS Backpack (GPL-3.0).
+
+Report our own version instead of the stock release's, so the goggles'
+Firmware page and the backpack's web page show which build is installed.
+Bump HDZERO_CUSTOM_VERSION whenever a patch here or the pinned tag changes;
+scripts/build_backpack.sh reads it from the patched source.
+Applied by scripts/build_backpack.sh after 0002.
+
+diff --git a/python/elrs_helpers.py b/python/elrs_helpers.py
+index eca6e01..8d986ad 100644
+--- a/python/elrs_helpers.py
++++ b/python/elrs_helpers.py
+@@ -2,6 +2,10 @@ import os
+ import re
+ import subprocess
+ 
++# The version this build reports, so it can be told apart from the stock
++# release it is based on. Bump the number whenever the patches change.
++HDZERO_CUSTOM_VERSION = "1.5.9-custom.1"
++
+ 
+ def git_cmd(*args):
+     return subprocess.check_output(["git"] + list(args)).decode("utf-8").rstrip('\r\n')
+@@ -34,4 +38,4 @@ def get_git_version():
+                 _f.close()
+             sha = data.split()[1].strip()
+ 
+-    return dict(version=ver, sha=sha[:6])
++    return dict(version=HDZERO_CUSTOM_VERSION, sha=sha[:6])

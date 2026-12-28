@@ -13,20 +13,25 @@ GPL-3.0, so its complete corresponding source is published here.
   - `0002-bob9-race-day-channel-broadcast-rtc-dvr-name.patch`: bob9's race-day
     changes (goggle channel broadcast, DVR names, RTC relay) from
     <https://github.com/bob9/Backpack> (GPL-3.0). Credit: bob9.
+  - `0003-custom-version-name.patch`: reports our own version name instead of
+    the stock release's.
 
-The goggles show the bundled version as `1.5.9+hdz-telemetry+bob9-raceday`.
+The backpack reports itself as `1.5.9-custom.1`. Before v1.7 it reported the
+stock `1.5.9`.
 
 | Firmware release | Backpack source |
 |------------------|-----------------|
-| v1, v1.1 | tag 1.5.9 + `0001` only (version `1.5.9+hdz-telemetry`) |
-| v1.2, v1.3 and later | tag 1.5.9 + `0001` + `0002` |
+| v1, v1.1 | tag 1.5.9 + `0001` only |
+| v1.2 to v1.6 | tag 1.5.9 + `0001` + `0002` |
+| v1.7 and later | tag 1.5.9 + `0001` + `0002` + `0003` |
 
 Earlier race-day test builds did not bundle the Backpack.
 
 `build_backpack.sh` is the script the firmware build uses (it expects the
 patches in `scripts/backpack/` of the firmware tree; the steps below do the
-same by hand). From v1.4 each release also attaches a
-`expresslrs-backpack-*-hdzero-source.tar.gz` with the exact source it bundles.
+same by hand). From v1.5 each release also attaches the exact source it
+bundles: `source-only-expresslrs-backpack-*.tar.gz`, or
+`expresslrs-backpack-*-hdzero-source.tar.gz` in v1.5.
 
 ## Build it
 
@@ -35,6 +40,7 @@ git clone --depth 1 --branch 1.5.9 https://github.com/ExpressLRS/Backpack.git
 cd Backpack
 git apply ../0001-hdzero-forward-crsf-telemetry.patch
 git apply ../0002-bob9-race-day-channel-broadcast-rtc-dvr-name.patch
+git apply ../0003-custom-version-name.patch
 cd "$(dirname "$(find . -maxdepth 2 -name platformio.ini | head -1)")"
 pio run -e HDZero_Goggle_ESP32_Backpack_via_UART
 ```

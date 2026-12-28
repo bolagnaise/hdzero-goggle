@@ -30,14 +30,25 @@ for patch in "$ROOT_DIR"/scripts/backpack/*.patch; do
     git -C "$WORK_DIR/Backpack" apply "$patch"
 done
 
+# The version the patched build reports (0003). The Firmware page compares it
+# with what the ESP32 answers, so both must come from the same place.
+VERSION="$(sed -n 's/^HDZERO_CUSTOM_VERSION = "\(.*\)"$/\1/p' "$PROJECT_DIR/python/elrs_helpers.py")"
+case "$VERSION" in
+    "$BACKPACK_TAG"-*) ;;
+    *) echo "Backpack version '$VERSION' doesn't match tag $BACKPACK_TAG: update scripts/backpack/0003-*.patch" >&2; exit 1 ;;
+esac
+[ "${#VERSION}" -le 31 ] || { echo "Backpack version '$VERSION' is too long for the goggles (31 max)" >&2; exit 1; }
+
 (cd "$PROJECT_DIR" && pio run -e "$BACKPACK_ENV")
 
 BUILD_DIR="$PROJECT_DIR/.pio/build/$BACKPACK_ENV"
 BOOT_APP0="$(find "$HOME/.platformio/packages" -path '*framework-arduinoespressif32*' -name boot_app0.bin | head -1)"
 
+grep -aqF "$VERSION" "$BUILD_DIR/firmware.bin" || { echo "firmware.bin doesn't report $VERSION" >&2; exit 1; }
+
 rm -rf "$OUT_DIR"
 mkdir -p "$OUT_DIR"
 cp "$BUILD_DIR/firmware.bin" "$BUILD_DIR/bootloader.bin" "$BUILD_DIR/partitions.bin" "$OUT_DIR/"
 cp "$BOOT_APP0" "$OUT_DIR/boot_app0.bin"
-echo "$BACKPACK_TAG+hdz-telemetry+bob9-raceday" > "$OUT_DIR/version"
+echo "$VERSION" > "$OUT_DIR/version"
 ls -l "$OUT_DIR"

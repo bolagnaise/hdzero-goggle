@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/bolagnaise/hdzero-goggle/releases/latest"><img src="https://img.shields.io/github/v/release/bolagnaise/hdzero-goggle?style=for-the-badge&label=Download&color=2ea043" alt="Download the latest release"></a>
-  <img src="https://img.shields.io/badge/firmware-9.7.1-222?style=for-the-badge" alt="Firmware version 9.7.1">
+  <img src="https://img.shields.io/badge/firmware-9.7.2-222?style=for-the-badge" alt="Firmware version 9.7.2">
 </p>
 
 <p align="center">
@@ -138,6 +138,10 @@ The firmware includes ExpressLRS Backpack 1.5.9 with two additions:
   Turn on *Telemetry* under *Backpack* in your radio's ELRS script.
 - **[bob9](https://github.com/bob9)'s race-day changes.** *Send VTX* changes the
   channel on your drone as well as the goggles, and race timers can name your clips.
+
+Since v1.7 it calls itself **1.5.9-custom.1**, so you can tell it from the stock
+1.5.9. The Firmware page shows which one is installed and whether the bundled one
+is ready to install.
 
 The source and patches are in [`backpack/`](backpack).
 
