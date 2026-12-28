@@ -67,12 +67,12 @@ A short video for each feature. Click one to play it on the
   <a href="https://bolagnaise.github.io/hdzero-goggle/#recording"><img src="docs/videos/recording.jpg" alt="Recording your flights (1:28)" width="32%"></a>
   <a href="https://bolagnaise.github.io/hdzero-goggle/#osd-and-telemetry-files"><img src="docs/videos/osd-and-telemetry-files.jpg" alt="OSD and telemetry files (1:18)" width="32%"></a>
   <a href="https://bolagnaise.github.io/hdzero-goggle/#playback-and-sd-card"><img src="docs/videos/playback-and-sd-card.jpg" alt="Playback and SD card (1:11)" width="32%"></a>
-  <a href="https://bolagnaise.github.io/hdzero-goggle/#wifi"><img src="docs/videos/wifi.jpg" alt="Set up Wi-Fi (1:26)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#wifi"><img src="docs/videos/wifi.jpg" alt="Set up Wi-Fi (1:21)" width="32%"></a>
   <a href="https://bolagnaise.github.io/hdzero-goggle/#phone-app"><img src="docs/videos/phone-app.jpg" alt="Phone app and live view (1:24)" width="32%"></a>
   <a href="https://bolagnaise.github.io/hdzero-goggle/#osd"><img src="docs/videos/osd.jpg" alt="Set up the OSD (1:16)" width="32%"></a>
   <a href="https://bolagnaise.github.io/hdzero-goggle/#osd-fonts-and-layout"><img src="docs/videos/osd-fonts-and-layout.jpg" alt="OSD fonts and layout (1:10)" width="32%"></a>
   <a href="https://bolagnaise.github.io/hdzero-goggle/#themes-and-logos"><img src="docs/videos/themes-and-logos.jpg" alt="Themes and logos (1:05)" width="32%"></a>
-  <a href="https://bolagnaise.github.io/hdzero-goggle/#elrs-backpack"><img src="docs/videos/elrs-backpack.jpg" alt="ELRS Backpack (1:11)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#elrs-backpack"><img src="docs/videos/elrs-backpack.jpg" alt="ELRS Backpack (1:15)" width="32%"></a>
   <a href="https://bolagnaise.github.io/hdzero-goggle/#clock"><img src="docs/videos/clock.jpg" alt="Set the clock (0:55)" width="32%"></a>
   <a href="https://bolagnaise.github.io/hdzero-goggle/#picture-and-hdmi"><img src="docs/videos/picture-and-hdmi.jpg" alt="Picture and HDMI In (1:15)" width="32%"></a>
   <a href="https://bolagnaise.github.io/hdzero-goggle/#audio"><img src="docs/videos/audio.jpg" alt="Set up audio (0:51)" width="32%"></a>
