@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://github.com/bolagnaise/hdzero-goggle/releases/latest"><img src="https://img.shields.io/github/v/release/bolagnaise/hdzero-goggle?style=for-the-badge&label=Download&color=2ea043" alt="Download the latest release"></a>
-  <img src="https://img.shields.io/badge/firmware-9.6.0-222?style=for-the-badge" alt="Firmware version 9.6.0">
+  <img src="https://img.shields.io/badge/firmware-9.7.1-222?style=for-the-badge" alt="Firmware version 9.7.1">
   <img src="https://img.shields.io/badge/HDZero-Goggles%202%20%C2%B7%20Goggles%20%C2%B7%20BoxPro-444?style=for-the-badge" alt="Goggles 2, Goggles, BoxPro">
 </p>
 
@@ -19,6 +19,7 @@
   <a href="#screenshots"><b>Screenshots</b></a> ·
   <a href="#features"><b>Features</b></a> ·
   <a href="#install"><b>Install</b></a> ·
+  <a href="#setup-videos"><b>Setup videos</b></a> ·
   <a href="#back-to-stock"><b>Back to stock</b></a> ·
   <a href="#licence-and-notices"><b>Licence</b></a>
 </p>
@@ -46,6 +47,33 @@ copy it to an SD card and [flash it](#install).
 | 🎥 **Recording that records**<br>Auto-record that recovers, power-cut-proof MP4, rolling recording | 🛩️ **Record Mode *Arm***<br>Clips start when the quad arms and stop when it disarms | 🧾 **OSD + telemetry files**<br>`.osd` for OSD overlay tools, `.srt` subtitles with link, battery and GPS |
 | 📱 **DVR on your phone**<br>Browse, play, star, download and delete clips over Wi-Fi, PIN-protected | 📶 **Wi-Fi that works**<br>Hotspot / Join Wi-Fi, a network picker with 10 saved networks, a faster hotspot | ⚡ **Faster boot**<br>Background chip bring-up, no fixed sleeps, `boot:` timestamps |
 | 🕒 **A clock that's right**<br>NTP sync over Wi-Fi, time zones, drift correction | 🎨 **Themes and logos**<br>Built-in themes, or design your own in the [web theme editor](https://hdzero-theme-editor.bolagnaise.workers.dev/) and send it to the goggles | 📡 **ELRS Backpack bundled**<br>1.5.9, plus telemetry and bob9's race-day patches |
+
+<!-- setup-videos -->
+## Setup videos
+
+A short video for each feature. Click one to play it on the
+**[setup videos page](https://bolagnaise.github.io/hdzero-goggle/)**, or read the
+[written steps](docs/setup-guides.md).
+
+<p align="center">
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#install-and-update"><img src="docs/videos/install-and-update.jpg" alt="Install and update (1:24)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#dial-and-buttons"><img src="docs/videos/dial-and-buttons.jpg" alt="Dial and buttons (1:00)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#channels-and-sources"><img src="docs/videos/channels-and-sources.jpg" alt="Channels and video sources (1:03)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#recording"><img src="docs/videos/recording.jpg" alt="Recording your flights (1:28)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#osd-and-telemetry-files"><img src="docs/videos/osd-and-telemetry-files.jpg" alt="OSD and telemetry files (1:18)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#playback-and-sd-card"><img src="docs/videos/playback-and-sd-card.jpg" alt="Playback and SD card (1:11)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#wifi"><img src="docs/videos/wifi.jpg" alt="Set up Wi-Fi (1:18)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#phone-app"><img src="docs/videos/phone-app.jpg" alt="Phone app and live view (1:17)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#osd"><img src="docs/videos/osd.jpg" alt="Set up the OSD (1:16)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#osd-fonts-and-layout"><img src="docs/videos/osd-fonts-and-layout.jpg" alt="OSD fonts and layout (1:10)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#themes-and-logos"><img src="docs/videos/themes-and-logos.jpg" alt="Themes and logos (1:05)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#elrs-backpack"><img src="docs/videos/elrs-backpack.jpg" alt="ELRS Backpack (1:11)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#clock"><img src="docs/videos/clock.jpg" alt="Set the clock (0:50)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#picture-and-hdmi"><img src="docs/videos/picture-and-hdmi.jpg" alt="Picture and HDMI In (1:15)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#audio"><img src="docs/videos/audio.jpg" alt="Set up audio (0:51)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#power-fans-and-sleep"><img src="docs/videos/power-fans-and-sleep.jpg" alt="Power, fans and sleep (1:00)" width="32%"></a>
+</p>
+<!-- /setup-videos -->
 
 ## Screenshots
 
@@ -285,11 +313,11 @@ and pick the file for your goggles.
 
 #### Which file?
 
-| Your goggles | File (v1.3 shown) |
+| Your goggles | File (v1.6 shown) |
 |:--|:--|
-| Goggles 2 | `HDZERO_GOGGLE2-v1.3-….bin` |
-| Original Goggles | `HDZERO_GOGGLE-v1.3-….bin` |
-| BoxPro | `HDZERO_BOXPRO-v1.3-….bin` |
+| Goggles 2 | `HDZERO_GOGGLE2-v1.6-….bin` |
+| Original Goggles | `HDZERO_GOGGLE-v1.6-….bin` |
+| BoxPro | `HDZERO_BOXPRO-v1.6-….bin` |
 
 Coming from another custom build? Go [back to stock](#back-to-stock) first.
 
@@ -303,6 +331,9 @@ Coming from another custom build? Go [back to stock](#back-to-stock) first.
 
 ### 3. Set it up
 
+The [setup videos](#setup-videos) go through every feature step by step. The short
+version:
+
 - **Record Option:** Record Mode, Record OSD (Video / File / Both / Off),
   Rolling Recording, Auto DVR Stop Delay.
 - **OSD:** On HDMI In, Layout, Orbit, element positions.
@@ -313,12 +344,8 @@ Coming from another custom build? Go [back to stock](#back-to-stock) first.
 ## Back to stock
 
 To undo this firmware, or before flashing it over another custom build, put
-your goggles back on stock HDZero. Either way works.
-
-**From the menu:** Firmware Update → Browse Releases → pick the stock HDZero
-entry → *Restore vendor firmware*, and confirm the downgrade.
-
-**SD recovery** (works even when the menu doesn't):
+your goggles back on stock HDZero with an SD card. It works even when the menu
+doesn't.
 
 1. Download the official Goggle 2 package from
    [hd-zero.com/document](https://www.hd-zero.com/document) and unzip it.

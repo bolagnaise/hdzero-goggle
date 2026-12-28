@@ -1,0 +1,65 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:04.467
+Here's how to change the menu colours, and put your own logo in the corner.
+
+2
+00:00:05.367 --> 00:00:08.034
+Open the menu, scroll to Theme, and click.
+
+3
+00:00:10.847 --> 00:00:15.902
+Logo can be HDZero, FPV Rebels, or a picture from your SD card.
+
+4
+00:00:15.902 --> 00:00:17.908
+It changes straight away.
+
+5
+00:00:18.808 --> 00:00:23.963
+For your own, save it as logo.png at the top level of the card.
+
+6
+00:00:23.963 --> 00:00:26.254
+Keep it under 512 kilobytes.
+
+7
+00:00:27.154 --> 00:00:30.816
+To make your own colours, open the theme editor in a browser.
+
+8
+00:00:30.816 --> 00:00:33.997
+Start from a preset, and change the colours you like.
+
+9
+00:00:33.997 --> 00:00:36.519
+The preview shows how the menus will look.
+
+10
+00:00:37.419 --> 00:00:40.731
+Download theme.ini, and the logo if you made one.
+
+11
+00:00:40.731 --> 00:00:47.085
+Copy them to the top level of the card, then open the Theme page once, so the goggles load it.
+
+12
+00:00:47.085 --> 00:00:49.451
+They choose Custom colours for you.
+
+13
+00:00:50.351 --> 00:00:57.071
+You can also press Send to goggles in the editor while you're on the goggles' Wi-Fi, enter the PIN, and tap Install.
+
+14
+00:00:57.971 --> 00:00:58.583
+Last step.
+
+15
+00:00:58.583 --> 00:01:02.559
+Restart the goggles, because colours only change after a restart.
+
+16
+00:01:02.559 --> 00:01:03.966
+And there's your theme.

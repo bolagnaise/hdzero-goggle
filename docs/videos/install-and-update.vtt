@@ -1,0 +1,81 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:04.755
+Here's how to put this firmware on your goggles, and how to update it later.
+
+2
+00:00:04.755 --> 00:00:06.088
+Both work the same way.
+
+3
+00:00:06.988 --> 00:00:12.848
+On a computer, open the latest release on GitHub, and download the file for your goggles.
+
+4
+00:00:12.848 --> 00:00:17.655
+Goggles 2, the original Goggles, and the BoxPro each have their own file.
+
+5
+00:00:18.555 --> 00:00:24.109
+Copy the file to the top level of a FAT32 SD card, not inside a folder.
+
+6
+00:00:24.109 --> 00:00:27.238
+Keep only one firmware file on the card.
+
+7
+00:00:28.138 --> 00:00:29.841
+Put the card in the goggles.
+
+8
+00:00:29.841 --> 00:00:33.919
+Hold the dial to open the menu, scroll down to Firmware, and click.
+
+9
+00:00:42.468 --> 00:00:44.644
+Scroll to Update Goggle, and click.
+
+10
+00:00:46.528 --> 00:00:50.053
+The goggles find the file on your card and show its name.
+
+11
+00:00:50.053 --> 00:00:53.269
+Scroll down to Update Goggle in this box, and click.
+
+12
+00:00:54.169 --> 00:00:55.649
+Click once more to start.
+
+13
+00:00:55.649 --> 00:00:57.366
+Flashing takes a few minutes.
+
+14
+00:00:57.366 --> 00:01:01.273
+Do not turn the goggles off until they say the update is complete.
+
+15
+00:01:02.173 --> 00:01:04.841
+Now unplug the goggles and plug them back in.
+
+16
+00:01:04.841 --> 00:01:06.205
+Your settings are kept.
+
+17
+00:01:07.105 --> 00:01:09.545
+To check it worked, open Firmware again.
+
+18
+00:01:09.545 --> 00:01:11.436
+The version is on the top line.
+
+19
+00:01:12.336 --> 00:01:19.978
+For telemetry files, Arm recording, and changing your drone's channel, also click Update ESP32.
+
+20
+00:01:19.978 --> 00:01:22.874
+The ELRS Backpack video covers that.

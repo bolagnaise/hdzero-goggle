@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HDZero Goggles custom firmware: setup videos</title>
+<meta name="description" content="Short setup videos for every feature of the custom firmware for HDZero Goggles.">
+<style>
+:root{color-scheme:dark;--bg:#101114;--pan:#181a1f;--line:#30333b;--text:#f0f1f3;--dim:#a3a8b2;--accent:#ff8c1a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 28px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+header p{color:var(--dim);max-width:62ch;margin:0 0 20px}
+a{color:var(--accent)}
+nav.links a{display:inline-block;margin:0 18px 8px 0;padding:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px;padding-bottom:28px}
+.grid img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.grid a:hover img,.grid a:focus-visible img{border-color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:10px}
+section{border-top:1px solid var(--line);padding:40px 0;scroll-margin-top:8px}
+h2{font-size:28px;line-height:1.2;margin:0 0 18px}
+.row{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:32px;align-items:start}
+@media (max-width:900px){.row{grid-template-columns:minmax(0,1fr);gap:18px}header{padding-top:36px}}
+video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;background:#000}
+.note{background:#3a3012;color:#ffd666;border-radius:8px;padding:8px 14px;margin:14px 0 0;font-size:15px}
+.need{color:var(--dim);margin:14px 0 0;font-size:15px}
+ol{margin:0;padding-left:26px;font-size:15.5px;color:#cdd0d6}
+li{margin-bottom:9px}li::marker{color:var(--accent);font-weight:600}
+b{color:var(--text)}
+code{background:#262931;border-radius:5px;padding:1px 6px;font-size:.92em;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px;padding:28px 0 48px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Setup videos</h1>
+<p>A short video for each feature of the custom firmware for HDZero Goggles. They show release v1.6 on Goggles 2. A few menus differ on the original Goggles and the BoxPro.</p>
+<nav class="links"><a href="https://github.com/bolagnaise/hdzero-goggle/releases/latest">Download the firmware</a><a href="https://hdzero-theme-editor.bolagnaise.workers.dev/">Theme editor</a><a href="https://github.com/bolagnaise/hdzero-goggle">GitHub</a></nav>
+</header>
+<main>
+<div class="grid">
+<a href="#install-and-update"><img src="videos/install-and-update.jpg" alt="Install and update" width="960" height="540" loading="lazy"></a>
+<a href="#dial-and-buttons"><img src="videos/dial-and-buttons.jpg" alt="Dial and buttons" width="960" height="540" loading="lazy"></a>
+<a href="#channels-and-sources"><img src="videos/channels-and-sources.jpg" alt="Channels and video sources" width="960" height="540" loading="lazy"></a>
+<a href="#recording"><img src="videos/recording.jpg" alt="Recording your flights" width="960" height="540" loading="lazy"></a>
+<a href="#osd-and-telemetry-files"><img src="videos/osd-and-telemetry-files.jpg" alt="OSD and telemetry files" width="960" height="540" loading="lazy"></a>
+<a href="#playback-and-sd-card"><img src="videos/playback-and-sd-card.jpg" alt="Playback and SD card" width="960" height="540" loading="lazy"></a>
+<a href="#wifi"><img src="videos/wifi.jpg" alt="Set up Wi-Fi" width="960" height="540" loading="lazy"></a>
+<a href="#phone-app"><img src="videos/phone-app.jpg" alt="Phone app and live view" width="960" height="540" loading="lazy"></a>
+<a href="#osd"><img src="videos/osd.jpg" alt="Set up the OSD" width="960" height="540" loading="lazy"></a>
+<a href="#osd-fonts-and-layout"><img src="videos/osd-fonts-and-layout.jpg" alt="OSD fonts and layout" width="960" height="540" loading="lazy"></a>
+<a href="#themes-and-logos"><img src="videos/themes-and-logos.jpg" alt="Themes and logos" width="960" height="540" loading="lazy"></a>
+<a href="#elrs-backpack"><img src="videos/elrs-backpack.jpg" alt="ELRS Backpack" width="960" height="540" loading="lazy"></a>
+<a href="#clock"><img src="videos/clock.jpg" alt="Set the clock" width="960" height="540" loading="lazy"></a>
+<a href="#picture-and-hdmi"><img src="videos/picture-and-hdmi.jpg" alt="Picture and HDMI In" width="960" height="540" loading="lazy"></a>
+<a href="#audio"><img src="videos/audio.jpg" alt="Set up audio" width="960" height="540" loading="lazy"></a>
+<a href="#power-fans-and-sleep"><img src="videos/power-fans-and-sleep.jpg" alt="Power, fans and sleep" width="960" height="540" loading="lazy"></a>
+</div>
+<section id="install-and-update">
+<h2>Install and update</h2>
+<div class="row">
+<div class="vid"><video controls playsinline preload="none" poster="videos/install-and-update.jpg" width="1920" height="1080" aria-label="Install and update"><source src="videos/install-and-update.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/install-and-update.vtt"></video>
+<p class='need'><b>You&rsquo;ll need:</b> a FAT32 SD card; a charged battery.</p></div>
+<ol>
+<li><b>Download the right file.</b> On a computer, open the <a href="https://github.com/bolagnaise/hdzero-goggle/releases/latest">latest release</a>, and download the file for your goggles: <code>HDZERO_GOGGLE2</code> for Goggles 2, <code>HDZERO_GOGGLE</code> for the original Goggles, or <code>HDZERO_BOXPRO</code> for the BoxPro.</li>
+<li><b>Copy it to the SD card.</b> Copy the file to the top level of a FAT32 SD card, not inside a folder. Keep only one firmware file on the card.</li>
+<li><b>Open Firmware.</b> Put the card in the goggles. Hold the dial to open the menu, scroll down to Firmware, and click.</li>
+<li><b>Choose Update Goggle.</b> Scroll to Update Goggle, and click.</li>
+<li><b>Check the file.</b> The goggles find the file on your card and show its name. Scroll down to Update Goggle in this box, and click.</li>
+<li><b>Confirm and wait.</b> Click once more to start. Flashing takes a few minutes. Do not turn the goggles off until they say the update is complete.</li>
+<li><b>Restart.</b> Now unplug the goggles and plug them back in. Your settings are kept.</li>
+<li><b>Check the version.</b> To check it worked, open Firmware again. The version is on the top line.</li>
+<li><b>Optional: the backpack.</b> For telemetry files, Arm recording, and changing your drone's channel, also click Update ESP32. See <a href="#elrs-backpack">ELRS Backpack</a>.</li>
+</ol>
+</div>
+</section>
+<section id="dial-and-buttons">
+<h2>Dial and buttons</h2>
+<div class="row">
+<div class="vid"><video controls playsinline preload="none" poster="videos/dial-and-buttons.jpg" width="1920" height="1080" aria-label="Dial and buttons"><source src="videos/dial-and-buttons.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/dial-and-buttons.vtt"></video>
+</div>
+<ol>
+<li><b>Open the menu.</b> While you're watching video, hold the dial for a second to open the menu.</li>
+<li><b>Move and select.</b> Turn the dial to move. Click it to go into a page, or to change a setting.</li>
+<li><b>Go back.</b> Hold the dial to go back.</li>
+<li><b>Shortcuts in video.</b> While you're watching video, turn the dial to choose a channel, and click to switch to it. Click the dial to show or hide the OSD. Press the Func button on the right to start or stop recording. Hold Func to change the fan speed.</li>
+<li><b>Open Input.</b> To change those shortcuts, open the menu, and scroll down to Input, near the bottom.</li>
+<li><b>Choose an action.</b> Pick a control, like Right double, which means pressing Func twice. Click to open its list, scroll to the action you want, and click again.</li>
+<li><b>Good to know.</b> These shortcuts only work while you're watching video. In the menu, the dial and Func keep their normal jobs.</li>
+</ol>
+</div>
+</section>
+<section id="channels-and-sources">
+<h2>Channels and video sources</h2>
+<div class="row">
+<div class="vid"><video controls playsinline preload="none" poster="videos/channels-and-sources.jpg" width="1920" height="1080" aria-label="Channels and video sources"><source src="videos/channels-and-sources.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/channels-and-sources.vtt"></video>
+</div>
+<ol>
+<li><b>Scan for your drone.</b> Power up your drone. Open the menu, and click Scan Now. On Goggles 2 and BoxPro, turn the dial to choose HDZero, Analog, or Auto, which looks for both.</li>
+<li><b>Pick a channel.</b> Click to start the scan. When it's done, scroll to your channel in the results, and click to watch it.</li>
+<li><b>Choose a source.</b> To pick a source yourself, open the Source page. Click HDZero, Analog, HDMI In, or AV In, and the picture opens straight away.</li>
+<li><b>Match your settings.</b> HDZero bandwidth, further down, has to match your video transmitter. If you fly with narrow, set it to Narrow. Not sure? Choose Auto.</li>
+<li><b>Choose what happens at start-up.</b> Now open Startup Scan. On scans every time. Last goes back to the last channel you used. Off opens the menu without scanning.</li>
+<li><b>Boot to Source.</b> Last is the default. If you always fly the same system, you can also set the source here, and turn on Boot to Source.</li>
+</ol>
+</div>
+</section>
+<section id="recording">
+<h2>Recording your flights</h2>
+<div class="row">
+<div class="vid"><video controls playsinline preload="none" poster="videos/recording.jpg" width="1920" height="1080" aria-label="Recording your flights"><source src="videos/recording.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/recording.vtt"></video>
+<p class="note">Screen and Arm: not yet tested on real goggles.</p><p class='need'><b>You&rsquo;ll need:</b> an SD card in the goggles.</p></div>
+<ol>
+<li><b>Open Record Option.</b> Put an SD card in, open the menu, scroll down to Record Option, and click.</li>
+<li><b>Choose a Record Mode.</b> Record Mode has four choices. Auto starts when video appears, and stops when it goes. It's the default, and it suits most people.</li>
+<li><b>Manual.</b> Manual only records when you press the Func button.</li>
+<li><b>Screen.</b> Screen records whatever the goggles show, menus included. Start it with Func while you're watching video.</li>
+<li><b>Arm.</b> Arm starts when your drone arms, and stops when it disarms. It needs the backpack and telemetry set up first. Without them, it works like Auto.</li>
+<li><b>Pick a format and quality.</b> Record Format can be TS or MP4. TS is the default. Record Bitrate sets the quality. Higher looks better, but takes more space.</li>
+<li><b>Keep space on the card.</b> Turn on Rolling Recording, and the oldest clips are deleted when the card gets full. Clips you've starred are kept.</li>
+<li><b>Stop clips splitting.</b> Auto DVR Stop Delay keeps recording through short dropouts, so one flight stays one clip. Click it, turn the dial to choose the seconds, and click again.</li>
+<li><b>Fly.</b> Hold the dial to leave, and go flying. Your clips are saved in <code>DCIM/100HDZRO</code> on the card.</li>
+</ol>
+</div>
+</section>
+<section id="osd-and-telemetry-files">
+<h2>OSD and telemetry files</h2>
+<div class="row">
+<div class="vid"><video controls playsinline preload="none" poster="videos/osd-and-telemetry-files.jpg" width="1920" height="1080" aria-label="OSD and telemetry files"><source src="videos/osd-and-telemetry-files.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/osd-and-telemetry-files.vtt"></video>
+<p class="note">Telemetry files: not yet tested on real goggles.</p><p class='need'><b>You&rsquo;ll need:</b> an SD card; for telemetry: an ELRS radio with a backpack.</p></div>
+<ol>
+<li><b>Open Record Option.</b> Open the menu, and go to Record Option.</li>
+<li><b>Set Record OSD.</b> Scroll to Record OSD. Video burns the OSD into the recording. File keeps the video clean, and saves the OSD separately. Both does both, and Off saves neither.</li>
+<li><b>Find the OSD file.</b> Each clip gets a file with the same name, ending in <code>.osd</code>. Open the clip and that file together in <a href="https://github.com/avsaase/walksnail-osd-tool">Walksnail OSD Tool</a> to draw a sharp OSD over your video.</li>
+<li><b>Flash the backpack.</b> The telemetry file needs radio data, so first go to Firmware, and click Update ESP32. You only do this once.</li>
+<li><b>Bind and turn on telemetry.</b> Turn on the Backpack on the ELRS page, and bind it to your radio. Then on your radio, open the ELRS script, choose Backpack, and set Telemetry to ESPNOW. On older ELRS versions, set it to On.</li>
+<li><b>Fly.</b> Now each clip also gets an <code>.srt</code> subtitle file, with link quality, battery, GPS position, and speed. Most video players show it if it sits next to the clip.</li>
+</ol>
+</div>
+</section>
+<section id="playback-and-sd-card">
+<h2>Playback and SD card</h2>
+<div class="row">
+<div class="vid"><video controls playsinline preload="none" poster="videos/playback-and-sd-card.jpg" width="1920" height="1080" aria-label="Playback and SD card"><source src="videos/playback-and-sd-card.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/playback-and-sd-card.vtt"></video>
+<p class='need'><b>You&rsquo;ll need:</b> an SD card with some clips.</p></div>
+<ol>
+<li><b>Open Playback.</b> Open the menu, scroll to Playback, and click. The newest clips come first.</li>
+<li><b>Watch a clip.</b> Scroll to a clip and click to play it. While it plays, turn the dial to skip. A faster turn skips further. Hold the dial to close it.</li>
+<li><b>Star the good ones.</b> Press Func to star a clip. Starred clips are kept when you delete in bulk, and when Rolling Recording needs space.</li>
+<li><b>Delete one clip.</b> To delete a clip, scroll to it, hold Func, and click the dial to confirm.</li>
+<li><b>Delete several clips.</b> To delete a group, press Func at that prompt instead. That marks the first clip. Then scroll to the last clip, hold Func, and click the dial to confirm.</li>
+<li><b>Open Storage.</b> For the card itself, go back to the menu and open Storage.</li>
+<li><b>Repair or format.</b> Repair SD Card fixes card errors. Format SD Card wipes everything, so copy your clips off first. Both ask you to click again to confirm. Scroll to cancel.</li>
+<li><b>Eject before you pull it.</b> Before you take the card out, choose Eject SD Card, and wait until the goggles say it's safe.</li>
+</ol>
+</div>
+</section>
+<section id="wifi">
+<h2>Set up Wi-Fi</h2>
+<div class="row">
+<div class="vid"><video controls playsinline preload="none" poster="videos/wifi.jpg" width="1920" height="1080" aria-label="Set up Wi-Fi"><source src="videos/wifi.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/wifi.vtt"></video>
+<p class="note">Network picker: not yet tested on real goggles.</p></div>
+<ol>
+<li><b>Open WiFi Module.</b> Open the menu, scroll to WiFi Module, and click.</li>
+<li><b>Turn it on.</b> Scroll to Enable, and click to set it to On.</li>
+<li><b>Option one: Hotspot.</b> In Hotspot mode, the goggles make their own network. It's best at the field. The name is HDZero, and the password is divimath, all lower case. You can change both here.</li>
+<li><b>Option two: Join Wi-Fi.</b> At home, change Mode to Join Wi-Fi, so the goggles use your own network. Then click the network name.</li>
+<li><b>Pick your network.</b> Choose your network from the list, and click. The goggles only use 2.4 gigahertz, so a 5 gigahertz network won't show up.</li>
+<li><b>Go to Password.</b> A keyboard opens straight away. In v1.6, press Func to close it first. If you type here, the password replaces the network name. Then scroll to Password, and click.</li>
+<li><b>Type the password.</b> Turn the dial to each letter, and click to type it. When you're done, press Func. The goggles remember up to ten networks.</li>
+<li><b>Apply.</b> Scroll to Apply Settings, click, and click once more to confirm.</li>
+<li><b>Find the address and PIN.</b> This page now shows the address to open on your phone, and a six digit PIN. You'll need both for the phone app.</li>
+</ol>
+</div>
+</section>
+<section id="phone-app">
+<h2>Phone app and live view</h2>
+<div class="row">
+<div class="vid"><video controls playsinline preload="none" poster="videos/phone-app.jpg" width="1920" height="1080" aria-label="Phone app and live view"><source src="videos/phone-app.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/phone-app.vtt"></video>
+<p class="note">Not yet tested on real goggles.</p><p class='need'><b>You&rsquo;ll need:</b> a phone; an SD card with some clips.</p></div>
+<ol>
+<li><b>Turn on Wi-Fi.</b> On the goggles, open WiFi Module and turn it on. If you haven't done that yet, see <a href="#wifi">Set up Wi-Fi</a>.</li>
+<li><b>Connect your phone.</b> Put your phone on the same network. In Hotspot mode, that's the network called HDZero.</li>
+<li><b>Open the address.</b> In your phone's browser, go to <code>http://hdzero.local/</code>. If that doesn't open, type the number address shown on the goggles' Wi-Fi page.</li>
+<li><b>Enter the PIN.</b> Type the six digit PIN from the same page, and tap Unlock. Your phone stays signed in.</li>
+<li><b>Watch and save clips.</b> Tap a clip to play it. From here you can download the original, star it, or delete it.</li>
+<li><b>Watch live.</b> The Live tab shows what the goggles are showing, on up to two phones. On an iPhone, you need iOS 17.1 or later.</li>
+<li><b>Change recording settings.</b> The Settings tab has your recording options, so you don't need the dial.</li>
+<li><b>Change the look.</b> The Theme tab changes your theme, logo, and OSD.</li>
+</ol>
+</div>
+</section>
+<section id="osd">
+<h2>Set up the OSD</h2>
+<div class="row">
+<div class="vid"><video controls playsinline preload="none" poster="videos/osd.jpg" width="1920" height="1080" aria-label="Set up the OSD"><source src="videos/osd.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/osd.vtt"></video>
+</div>
+<ol>
+<li><b>Open OSD.</b> Open the menu, scroll to OSD, and click.</li>
+<li><b>Show or hide it.</b> Show OSD turns it on or off. At Startup decides what you see when the goggles turn on.</li>
+<li><b>Match your camera shape.</b> Set Layout to match your camera's picture, 4x3 or 16x9.</li>
+<li><b>Stop screen burn-in.</b> Orbit moves the OSD slightly, so it doesn't burn into the screens. Leave it on Max unless the movement bothers you.</li>
+<li><b>Move the goggle's own icons.</b> To move the battery, clock, and other goggle icons, click Adjust OSD Elements.</li>
+<li><b>Choose an element.</b> Click Element, pick one from the list, and click again.</li>
+<li><b>Place it.</b> Show turns that icon on or off. Position X moves it sideways, and position Y moves it up and down. Click one, turn the dial, and click again.</li>
+<li><b>Save.</b> When you're happy, scroll to Save changes, and click. Click again to confirm.</li>
+<li><b>What about flight controller text?</b> This only moves the goggle's icons. Your voltage and flight timer come from your flight controller. To move those, see <a href="#osd-fonts-and-layout">OSD fonts and layout</a>.</li>
+</ol>
+</div>
+</section>
+<section id="osd-fonts-and-layout">
+<h2>OSD fonts and layout</h2>
+<div class="row">
+<div class="vid"><video controls playsinline preload="none" poster="videos/osd-fonts-and-layout.jpg" width="1920" height="1080" aria-label="OSD fonts and layout"><source src="videos/osd-fonts-and-layout.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/osd-fonts-and-layout.vtt"></video>
+<p class="note">Phone app: not yet tested on real goggles.</p><p class='need'><b>You&rsquo;ll need:</b> an SD card; for moving things: Wi-Fi on and your phone.</p></div>
+<ol>
+<li><b>Get a font.</b> Open the <a href="https://hdzero-theme-editor.bolagnaise.workers.dev/">theme editor</a> in your browser, and find the OSD font panel. Drop in an HDZero font, or one made for Walksnail or WTFOS.</li>
+<li><b>Copy it to the card.</b> Download it, and copy the <code>resource</code> folder to the top level of your SD card. Each font has its own folder in <code>resource/OSD/FONTS/</code>.</li>
+<li><b>Choose the font.</b> On the goggles, open the OSD page, and scroll to FC Font. Click to step through the fonts on your card.</li>
+<li><b>Choose a colour.</b> Font Color is just below. Click to step through nine colours. It tints the white text, and it changes straight away.</li>
+<li><b>Move parts of the OSD.</b> To move things around, open the phone app, and go to the Theme tab. OSD Layout shows what your flight controller is sending right now.</li>
+<li><b>Move, hide, and save.</b> The arrows move the whole OSD. Or drag a box around one part, then drag it somewhere else, or hide it. Tap Save to goggles when you're done.</li>
+</ol>
+</div>
+</section>
+<section id="themes-and-logos">
+<h2>Themes and logos</h2>
+<div class="row">
+<div class="vid"><video controls playsinline preload="none" poster="videos/themes-and-logos.jpg" width="1920" height="1080" aria-label="Themes and logos"><source src="videos/themes-and-logos.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/themes-and-logos.vtt"></video>
+<p class="note">Sending over Wi-Fi: not yet tested on real goggles.</p><p class='need'><b>You&rsquo;ll need:</b> a computer or phone; an SD card.</p></div>
+<ol>
+<li><b>Open Theme.</b> Open the menu, scroll to Theme, and click.</li>
+<li><b>Pick a logo.</b> Logo can be HDZero, FPV Rebels, or a picture from your SD card. It changes straight away.</li>
+<li><b>Use your own logo.</b> For your own, save it as logo.png at the top level of the card. Keep it under 512 kilobytes.</li>
+<li><b>Design a theme.</b> To make your own colours, open the <a href="https://hdzero-theme-editor.bolagnaise.workers.dev/">theme editor</a> in a browser. Start from a preset, and change the colours you like. The preview shows how the menus will look.</li>
+<li><b>Put it on the card.</b> Download theme.ini, and the logo if you made one. Copy them to the top level of the card, then open the Theme page once, so the goggles load it. They choose Custom colours for you.</li>
+<li><b>Or send it over Wi-Fi.</b> You can also press Send to goggles in the editor while you're on the goggles' Wi-Fi, enter the PIN, and tap Install.</li>
+<li><b>Restart.</b> Restart the goggles, because colours only change after a restart.</li>
+</ol>
+</div>
+</section>
+<section id="elrs-backpack">
+<h2>ELRS Backpack</h2>
+<div class="row">
+<div class="vid"><video controls playsinline preload="none" poster="videos/elrs-backpack.jpg" width="1920" height="1080" aria-label="ELRS Backpack"><source src="videos/elrs-backpack.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/elrs-backpack.vtt"></video>
+<p class="note">Telemetry: not yet tested on real goggles.</p><p class='need'><b>You&rsquo;ll need:</b> an ELRS radio with a backpack.</p></div>
+<ol>
+<li><b>Update the backpack.</b> Open the menu, go to Firmware, and click Update ESP32. The right version is built in, so you don't need any files. You only do this once.</li>
+<li><b>Turn it on.</b> Next, open the ELRS page. The backpack is off by default. Click Backpack to turn it on.</li>
+<li><b>Start binding.</b> Scroll to Bind. When you click it, the goggles wait up to two minutes for your radio.</li>
+<li><b>Bind from your radio.</b> On your radio, open the ELRS script, and choose Bind. The goggles tell you when it worked.</li>
+<li><b>Send a channel.</b> Now you can change your drone's channel from the goggles. In video, turn the dial to a channel, then hold the dial. The goggles tune in, and tell your drone to change too.</li>
+<li><b>Send it automatically.</b> Or turn on Auto Send VTX, and it's sent every time you change channel. Do this while your drone is disarmed.</li>
+<li><b>Turn on telemetry.</b> For telemetry files and Arm recording, open the ELRS script on your radio, choose Backpack, and set Telemetry to ESPNOW.</li>
+</ol>
+</div>
+</section>
+<section id="clock">
+<h2>Set the clock</h2>
+<div class="row">
+<div class="vid"><video controls playsinline preload="none" poster="videos/clock.jpg" width="1920" height="1080" aria-label="Set the clock"><source src="videos/clock.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/clock.vtt"></video>
+</div>
+<ol>
+<li><b>The easy way: Wi-Fi.</b> Open WiFi Module, turn it on, and use Join Wi-Fi, so the goggles can reach the internet. Then apply the settings. The time and time zone are then set for you.</li>
+<li><b>Hotspot won't do it.</b> The goggles' own hotspot has no internet, so it can't set the clock.</li>
+<li><b>By hand: open Clock.</b> To set it yourself, open the Clock page, near the bottom of the menu.</li>
+<li><b>Set the date and time.</b> Click a box, turn the dial to the right number, and click again. Do that for the date, and the time.</li>
+<li><b>Pick a format.</b> Then choose AM/PM, or 24 Hour.</li>
+<li><b>Save it.</b> Scroll to Set Clock, and click. Click once more to confirm.</li>
+</ol>
+</div>
+</section>
+<section id="picture-and-hdmi">
+<h2>Picture and HDMI In</h2>
+<div class="row">
+<div class="vid"><video controls playsinline preload="none" poster="videos/picture-and-hdmi.jpg" width="1920" height="1080" aria-label="Picture and HDMI In"><source src="videos/picture-and-hdmi.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/picture-and-hdmi.vtt"></video>
+<p class="note">HDMI picture settings: not yet tested on real goggles.</p></div>
+<ol>
+<li><b>Open Image Setting.</b> Open the menu, scroll to Image Setting, and click. It opens over your live video, so you can see each change.</li>
+<li><b>Adjust the picture.</b> Click a setting, turn the dial, and click again. Panel is the brightness of the screens. Then there's picture brightness, saturation, and contrast.</li>
+<li><b>Each source has its own.</b> HDZero, Analog, and HDMI each keep their own picture settings. Changing one doesn't change the others. Pick the source on the top line.</li>
+<li><b>Save the screens.</b> Panel Auto Off turns the screens off when you're not using them. The default is 3 minutes.</li>
+<li><b>Focus the goggles.</b> If the picture looks soft, open Focus Chart and click. Adjust the focus until the lines look sharp, then click to leave.</li>
+<li><b>Use HDMI In.</b> To watch something over HDMI, plug it in, open Source, and click HDMI In.</li>
+<li><b>Goggle OSD over HDMI.</b> You can also choose which goggle icons show over HDMI. Open the OSD page, and set On HDMI In to All, Basic, or Off.</li>
+</ol>
+</div>
+</section>
+<section id="audio">
+<h2>Set up audio</h2>
+<div class="row">
+<div class="vid"><video controls playsinline preload="none" poster="videos/audio.jpg" width="1920" height="1080" aria-label="Set up audio"><source src="videos/audio.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/audio.vtt"></video>
+</div>
+<ol>
+<li><b>Open Audio.</b> Open the menu, scroll to Audio, and click.</li>
+<li><b>Record sound.</b> Record Audio adds sound to your clips. Audio Source chooses where it comes from. Mic is the goggles' own microphone. Line In and AV In use a cable.</li>
+<li><b>Turn sound on or off.</b> Audio Output is the main switch for the headphone socket. Turn it off, and everything goes quiet.</li>
+<li><b>Set the volume.</b> DVR Playback is the volume of your clips. Live Volume is the sound while you fly. Click, turn the dial, and click again.</li>
+<li><b>Set the recording level.</b> Mic Gain and Line/AV Gain set how loud the recording is. If it sounds distorted, turn it down.</li>
+<li><b>Test it.</b> Use Run Test to check. Mic records for a few seconds, then plays it back to you.</li>
+</ol>
+</div>
+</section>
+<section id="power-fans-and-sleep">
+<h2>Power, fans and sleep</h2>
+<div class="row">
+<div class="vid"><video controls playsinline preload="none" poster="videos/power-fans-and-sleep.jpg" width="1920" height="1080" aria-label="Power, fans and sleep"><source src="videos/power-fans-and-sleep.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/power-fans-and-sleep.vtt"></video>
+</div>
+<ol>
+<li><b>Open Power.</b> Open the menu, scroll to Power, and click.</li>
+<li><b>Set the warning voltage.</b> Cell Mode works out your battery size for you. Warning Cell Voltage is when the goggles warn you. It's 3.5 volts per cell. For lithium ion packs, you may want it lower.</li>
+<li><b>Check the reading.</b> If the voltage looks wrong, measure your battery with a meter, and correct it with Voltage Calibration.</li>
+<li><b>Choose the warning.</b> Warning Type can be a beep, a message on screen, or both. Gradual starts earlier, and gets stronger as the battery drops.</li>
+<li><b>Set the fans.</b> Now open Fans. Leave Auto Control on, and the top fan speeds up as the goggles get hot. Your Top Fan setting is the slowest it will go.</li>
+<li><b>Go to sleep.</b> When you take a break, choose Go Sleep at the bottom of the menu, and click. The screens turn off, and the fans slow right down. Press any button to wake up.</li>
+</ol>
+</div>
+</section>
+</main>
+<footer>Recorded on the goggle simulator with made-up flying footage. &copy; 2026 bolagnaise. This is custom firmware, not an official HDZero release.</footer>
+</div>
+<script>
+// Only one video plays at a time.
+document.addEventListener('play',function(e){document.querySelectorAll('video').forEach(function(v){if(v!==e.target)v.pause()})},true);
+</script>
+</body>
+</html>

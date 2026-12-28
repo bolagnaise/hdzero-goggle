@@ -1,0 +1,65 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:05.477
+You can change the font and colour of your flight controller's OSD, and move parts of it.
+
+2
+00:00:05.477 --> 00:00:08.243
+You don't need to change anything on your drone.
+
+3
+00:00:09.143 --> 00:00:15.008
+Open the theme editor in your browser, and find the OSD font panel.
+
+4
+00:00:15.008 --> 00:00:20.172
+Drop in an HDZero font, or one made for Walksnail or WTFOS.
+
+5
+00:00:21.072 --> 00:00:25.811
+Download it, and copy the resource folder to the top level of your SD card.
+
+6
+00:00:25.811 --> 00:00:27.643
+Each font has its own folder.
+
+7
+00:00:28.543 --> 00:00:32.382
+On the goggles, open the OSD page, and scroll to FC Font.
+
+8
+00:00:32.382 --> 00:00:35.412
+Click to step through the fonts on your card.
+
+9
+00:00:37.053 --> 00:00:38.592
+Font Color is just below.
+
+10
+00:00:38.592 --> 00:00:40.747
+Click to step through nine colours.
+
+11
+00:00:40.747 --> 00:00:44.072
+It tints the white text, and it changes straight away.
+
+12
+00:00:44.972 --> 00:00:49.227
+To move things around, open the phone app, and go to the Theme tab.
+
+13
+00:00:49.227 --> 00:00:53.420
+OSD Layout shows what your flight controller is sending right now.
+
+14
+00:00:54.320 --> 00:00:56.253
+The arrows move the whole OSD.
+
+15
+00:00:56.253 --> 00:01:00.830
+Or drag a box around one part, then drag it somewhere else, or hide it.
+
+16
+00:01:00.830 --> 00:01:03.216
+Tap Save to goggles when you're done.

@@ -1,0 +1,61 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:05.342
+Here's how to set the battery warning, control the fans, and put the goggles to sleep.
+
+2
+00:00:06.242 --> 00:00:08.866
+Open the menu, scroll to Power, and click.
+
+3
+00:00:12.142 --> 00:00:15.306
+Cell Mode works out your battery size for you.
+
+4
+00:00:15.306 --> 00:00:18.745
+Warning Cell Voltage is when the goggles warn you.
+
+5
+00:00:18.745 --> 00:00:20.396
+It's 3.5 volts per cell.
+
+6
+00:00:20.396 --> 00:00:23.491
+For lithium ion packs, you may want it lower.
+
+7
+00:00:24.391 --> 00:00:30.300
+If the voltage looks wrong, measure your battery with a meter, and correct it with Voltage Calibration.
+
+8
+00:00:31.200 --> 00:00:34.848
+Warning Type can be a beep, a message on screen, or both.
+
+9
+00:00:34.848 --> 00:00:38.880
+Gradual starts earlier, and gets stronger as the battery drops.
+
+10
+00:00:39.780 --> 00:00:40.755
+Now open Fans.
+
+11
+00:00:40.755 --> 00:00:45.767
+Leave Auto Control on, and the top fan speeds up as the goggles get hot.
+
+12
+00:00:45.767 --> 00:00:49.039
+Your Top Fan setting is the slowest it will go.
+
+13
+00:00:49.939 --> 00:00:54.280
+When you take a break, choose Go Sleep at the bottom of the menu, and click.
+
+14
+00:00:54.280 --> 00:00:57.193
+The screens turn off, and the fans slow right down.
+
+15
+00:00:57.193 --> 00:00:58.792
+Press any button to wake up.
