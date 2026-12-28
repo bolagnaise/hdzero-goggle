@@ -2,6 +2,8 @@
 
 How to set up each feature of the firmware, for v1.6. The steps are written for Goggles 2. A few menus differ on the original Goggles and the BoxPro.
 
+**Wi-Fi:** Goggles 2 and the BoxPro+ have it built in. The original Goggles need the Expansion Module V2. The standard BoxPro doesn't have it.
+
 Hold the dial to open the menu, turn it to move, and click it to choose. **Func** is the button on the right.
 
 - [Install and update](#install-and-update)
@@ -117,6 +119,8 @@ You'll need: an SD card with some clips.
 > [!NOTE]
 > Network picker: not yet tested on real goggles.
 
+You'll need: on the original Goggles, the Expansion Module V2 (for Wi-Fi).
+
 1. **Open WiFi Module.** Open the menu, scroll to WiFi Module, and click.
 2. **Turn it on.** Scroll to Enable, and click to set it to On.
 3. **Option one: Hotspot.** In Hotspot mode, the goggles make their own network. It's best at the field. The name is HDZero, and the password is divimath, all lower case. You can change both here.
@@ -134,7 +138,7 @@ You'll need: an SD card with some clips.
 > [!NOTE]
 > Not yet tested on real goggles.
 
-You'll need: a phone; an SD card with some clips.
+You'll need: a phone; an SD card with some clips; on the original Goggles, the Expansion Module V2 (for Wi-Fi).
 
 1. **Turn on Wi-Fi.** On the goggles, open WiFi Module and turn it on. If you haven't done that yet, see [Set up Wi-Fi](#set-up-wi-fi).
 2. **Connect your phone.** Put your phone on the same network. In Hotspot mode, that's the network called HDZero.
@@ -166,7 +170,7 @@ You'll need: a phone; an SD card with some clips.
 > [!NOTE]
 > Phone app: not yet tested on real goggles.
 
-You'll need: an SD card; for moving things: Wi-Fi on and your phone.
+You'll need: an SD card; for moving things: Wi-Fi on and your phone; on the original Goggles, the Expansion Module V2 (for Wi-Fi).
 
 1. **Get a font.** Open the [theme editor](https://hdzero-theme-editor.bolagnaise.workers.dev/) in your browser, and find the OSD font panel. Drop in an HDZero font, or one made for Walksnail or WTFOS.
 2. **Copy it to the card.** Download it, and copy the `resource` folder to the top level of your SD card. Each font has its own folder in `resource/OSD/FONTS/`.
@@ -182,7 +186,7 @@ You'll need: an SD card; for moving things: Wi-Fi on and your phone.
 > [!NOTE]
 > Sending over Wi-Fi: not yet tested on real goggles.
 
-You'll need: a computer or phone; an SD card.
+You'll need: a computer or phone; an SD card; on the original Goggles, the Expansion Module V2 (for Wi-Fi).
 
 1. **Open Theme.** Open the menu, scroll to Theme, and click.
 2. **Pick a logo.** Logo can be HDZero, FPV Rebels, or a picture from your SD card. It changes straight away.
@@ -212,6 +216,8 @@ You'll need: an ELRS radio with a backpack.
 ## Set the clock
 
 **[▶ Watch the video](https://bolagnaise.github.io/hdzero-goggle/#clock)**
+
+You'll need: on the original Goggles, the Expansion Module V2 (for Wi-Fi).
 
 1. **The easy way: Wi-Fi.** Open WiFi Module, turn it on, and use Join Wi-Fi, so the goggles can reach the internet. Then apply the settings. The time and time zone are then set for you.
 2. **Hotspot won't do it.** The goggles' own hotspot has no internet, so it can't set the clock.
@@ -256,3 +262,15 @@ You'll need: an ELRS radio with a backpack.
 4. **Choose the warning.** Warning Type can be a beep, a message on screen, or both. Gradual starts earlier, and gets stronger as the battery drops.
 5. **Set the fans.** Now open Fans. Leave Auto Control on, and the top fan speeds up as the goggles get hot. Your Top Fan setting is the slowest it will go.
 6. **Go to sleep.** When you take a break, choose Go Sleep at the bottom of the menu, and click. The screens turn off, and the fans slow right down. Press any button to wake up.
+
+## Advanced: setting.ini
+
+A few options aren't in the menus. They go in
+`/mnt/app/setting.ini` on the goggles, which you can edit over SSH. Turn SSH on
+under **WiFi Module → System**. Restart the goggles afterwards.
+
+| Section | Setting | What it does |
+|:--|:--|:--|
+| `[wifi]` | `web_app=0` | Turns the phone app off. |
+| `[clock]` | `wifi_sync=0` | Stops the clock setting itself over Wi-Fi. |
+| `[web]` | delete `pin` and `token` | Makes a new PIN and signs every phone out. |
