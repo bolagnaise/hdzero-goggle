@@ -165,16 +165,30 @@ To undo this firmware, or before flashing it over another custom build, put
 your goggles back on stock HDZero with an SD card. It works even when the menu
 doesn't.
 
-These steps are for Goggles 2.
+1. Download the recovery zip for **your** goggles and unzip it. The files are
+   different for each model, so don't mix them.
 
-1. Download the official Goggle 2 package from
-   [hd-zero.com/document](https://www.hd-zero.com/document) and unzip it.
-2. On an **empty FAT32** card, copy only the three files from its `Recovery`
-   folder: `HDZG_OS.bin`, `HDZGOGGLE_RX.bin`, `HDZGOGGLE_VA.bin`.
+   | Your goggles | Download | Files inside |
+   |:--|:--|:--|
+   | Goggles 2 | [Recovery zip](https://github.com/bolagnaise/hdzero-goggle/releases/download/stock-recovery/Recovery-Goggles-2-Rev20250715.zip) (19 MB) | `HDZG_OS.bin`, `HDZGOGGLE_RX.bin`, `HDZGOGGLE_VA.bin` |
+   | Original Goggles | [Recovery zip](https://github.com/bolagnaise/hdzero-goggle/releases/download/stock-recovery/Recovery-Original-Goggles-Rev20250319.zip) (18 MB) | `HDZG_OS.bin`, `HDZGOGGLE_RX.bin`, `HDZGOGGLE_VA.bin` |
+   | BoxPro | [Recovery zip](https://github.com/bolagnaise/hdzero-goggle/releases/download/stock-recovery/Recovery-BoxPro-Rev20250715.zip) (18 MB) | `HDZB_OS.bin`, `HDZBOXPRO_RX.bin`, `HDZBOXPRO_VA.bin` |
+
+   These are unmodified copies of HDZero's own files, with
+   [checksums](https://github.com/bolagnaise/hdzero-goggle/releases/download/stock-recovery/SHA256SUMS.txt). HDZero's full packages are at
+   [hd-zero.com/document](https://www.hd-zero.com/document).
+2. Copy the three files to the top level of an **empty FAT32** card. Leave
+   everything else off it.
 3. On a Mac, run `dot_clean /Volumes/<card name>` to remove the hidden `._`
    files, then eject.
 4. Unplug everything except power, insert the card, power on and **wait
-   5 minutes**. It worked if the three files are gone from the card.
+   5 minutes**, then power off. It worked if the three files are gone from the
+   card.
+
+**Original Goggles that were on firmware older than 9**, or if you don't know
+which version they had: these steps aren't enough. Use HDZero's
+[PhoenixCard recovery](https://hdzero-docs.pages.dev/goggles-firmware-update)
+instead, which needs a Windows PC.
 
 ## Bugs and help
 
