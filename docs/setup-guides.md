@@ -1,6 +1,6 @@
 # Setup guides
 
-How to set up each feature of the firmware, for v1.6. The steps are written for Goggles 2. A few menus differ on the original Goggles and the BoxPro.
+How to set up each feature of the firmware, for v1.7. The steps are written for Goggles 2. A few menus differ on the original Goggles and the BoxPro.
 
 **Wi-Fi:** Goggles 2 and the BoxPro+ have it built in. The original Goggles need the Expansion Module V2. The standard BoxPro doesn't have it.
 
@@ -126,10 +126,9 @@ You'll need: on the original Goggles, the Expansion Module V2 (for Wi-Fi).
 3. **Option one: Hotspot.** In Hotspot mode, the goggles make their own network. It's best at the field. The name is HDZero, and the password is divimath, all lower case. You can change both here.
 4. **Option two: Join Wi-Fi.** At home, change Mode to Join Wi-Fi, so the goggles use your own network. Then click the network name.
 5. **Pick your network.** Choose your network from the list, and click. The goggles only use 2.4 gigahertz, so a 5 gigahertz network won't show up.
-6. **Go to Password.** A keyboard opens straight away. In v1.6, press Func to close it first. If you type here, the password replaces the network name. Then scroll to Password, and click.
-7. **Type the password.** Turn the dial to each letter, and click to type it. When you're done, press Func. The goggles remember up to ten networks.
-8. **Apply.** Scroll to Apply Settings, click, and click once more to confirm.
-9. **Find the address and PIN.** This page now shows the address to open on your phone, and a six digit PIN. You'll need both for the phone app.
+6. **Type the password.** A keyboard opens for the password straight away. Turn the dial to each letter, and click to type it. When you're done, press Func. The goggles remember up to ten networks.
+7. **Apply.** Scroll to Apply Settings, click, and click once more to confirm.
+8. **Find the address and PIN.** This page now shows the address to open on your phone, and a six digit PIN. You'll need both for the phone app.
 
 ## Phone app and live view
 
@@ -205,7 +204,7 @@ You'll need: a computer or phone; an SD card; on the original Goggles, the Expan
 
 You'll need: an ELRS radio with a backpack.
 
-1. **Update the backpack.** Open the menu, go to Firmware, and click Update ESP32. The right version is built in, so you don't need any files. You only do this once.
+1. **Update the backpack.** Open the menu, go to Firmware, and click Update ESP32. The right version is built in, so you don't need any files. The text next to it says when it's ready to install. If a later release has a new one, do this again.
 2. **Turn it on.** Next, open the ELRS page. The backpack is off by default. Click Backpack to turn it on.
 3. **Start binding.** Scroll to Bind. When you click it, the goggles wait up to two minutes for your radio.
 4. **Bind from your radio.** On your radio, open the ELRS script, and choose Bind. The goggles tell you when it worked.
