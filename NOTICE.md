@@ -14,6 +14,7 @@ The firmware includes third-party software under these licences:
 | Component | Licence | Notice |
 |-----------|---------|--------|
 | HDZero goggle code (<https://github.com/hd-zero/hdzero-goggle>) | MIT | [LICENSE-HDZERO-MIT](LICENSE-HDZERO-MIT) |
+| Analog filters, picture hold and clip cutter from kvhdz-firmware (<https://github.com/0x1bd/kvhdz-firmware>) | MIT | [LICENSE-kvhdz-MIT](LICENSE-kvhdz-MIT) |
 | ExpressLRS Backpack 1.5.9, with patches (incl. bob9's race-day changes) | GPL-3.0 | Source in [backpack/](backpack) |
 | hls.js 1.7.5 (<https://github.com/video-dev/hls.js>) | Apache-2.0 | [LICENSE-hls.js.txt](LICENSE-hls.js.txt) |
 

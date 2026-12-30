@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/bolagnaise/hdzero-goggle/releases/latest"><img src="https://img.shields.io/github/v/release/bolagnaise/hdzero-goggle?style=for-the-badge&label=Download&color=2ea043" alt="Download the latest release"></a>
-  <img src="https://img.shields.io/badge/firmware-9.7.2-222?style=for-the-badge" alt="Firmware version 9.7.2">
+  <img src="https://img.shields.io/badge/firmware-9.8.0-222?style=for-the-badge" alt="Firmware version 9.8.0">
 </p>
 
 <p align="center">
@@ -24,7 +24,8 @@
 - **Your DVR on your phone.** Watch, download and delete clips over Wi-Fi.
 - **OSD and telemetry files** saved next to each clip.
 - **Your own look.** Themes, logos and OSD fonts, made in a [web editor](https://hdzero-theme-editor.bolagnaise.workers.dev/).
-- **Faster boot**, and a clock that sets itself over Wi-Fi.
+- **Race Mode** for a much quicker start, and a clock that sets itself over Wi-Fi.
+- **Smooth playback** of your 60 and 90 fps clips in the goggles.
 
 <p align="center">
   <a href="https://bolagnaise.github.io/hdzero-goggle/#feature-tour"><img src="docs/showcase/thumbnail.jpg" alt="Feature tour video (1:49)" width="640"></a><br>
@@ -46,7 +47,7 @@
    turn the power off until it says the update is complete.
 4. Click **Firmware → Update ESP32** once. The [ELRS Backpack](#elrs-backpack) is
    already inside the firmware, but updating the goggles doesn't flash it for
-   you. You need it for telemetry subtitles, *Arm* recording and *Send VTX*.
+   you. You need it for telemetry subtitles, *Arm* and *Connected* recording, and *Send VTX*.
 
 You only need the `.bin` for your goggles. The backpack file on the releases page
 is source code, published because of its licence.
@@ -83,14 +84,15 @@ A short video for each feature. Click one to play it on the
 ## Features
 
 > [!NOTE]
-> Features marked 🧪 haven't been tested on real goggles yet. Tell us how they
-> go in an [issue](https://github.com/bolagnaise/hdzero-goggle/issues).
+> Features marked 🧪 still need testing on real goggles. v2.0 hasn't been run on
+> the original Goggles or the BoxPro yet. Tell us how it goes in an [issue](https://github.com/bolagnaise/hdzero-goggle/issues).
 
 ### Recording
 
 | Feature | What it does |
 |:--|:--|
-| **Record Mode** | *Auto* follows the video signal, *Manual* uses the button, *Arm* 🧪 follows your quad arming, and *Screen* 🧪 records the menus too. |
+| **Record Mode** | *Auto* follows the video signal, *Manual* uses the button, *Arm* 🧪 follows your quad arming, *Connected* 🧪 starts when your radio is linked to your quad, and *Screen* 🧪 records the menus too. |
+| **Only My Name** | Records by itself only when your pilot or craft name is on the OSD, so you don't fill the card with other people's flights. HDZero only. |
 | **Crash recovery** | If the recorder crashes, the goggles restart it. |
 | **Power-cut-safe MP4** | Pull the battery mid-flight and the clip still plays. |
 | **Rolling recording** | When the card is full, the oldest clips are deleted. Starred clips are kept. |
@@ -124,17 +126,20 @@ These need [goggles with Wi-Fi](#install).
 
 | Feature | What it does |
 |:--|:--|
-| **Faster boot** 🧪 | The video chips start in the background. |
+| **Race Mode** | Skips startup work you don't need, so the picture comes up first. You choose whether recording, Wi-Fi and the backpack still start. The full speed-up is on Goggles 2 only. |
 | **HDMI In** 🧪 | Its own picture settings, and a choice of goggle OSD. |
 | **Automatic top fan** | Follows the temperature, with your setting as the minimum. |
-| **Faster playback** | Clips open and close quicker, and the dial skips further the faster you turn it. |
-| **SD card tools** | Eject the card safely, or delete a group of clips at once. |
+| **Smooth playback** | 60 and 90 fps clips show every frame. Clips open and close quicker, and the dial skips further the faster you turn it. |
+| **Cut clips** 🧪 | Hold the Func button at the start and end of the good part while a clip plays. It's saved as a new clip, and the original stays. |
+| **Steadier analog** 🧪 | Holds the picture through short signal drops, with a choice of filters. Goggles 2 and BoxPro. |
+| **SD card tools** | Eject the card safely, or delete a group of clips at once. Goggles 2 starts without a card too. |
+| **Checked updates** | The goggles read back the receiver and video chip files after writing them, and repair a bad copy. |
 
 ### ELRS Backpack
 
 The firmware includes ExpressLRS Backpack 1.5.9 with two additions:
 
-- **Telemetry for the goggles.** This powers *Arm* recording and the `.srt` files.
+- **Telemetry for the goggles.** This powers *Arm* and *Connected* recording, and the `.srt` files.
   Turn on *Telemetry* under *Backpack* in your radio's ELRS script.
 - **[bob9](https://github.com/bob9)'s race-day changes.** *Send VTX* changes the
   channel on your drone as well as the goggles, and race timers can name your clips.
@@ -208,6 +213,9 @@ For everything else, there's the official HDZero
   goggles. The source code isn't published.
 - **HDZero.** It's built on HDZero's goggle code, which HDZero publishes under
   the MIT licence: [LICENSE-HDZERO-MIT](LICENSE-HDZERO-MIT). Thanks, HDZero.
+- **kvhdz-firmware.** The analog filters and clip cutter come from
+  [0x1bd](https://github.com/0x1bd/kvhdz-firmware)'s MIT-licensed firmware:
+  [LICENSE-kvhdz-MIT](LICENSE-kvhdz-MIT). Thanks, 0x1bd.
 - **ExpressLRS Backpack.** The bundled backpack is GPL-3.0. Its full source
   (the upstream tag plus our patches, including
   [bob9](https://github.com/bob9)'s race-day changes) is in
