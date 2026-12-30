@@ -1,0 +1,101 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:04.522
+The goggles can skip everyone else's flights, and only record yours.
+
+2
+00:00:04.522 --> 00:00:06.240
+There are two ways to do it.
+
+3
+00:00:06.240 --> 00:00:07.774
+You can use one, or both.
+
+4
+00:00:08.674 --> 00:00:11.956
+The first way looks for your name in the video.
+
+5
+00:00:11.956 --> 00:00:16.844
+In Betaflight, open the OSD tab, and turn on Pilot Name or Craft Name.
+
+6
+00:00:17.744 --> 00:00:21.862
+On the goggles, open the menu, scroll to Record Option, and click.
+
+7
+00:00:24.134 --> 00:00:26.396
+Scroll to Only My Name, and click.
+
+8
+00:00:26.396 --> 00:00:27.526
+A keyboard opens.
+
+9
+00:00:28.426 --> 00:00:31.730
+Turn the dial to each letter, and click to type it.
+
+10
+00:00:31.730 --> 00:00:33.869
+Use the same name as on your OSD.
+
+11
+00:00:33.869 --> 00:00:35.294
+Capitals don't matter.
+
+12
+00:00:35.294 --> 00:00:37.173
+When you're done, press Func.
+
+13
+00:00:41.626 --> 00:00:45.642
+Now automatic recording waits until your name is on the screen.
+
+14
+00:00:45.642 --> 00:00:48.765
+Change channel, and it waits for your name again.
+
+15
+00:00:48.765 --> 00:00:52.080
+You can still press Func to record anyone, any time.
+
+16
+00:00:52.980 --> 00:00:56.244
+You can type your name in the phone app too, under Settings.
+
+17
+00:00:56.244 --> 00:00:58.910
+For more than one name, put a comma between them.
+
+18
+00:00:59.810 --> 00:01:01.737
+Connected doesn't use your name.
+
+19
+00:01:01.737 --> 00:01:08.664
+Set Record Mode to Connected, and it works like Auto, but only starts while your radio is linked to your own drone.
+
+20
+00:01:09.564 --> 00:01:14.187
+Connected needs the backpack and telemetry, the same as Arm.
+
+21
+00:01:14.187 --> 00:01:16.808
+The ELRS Backpack video shows how.
+
+22
+00:01:16.808 --> 00:01:21.894
+If ELRS is on but there's no telemetry, nothing records by itself.
+
+23
+00:01:22.794 --> 00:01:28.945
+With both on, the goggles need to see your name, and be connected to your drone.
+
+24
+00:01:28.945 --> 00:01:31.175
+Only My Name works on HDZero.
+
+25
+00:01:31.175 --> 00:01:33.866
+Analog and HDMI In record as usual.

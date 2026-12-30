@@ -27,8 +27,8 @@
 - **Faster boot**, and a clock that sets itself over Wi-Fi.
 
 <p align="center">
-  <a href="https://bolagnaise.github.io/hdzero-goggle/#feature-tour"><img src="docs/showcase/thumbnail.jpg" alt="Feature tour video (1:49)" width="640"></a><br>
-  <sub><a href="https://bolagnaise.github.io/hdzero-goggle/#feature-tour">▶ Watch the feature tour (1:49)</a></sub>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#feature-tour"><img src="docs/showcase/thumbnail.jpg" alt="Feature tour video (2:15)" width="640"></a><br>
+  <sub><a href="https://bolagnaise.github.io/hdzero-goggle/#feature-tour">▶ Watch the feature tour (2:15)</a></sub>
 </p>
 
 ## Install
@@ -63,20 +63,24 @@ A short video for each feature. Click one to play it on the
 <p align="center">
   <a href="https://bolagnaise.github.io/hdzero-goggle/#install-and-update"><img src="docs/videos/install-and-update.jpg" alt="Install and update (1:24)" width="32%"></a>
   <a href="https://bolagnaise.github.io/hdzero-goggle/#dial-and-buttons"><img src="docs/videos/dial-and-buttons.jpg" alt="Dial and buttons (1:00)" width="32%"></a>
-  <a href="https://bolagnaise.github.io/hdzero-goggle/#channels-and-sources"><img src="docs/videos/channels-and-sources.jpg" alt="Channels and video sources (1:03)" width="32%"></a>
-  <a href="https://bolagnaise.github.io/hdzero-goggle/#recording"><img src="docs/videos/recording.jpg" alt="Recording your flights (1:28)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#channels-and-sources"><img src="docs/videos/channels-and-sources.jpg" alt="Channels and video sources (1:15)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#recording"><img src="docs/videos/recording.jpg" alt="Recording your flights (1:38)" width="32%"></a>
   <a href="https://bolagnaise.github.io/hdzero-goggle/#osd-and-telemetry-files"><img src="docs/videos/osd-and-telemetry-files.jpg" alt="OSD and telemetry files (1:18)" width="32%"></a>
-  <a href="https://bolagnaise.github.io/hdzero-goggle/#playback-and-sd-card"><img src="docs/videos/playback-and-sd-card.jpg" alt="Playback and SD card (1:11)" width="32%"></a>
-  <a href="https://bolagnaise.github.io/hdzero-goggle/#wifi"><img src="docs/videos/wifi.jpg" alt="Set up Wi-Fi (1:21)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#playback-and-sd-card"><img src="docs/videos/playback-and-sd-card.jpg" alt="Playback and SD card (1:23)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#wifi"><img src="docs/videos/wifi.jpg" alt="Set up Wi-Fi (1:22)" width="32%"></a>
   <a href="https://bolagnaise.github.io/hdzero-goggle/#phone-app"><img src="docs/videos/phone-app.jpg" alt="Phone app and live view (1:24)" width="32%"></a>
   <a href="https://bolagnaise.github.io/hdzero-goggle/#osd"><img src="docs/videos/osd.jpg" alt="Set up the OSD (1:16)" width="32%"></a>
   <a href="https://bolagnaise.github.io/hdzero-goggle/#osd-fonts-and-layout"><img src="docs/videos/osd-fonts-and-layout.jpg" alt="OSD fonts and layout (1:10)" width="32%"></a>
   <a href="https://bolagnaise.github.io/hdzero-goggle/#themes-and-logos"><img src="docs/videos/themes-and-logos.jpg" alt="Themes and logos (1:05)" width="32%"></a>
   <a href="https://bolagnaise.github.io/hdzero-goggle/#elrs-backpack"><img src="docs/videos/elrs-backpack.jpg" alt="ELRS Backpack (1:15)" width="32%"></a>
-  <a href="https://bolagnaise.github.io/hdzero-goggle/#clock"><img src="docs/videos/clock.jpg" alt="Set the clock (0:55)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#clock"><img src="docs/videos/clock.jpg" alt="Set the clock (0:56)" width="32%"></a>
   <a href="https://bolagnaise.github.io/hdzero-goggle/#picture-and-hdmi"><img src="docs/videos/picture-and-hdmi.jpg" alt="Picture and HDMI In (1:15)" width="32%"></a>
   <a href="https://bolagnaise.github.io/hdzero-goggle/#audio"><img src="docs/videos/audio.jpg" alt="Set up audio (0:51)" width="32%"></a>
   <a href="https://bolagnaise.github.io/hdzero-goggle/#power-fans-and-sleep"><img src="docs/videos/power-fans-and-sleep.jpg" alt="Power, fans and sleep (1:00)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#race-mode"><img src="docs/videos/race-mode.jpg" alt="Race Mode (1:24)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#only-your-flights"><img src="docs/videos/only-your-flights.jpg" alt="Record only your flights (1:35)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#cut-a-clip"><img src="docs/videos/cut-a-clip.jpg" alt="Cut a clip (1:00)" width="32%"></a>
+  <a href="https://bolagnaise.github.io/hdzero-goggle/#analog-filter"><img src="docs/videos/analog-filter.jpg" alt="Steadier analog picture (0:57)" width="32%"></a>
 </p>
 <!-- /setup-videos -->
 

@@ -1,0 +1,65 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:05.546
+If you fly analog, the picture can roll or drop out when the signal gets weak.
+
+2
+00:00:05.546 --> 00:00:09.743
+Analog Filter holds it steady, and you can choose how it looks.
+
+3
+00:00:09.743 --> 00:00:11.742
+It's for Goggles 2 and BoxPro.
+
+4
+00:00:12.642 --> 00:00:15.287
+Open the menu, scroll to Source, and click.
+
+5
+00:00:16.862 --> 00:00:20.250
+Scroll down to Analog Filter, below Analog Ratio.
+
+6
+00:00:20.250 --> 00:00:22.878
+Each click changes to the next choice.
+
+7
+00:00:23.778 --> 00:00:25.081
+Normal is the default.
+
+8
+00:00:25.081 --> 00:00:29.644
+It holds the picture through short dropouts, and doesn't change how it looks.
+
+9
+00:00:30.544 --> 00:00:34.704
+Soft holds it too, smooths the picture, and takes out some of the noise.
+
+10
+00:00:35.604 --> 00:00:37.290
+Sharp makes edges crisper.
+
+11
+00:00:38.404 --> 00:00:40.010
+Range is for weak signals.
+
+12
+00:00:40.010 --> 00:00:44.271
+It takes out the most noise, and hangs on to the picture the longest.
+
+13
+00:00:45.171 --> 00:00:47.923
+Off is how the goggles worked before this release.
+
+14
+00:00:48.823 --> 00:00:51.119
+Click until you see the one you want.
+
+15
+00:00:51.119 --> 00:00:52.671
+It's saved straight away.
+
+16
+00:00:52.671 --> 00:00:55.650
+Start with Normal, and try Range if you fly far.

@@ -13,81 +13,89 @@ Here's how to set that up.
 Put an SD card in, open the menu, scroll down to Record Option, and click.
 
 4
-00:00:12.128 --> 00:00:14.004
-Record Mode has four choices.
+00:00:12.128 --> 00:00:14.028
+Record Mode has five choices.
 
 5
-00:00:14.004 --> 00:00:17.561
+00:00:14.028 --> 00:00:17.631
 Auto starts when video appears, and stops when it goes.
 
 6
-00:00:17.561 --> 00:00:20.342
+00:00:17.631 --> 00:00:20.448
 It's the default, and it suits most people.
 
 7
-00:00:21.242 --> 00:00:24.228
+00:00:21.348 --> 00:00:24.335
 Manual only records when you press the Func button.
 
 8
-00:00:25.128 --> 00:00:28.519
+00:00:25.235 --> 00:00:28.626
 Screen records whatever the goggles show, menus included.
 
 9
-00:00:28.519 --> 00:00:31.315
+00:00:28.626 --> 00:00:31.422
 Start it with Func while you're watching video.
 
 10
-00:00:32.215 --> 00:00:35.919
+00:00:32.321 --> 00:00:36.026
 Arm starts when your drone arms, and stops when it disarms.
 
 11
-00:00:35.919 --> 00:00:38.996
+00:00:36.026 --> 00:00:39.103
 It needs the backpack and telemetry set up first.
 
 12
-00:00:38.996 --> 00:00:41.068
+00:00:39.103 --> 00:00:41.175
 Without them, it works like Auto.
 
 13
-00:00:41.968 --> 00:00:44.452
-Record Format can be TS or MP4.
+00:00:42.075 --> 00:00:47.441
+Connected is like Auto, but it only starts while your radio is linked to your own drone.
 
 14
-00:00:44.452 --> 00:00:45.895
-TS is the default.
+00:00:47.441 --> 00:00:50.672
+The video on recording only your flights covers that.
 
 15
-00:00:45.895 --> 00:00:48.459
-Record Bitrate sets the quality.
+00:00:51.572 --> 00:00:54.056
+Record Format can be TS or MP4.
 
 16
-00:00:48.459 --> 00:00:51.824
-Higher looks better, but takes more space.
+00:00:54.056 --> 00:00:55.499
+TS is the default.
 
 17
-00:01:01.608 --> 00:01:06.403
-Turn on Rolling Recording, and the oldest clips are deleted when the card gets full.
+00:00:55.499 --> 00:00:58.063
+Record Bitrate sets the quality.
 
 18
-00:01:06.403 --> 00:01:08.115
-Clips you've starred are kept.
+00:00:58.063 --> 00:01:01.428
+Higher looks better, but takes more space.
 
 19
-00:01:09.015 --> 00:01:14.848
-Auto DVR Stop Delay keeps recording through short dropouts, so one flight stays one clip.
+00:01:11.632 --> 00:01:16.427
+Turn on Rolling Recording, and the oldest clips are deleted when the card gets full.
 
 20
-00:01:14.848 --> 00:01:18.978
-Click it, turn the dial to choose the seconds, and click again.
+00:01:16.427 --> 00:01:18.139
+Clips you've starred are kept.
 
 21
-00:01:19.878 --> 00:01:20.558
-That's it.
+00:01:19.039 --> 00:01:24.872
+Auto DVR Stop Delay keeps recording through short dropouts, so one flight stays one clip.
 
 22
-00:01:20.558 --> 00:01:23.144
-Hold the dial to leave, and go flying.
+00:01:24.872 --> 00:01:29.002
+Click it, turn the dial to choose the seconds, and click again.
 
 23
-00:01:23.144 --> 00:01:26.683
+00:01:29.902 --> 00:01:30.582
+That's it.
+
+24
+00:01:30.582 --> 00:01:33.168
+Hold the dial to leave, and go flying.
+
+25
+00:01:33.168 --> 00:01:36.707
 Your clips are saved in the DCIM folder on the card.
