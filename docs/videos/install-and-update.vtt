@@ -33,49 +33,49 @@ Put the card in the goggles.
 Hold the dial to open the menu, scroll down to Firmware, and click.
 
 9
-00:00:42.468 --> 00:00:44.644
+00:00:42.888 --> 00:00:45.064
 Scroll to Update Goggle, and click.
 
 10
-00:00:46.528 --> 00:00:50.053
+00:00:46.948 --> 00:00:50.473
 The goggles find the file on your card and show its name.
 
 11
-00:00:50.053 --> 00:00:53.269
+00:00:50.473 --> 00:00:53.689
 Scroll down to Update Goggle in this box, and click.
 
 12
-00:00:54.169 --> 00:00:55.649
+00:00:54.589 --> 00:00:56.069
 Click once more to start.
 
 13
-00:00:55.649 --> 00:00:57.366
+00:00:56.069 --> 00:00:57.786
 Flashing takes a few minutes.
 
 14
-00:00:57.366 --> 00:01:01.273
+00:00:57.786 --> 00:01:01.693
 Do not turn the goggles off until they say the update is complete.
 
 15
-00:01:02.173 --> 00:01:04.841
+00:01:02.593 --> 00:01:05.261
 Now unplug the goggles and plug them back in.
 
 16
-00:01:04.841 --> 00:01:06.205
+00:01:05.261 --> 00:01:06.625
 Your settings are kept.
 
 17
-00:01:07.105 --> 00:01:09.545
+00:01:07.525 --> 00:01:09.965
 To check it worked, open Firmware again.
 
 18
-00:01:09.545 --> 00:01:11.436
+00:01:09.965 --> 00:01:11.856
 The version is on the top line.
 
 19
-00:01:12.336 --> 00:01:19.978
+00:01:12.756 --> 00:01:20.398
 For telemetry files, Arm recording, and changing your drone's channel, also click Update ESP32.
 
 20
-00:01:19.978 --> 00:01:22.874
+00:01:20.398 --> 00:01:23.294
 The ELRS Backpack video covers that.

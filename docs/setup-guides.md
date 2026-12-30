@@ -1,6 +1,6 @@
 # Setup guides
 
-How to set up each feature of the firmware, for v1.7. The steps are written for Goggles 2. A few menus differ on the original Goggles and the BoxPro.
+How to set up each feature of the firmware, for release 2.0. The steps are written for Goggles 2. A few menus differ on the original Goggles and the BoxPro.
 
 **Wi-Fi:** Goggles 2 and the BoxPro+ have it built in. The original Goggles need the Expansion Module V2. The standard BoxPro doesn't have it.
 
@@ -22,6 +22,10 @@ Hold the dial to open the menu, turn it to move, and click it to choose. **Func*
 - [Picture and HDMI In](#picture-and-hdmi-in)
 - [Set up audio](#set-up-audio)
 - [Power, fans and sleep](#power-fans-and-sleep)
+- [Race Mode](#race-mode)
+- [Record only your flights](#record-only-your-flights)
+- [Cut a clip](#cut-a-clip)
+- [Steadier analog picture](#steadier-analog-picture)
 
 ## Install and update
 
@@ -61,25 +65,27 @@ You'll need: a FAT32 SD card; a charged battery.
 4. **Match your settings.** HDZero bandwidth, further down, has to match your video transmitter. If you fly with narrow, set it to Narrow. Not sure? Choose Auto.
 5. **Choose what happens at start-up.** Now open Startup Scan. On scans every time. Last goes back to the last channel you used. Off opens the menu without scanning.
 6. **Boot to Source.** Last is the default. If you always fly the same system, you can also set the source here, and turn on Boot to Source.
+7. **Analog Filter.** If you fly analog on Goggles 2 or BoxPro, the Source page also has an Analog Filter. It keeps the picture steady when the signal drops. See [Steadier analog picture](#steadier-analog-picture).
 
 ## Recording your flights
 
 **[▶ Watch the video](https://bolagnaise.github.io/hdzero-goggle/#recording)**
 
 > [!NOTE]
-> Screen and Arm: not yet tested on real goggles.
+> Screen, Arm and Connected: not yet tested on real goggles.
 
 You'll need: an SD card in the goggles.
 
 1. **Open Record Option.** Put an SD card in, open the menu, scroll down to Record Option, and click.
-2. **Choose a Record Mode.** Record Mode has four choices. Auto starts when video appears, and stops when it goes. It's the default, and it suits most people.
+2. **Choose a Record Mode.** Record Mode has five choices. Auto starts when video appears, and stops when it goes. It's the default, and it suits most people.
 3. **Manual.** Manual only records when you press the Func button.
 4. **Screen.** Screen records whatever the goggles show, menus included. Start it with Func while you're watching video.
 5. **Arm.** Arm starts when your drone arms, and stops when it disarms. It needs the backpack and telemetry set up first. Without them, it works like Auto.
-6. **Pick a format and quality.** Record Format can be TS or MP4. TS is the default. Record Bitrate sets the quality. Higher looks better, but takes more space.
-7. **Keep space on the card.** Turn on Rolling Recording, and the oldest clips are deleted when the card gets full. Clips you've starred are kept.
-8. **Stop clips splitting.** Auto DVR Stop Delay keeps recording through short dropouts, so one flight stays one clip. Click it, turn the dial to choose the seconds, and click again.
-9. **Fly.** Hold the dial to leave, and go flying. Your clips are saved in `DCIM/100HDZRO` on the card.
+6. **Connected.** Connected is like Auto, but it only starts while your radio is linked to your own drone. See [Record only your flights](#record-only-your-flights).
+7. **Pick a format and quality.** Record Format can be TS or MP4. TS is the default. Record Bitrate sets the quality. Higher looks better, but takes more space.
+8. **Keep space on the card.** Turn on Rolling Recording, and the oldest clips are deleted when the card gets full. Clips you've starred are kept.
+9. **Stop clips splitting.** Auto DVR Stop Delay keeps recording through short dropouts, so one flight stays one clip. Click it, turn the dial to choose the seconds, and click again.
+10. **Fly.** Hold the dial to leave, and go flying. Your clips are saved in `DCIM/100HDZRO` on the card.
 
 ## OSD and telemetry files
 
@@ -105,12 +111,13 @@ You'll need: an SD card with some clips.
 
 1. **Open Playback.** Open the menu, scroll to Playback, and click. The newest clips come first.
 2. **Watch a clip.** Scroll to a clip and click to play it. While it plays, turn the dial to skip. A faster turn skips further. Hold the dial to close it.
-3. **Star the good ones.** Press Func to star a clip. Starred clips are kept when you delete in bulk, and when Rolling Recording needs space.
-4. **Delete one clip.** To delete a clip, scroll to it, hold Func, and click the dial to confirm.
-5. **Delete several clips.** To delete a group, press Func at that prompt instead. That marks the first clip. Then scroll to the last clip, hold Func, and click the dial to confirm.
-6. **Open Storage.** For the card itself, go back to the menu and open Storage.
-7. **Repair or format.** Repair SD Card fixes card errors. Format SD Card wipes everything, so copy your clips off first. Both ask you to click again to confirm. Scroll to cancel.
-8. **Eject before you pull it.** Before you take the card out, choose Eject SD Card, and wait until the goggles say it's safe.
+3. **Keep just the good part.** You can also cut a part out of a clip, right on the goggles. See [Cut a clip](#cut-a-clip).
+4. **Star the good ones.** Press Func to star a clip. Starred clips are kept when you delete in bulk, and when Rolling Recording needs space.
+5. **Delete one clip.** To delete a clip, scroll to it, hold Func, and click the dial to confirm.
+6. **Delete several clips.** To delete a group, press Func at that prompt instead. That marks the first clip. Then scroll to the last clip, hold Func, and click the dial to confirm.
+7. **Open Storage.** For the card itself, go back to the menu and open Storage.
+8. **Repair or format.** Repair SD Card fixes card errors. Format SD Card wipes everything, so copy your clips off first. Both ask you to click again to confirm. Scroll to cancel.
+9. **Eject before you pull it.** Before you take the card out, choose Eject SD Card, and wait until the goggles say it's safe.
 
 ## Set up Wi-Fi
 
@@ -261,6 +268,77 @@ You'll need: on the original Goggles, the Expansion Module V2 (for Wi-Fi).
 4. **Choose the warning.** Warning Type can be a beep, a message on screen, or both. Gradual starts earlier, and gets stronger as the battery drops.
 5. **Set the fans.** Now open Fans. Leave Auto Control on, and the top fan speeds up as the goggles get hot. Your Top Fan setting is the slowest it will go.
 6. **Go to sleep.** When you take a break, choose Go Sleep at the bottom of the menu, and click. The screens turn off, and the fans slow right down. Press any button to wake up.
+
+## Race Mode
+
+**[▶ Watch the video](https://bolagnaise.github.io/hdzero-goggle/#race-mode)**
+
+> [!NOTE]
+> Tested on Goggles 2 only. Arm recording with it: not yet tested.
+
+1. **Open Race Mode.** Open the menu, scroll down to Race Mode, just below Startup Scan, and click.
+2. **Turn it on.** Click Race Mode to set it to On. The three settings below it now choose what still starts.
+3. **Recording.** Recording starts On. The picture comes up first, before the goggles even open the SD card. The recorder follows a moment later. If you turn it off, there's no DVR and no live view until you turn it back on and restart.
+4. **WiFi and Clock.** This one is Off, so Wi-Fi, the phone app, and the clock sync don't start. If you need them later, open WiFi Module, and click Apply Settings.
+5. **Backpack.** Backpack is Off too. It starts when you open the ELRS page. If Record Mode is set to Arm or Connected, it starts anyway, because they need it.
+6. **Go straight to your channel.** On the Startup Scan page, leave Startup Scan on Last, and the goggles open the last channel you used.
+7. **Restart.** Now turn the goggles off and on. The first start sets things up, so the second one is the fast one. The screens stay dark until the picture comes up. That's normal. In our tests on Goggles 2, the picture came up after 9 to 10 seconds, instead of about 20.
+8. **Go back to normal.** To start everything again, open Race Mode, set it to Off, and restart. Your three choices are kept.
+
+## Record only your flights
+
+**[▶ Watch the video](https://bolagnaise.github.io/hdzero-goggle/#only-your-flights)**
+
+> [!NOTE]
+> Connected: not yet tested on real goggles.
+
+You'll need: an SD card; for Only My Name: your name on your Betaflight OSD; for Connected: the ELRS backpack and telemetry.
+
+1. **Put your name on the OSD.** The first way looks for your name in the video. In Betaflight, open the OSD tab, and turn on Pilot Name or Craft Name.
+2. **Open Record Option.** On the goggles, open the menu, scroll to Record Option, and click.
+3. **Turn on Only My Name.** Scroll to Only My Name, and click. A keyboard opens.
+4. **Type your name.** Turn the dial to each letter, and click to type it. Use the same name as on your OSD. Capitals don't matter. When you're done, press Func.
+5. **What it does.** Now automatic recording waits until your name is on the screen. Change channel, and it waits for your name again. You can still press Func to record anyone, any time.
+6. **Or use your phone.** You can type your name in the phone app too, under Settings. For more than one name, put a comma between them.
+7. **The second way: Connected.** Connected doesn't use your name. Set Record Mode to Connected, and it works like Auto, but only starts while your radio is linked to your own drone.
+8. **Set up telemetry.** Connected needs the backpack and telemetry, the same as Arm. See [ELRS Backpack](#elrs-backpack). If ELRS is on but there's no telemetry, nothing records by itself. If ELRS is off on the goggles, it works like Auto.
+9. **Good to know.** With both on, the goggles need to see your name, and be connected to your drone. Only My Name works on HDZero. Analog and HDMI In record as usual.
+
+## Cut a clip
+
+**[▶ Watch the video](https://bolagnaise.github.io/hdzero-goggle/#cut-a-clip)**
+
+> [!NOTE]
+> Not yet tested on real goggles.
+
+You'll need: an SD card with some clips.
+
+1. **Open Playback.** Open the menu, scroll to Playback, and click.
+2. **Play the clip.** Scroll to the clip, and click to play it.
+3. **Go to the start.** Turn the dial to skip to where your cut should start.
+4. **Mark the start.** Hold the Func button. A message shows the time your cut starts at.
+5. **Go to the end.** Now turn the dial to where the cut should end. Went too far? Turn it back.
+6. **Save it.** Hold Func again. The clip pauses while the cut is saved. Hold the dial if you want to cancel.
+7. **Find your cut.** Hold the dial to leave the clip. The new one is in the list, with `_cut` at the end of its name. You can make more than one from the same clip.
+8. **Good to know.** The cut keeps the original quality. It can start up to about a second early, so check the start. The `.osd` and `.srt` files aren't copied to the new clip.
+
+## Steadier analog picture
+
+**[▶ Watch the video](https://bolagnaise.github.io/hdzero-goggle/#analog-filter)**
+
+> [!NOTE]
+> Not yet tested on real goggles.
+
+You'll need: Goggles 2 or BoxPro; an analog drone.
+
+1. **Open Source.** Open the menu, scroll to Source, and click.
+2. **Go to Analog Filter.** Scroll down to Analog Filter, below Analog Ratio. Each click changes to the next choice.
+3. **Normal.** Normal is the default. It holds the picture through short dropouts, and doesn't change how it looks.
+4. **Soft.** Soft holds it too, smooths the picture, and takes out some of the noise.
+5. **Sharp.** Sharp makes edges crisper.
+6. **Range.** Range is for weak signals. It takes out the most noise, and hangs on to the picture the longest.
+7. **Off.** Off is how the goggles worked before this release.
+8. **Pick one and fly.** Click until you see the one you want. It's saved straight away. Start with Normal, and try Range if you fly far.
 
 ## Advanced: setting.ini
 

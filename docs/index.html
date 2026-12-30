@@ -38,7 +38,7 @@ footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px;padding:
 <div class="wrap">
 <header>
 <h1>Custom firmware videos</h1>
-<p>A feature tour, then a short setup video for each feature of the custom firmware for HDZero Goggles. The setup videos show Goggles 2 on release v1.7, or v1.6 where the menus haven&rsquo;t changed. A few menus differ on the original Goggles and the BoxPro.</p>
+<p>A feature tour, then a short setup video for each feature of the custom firmware for HDZero Goggles. The setup videos show Goggles 2 on release 2.0. A few menus differ on the original Goggles and the BoxPro.</p>
 <p><b>Wi-Fi:</b> Goggles 2 and the BoxPro+ have it built in. The original Goggles need the Expansion Module V2. The standard BoxPro doesn&rsquo;t have it.</p>
 <nav class="links"><a href="https://github.com/bolagnaise/hdzero-goggle/releases/latest">Download the firmware</a><a href="https://hdzero-theme-editor.bolagnaise.workers.dev/">Theme editor</a><a href="https://github.com/bolagnaise/hdzero-goggle">GitHub</a></nav>
 </header>
@@ -46,7 +46,7 @@ footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px;padding:
 <section id="feature-tour" class="tour">
 <h2>Feature tour</h2>
 <div class="vid"><video controls playsinline preload="none" poster="videos/feature-tour.jpg" width="1920" height="1080" aria-label="Feature tour"><source src="videos/feature-tour.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/feature-tour.vtt"></video></div>
-<p>What the firmware does, in under two minutes. Features that haven&rsquo;t been tested on real goggles are marked in the video.</p>
+<p>What the firmware does, in about two minutes. Features that haven&rsquo;t been tested on real goggles are marked in the video.</p>
 </section>
 <h2 id="setup-videos">Setup videos</h2>
 <div class="grid">
@@ -66,6 +66,10 @@ footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px;padding:
 <a href="#picture-and-hdmi"><img src="videos/picture-and-hdmi.jpg" alt="Picture and HDMI In" width="960" height="540" loading="lazy"></a>
 <a href="#audio"><img src="videos/audio.jpg" alt="Set up audio" width="960" height="540" loading="lazy"></a>
 <a href="#power-fans-and-sleep"><img src="videos/power-fans-and-sleep.jpg" alt="Power, fans and sleep" width="960" height="540" loading="lazy"></a>
+<a href="#race-mode"><img src="videos/race-mode.jpg" alt="Race Mode" width="960" height="540" loading="lazy"></a>
+<a href="#only-your-flights"><img src="videos/only-your-flights.jpg" alt="Record only your flights" width="960" height="540" loading="lazy"></a>
+<a href="#cut-a-clip"><img src="videos/cut-a-clip.jpg" alt="Cut a clip" width="960" height="540" loading="lazy"></a>
+<a href="#analog-filter"><img src="videos/analog-filter.jpg" alt="Steadier analog picture" width="960" height="540" loading="lazy"></a>
 </div>
 <section id="install-and-update">
 <h2>Install and update</h2>
@@ -113,6 +117,7 @@ footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px;padding:
 <li><b>Match your settings.</b> HDZero bandwidth, further down, has to match your video transmitter. If you fly with narrow, set it to Narrow. Not sure? Choose Auto.</li>
 <li><b>Choose what happens at start-up.</b> Now open Startup Scan. On scans every time. Last goes back to the last channel you used. Off opens the menu without scanning.</li>
 <li><b>Boot to Source.</b> Last is the default. If you always fly the same system, you can also set the source here, and turn on Boot to Source.</li>
+<li><b>Analog Filter.</b> If you fly analog on Goggles 2 or BoxPro, the Source page also has an Analog Filter. It keeps the picture steady when the signal drops. See <a href="#analog-filter">Steadier analog picture</a>.</li>
 </ol>
 </div>
 </section>
@@ -120,13 +125,14 @@ footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px;padding:
 <h2>Recording your flights</h2>
 <div class="row">
 <div class="vid"><video controls playsinline preload="none" poster="videos/recording.jpg" width="1920" height="1080" aria-label="Recording your flights"><source src="videos/recording.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/recording.vtt"></video>
-<p class="note">Screen and Arm: not yet tested on real goggles.</p><p class='need'><b>You&rsquo;ll need:</b> an SD card in the goggles.</p></div>
+<p class="note">Screen, Arm and Connected: not yet tested on real goggles.</p><p class='need'><b>You&rsquo;ll need:</b> an SD card in the goggles.</p></div>
 <ol>
 <li><b>Open Record Option.</b> Put an SD card in, open the menu, scroll down to Record Option, and click.</li>
-<li><b>Choose a Record Mode.</b> Record Mode has four choices. Auto starts when video appears, and stops when it goes. It's the default, and it suits most people.</li>
+<li><b>Choose a Record Mode.</b> Record Mode has five choices. Auto starts when video appears, and stops when it goes. It's the default, and it suits most people.</li>
 <li><b>Manual.</b> Manual only records when you press the Func button.</li>
 <li><b>Screen.</b> Screen records whatever the goggles show, menus included. Start it with Func while you're watching video.</li>
 <li><b>Arm.</b> Arm starts when your drone arms, and stops when it disarms. It needs the backpack and telemetry set up first. Without them, it works like Auto.</li>
+<li><b>Connected.</b> Connected is like Auto, but it only starts while your radio is linked to your own drone. See <a href="#only-your-flights">Record only your flights</a>.</li>
 <li><b>Pick a format and quality.</b> Record Format can be TS or MP4. TS is the default. Record Bitrate sets the quality. Higher looks better, but takes more space.</li>
 <li><b>Keep space on the card.</b> Turn on Rolling Recording, and the oldest clips are deleted when the card gets full. Clips you've starred are kept.</li>
 <li><b>Stop clips splitting.</b> Auto DVR Stop Delay keeps recording through short dropouts, so one flight stays one clip. Click it, turn the dial to choose the seconds, and click again.</li>
@@ -157,6 +163,7 @@ footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px;padding:
 <ol>
 <li><b>Open Playback.</b> Open the menu, scroll to Playback, and click. The newest clips come first.</li>
 <li><b>Watch a clip.</b> Scroll to a clip and click to play it. While it plays, turn the dial to skip. A faster turn skips further. Hold the dial to close it.</li>
+<li><b>Keep just the good part.</b> You can also cut a part out of a clip, right on the goggles. See <a href="#cut-a-clip">Cut a clip</a>.</li>
 <li><b>Star the good ones.</b> Press Func to star a clip. Starred clips are kept when you delete in bulk, and when Rolling Recording needs space.</li>
 <li><b>Delete one clip.</b> To delete a clip, scroll to it, hold Func, and click the dial to confirm.</li>
 <li><b>Delete several clips.</b> To delete a group, press Func at that prompt instead. That marks the first clip. Then scroll to the last clip, hold Func, and click the dial to confirm.</li>
@@ -323,6 +330,75 @@ footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px;padding:
 <li><b>Choose the warning.</b> Warning Type can be a beep, a message on screen, or both. Gradual starts earlier, and gets stronger as the battery drops.</li>
 <li><b>Set the fans.</b> Now open Fans. Leave Auto Control on, and the top fan speeds up as the goggles get hot. Your Top Fan setting is the slowest it will go.</li>
 <li><b>Go to sleep.</b> When you take a break, choose Go Sleep at the bottom of the menu, and click. The screens turn off, and the fans slow right down. Press any button to wake up.</li>
+</ol>
+</div>
+</section>
+<section id="race-mode">
+<h2>Race Mode</h2>
+<div class="row">
+<div class="vid"><video controls playsinline preload="none" poster="videos/race-mode.jpg" width="1920" height="1080" aria-label="Race Mode"><source src="videos/race-mode.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/race-mode.vtt"></video>
+<p class="note">Tested on Goggles 2 only. Arm recording with it: not yet tested.</p></div>
+<ol>
+<li><b>Open Race Mode.</b> Open the menu, scroll down to Race Mode, just below Startup Scan, and click.</li>
+<li><b>Turn it on.</b> Click Race Mode to set it to On. The three settings below it now choose what still starts.</li>
+<li><b>Recording.</b> Recording starts On. The picture comes up first, before the goggles even open the SD card. The recorder follows a moment later. If you turn it off, there's no DVR and no live view until you turn it back on and restart.</li>
+<li><b>WiFi and Clock.</b> This one is Off, so Wi-Fi, the phone app, and the clock sync don't start. If you need them later, open WiFi Module, and click Apply Settings.</li>
+<li><b>Backpack.</b> Backpack is Off too. It starts when you open the ELRS page. If Record Mode is set to Arm or Connected, it starts anyway, because they need it.</li>
+<li><b>Go straight to your channel.</b> On the Startup Scan page, leave Startup Scan on Last, and the goggles open the last channel you used.</li>
+<li><b>Restart.</b> Now turn the goggles off and on. The first start sets things up, so the second one is the fast one. The screens stay dark until the picture comes up. That's normal. In our tests on Goggles 2, the picture came up after 9 to 10 seconds, instead of about 20.</li>
+<li><b>Go back to normal.</b> To start everything again, open Race Mode, set it to Off, and restart. Your three choices are kept.</li>
+</ol>
+</div>
+</section>
+<section id="only-your-flights">
+<h2>Record only your flights</h2>
+<div class="row">
+<div class="vid"><video controls playsinline preload="none" poster="videos/only-your-flights.jpg" width="1920" height="1080" aria-label="Record only your flights"><source src="videos/only-your-flights.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/only-your-flights.vtt"></video>
+<p class="note">Connected: not yet tested on real goggles.</p><p class='need'><b>You&rsquo;ll need:</b> an SD card; for Only My Name: your name on your Betaflight OSD; for Connected: the ELRS backpack and telemetry.</p></div>
+<ol>
+<li><b>Put your name on the OSD.</b> The first way looks for your name in the video. In Betaflight, open the OSD tab, and turn on Pilot Name or Craft Name.</li>
+<li><b>Open Record Option.</b> On the goggles, open the menu, scroll to Record Option, and click.</li>
+<li><b>Turn on Only My Name.</b> Scroll to Only My Name, and click. A keyboard opens.</li>
+<li><b>Type your name.</b> Turn the dial to each letter, and click to type it. Use the same name as on your OSD. Capitals don't matter. When you're done, press Func.</li>
+<li><b>What it does.</b> Now automatic recording waits until your name is on the screen. Change channel, and it waits for your name again. You can still press Func to record anyone, any time.</li>
+<li><b>Or use your phone.</b> You can type your name in the phone app too, under Settings. For more than one name, put a comma between them.</li>
+<li><b>The second way: Connected.</b> Connected doesn't use your name. Set Record Mode to Connected, and it works like Auto, but only starts while your radio is linked to your own drone.</li>
+<li><b>Set up telemetry.</b> Connected needs the backpack and telemetry, the same as Arm. See <a href="#elrs-backpack">ELRS Backpack</a>. If ELRS is on but there's no telemetry, nothing records by itself. If ELRS is off on the goggles, it works like Auto.</li>
+<li><b>Good to know.</b> With both on, the goggles need to see your name, and be connected to your drone. Only My Name works on HDZero. Analog and HDMI In record as usual.</li>
+</ol>
+</div>
+</section>
+<section id="cut-a-clip">
+<h2>Cut a clip</h2>
+<div class="row">
+<div class="vid"><video controls playsinline preload="none" poster="videos/cut-a-clip.jpg" width="1920" height="1080" aria-label="Cut a clip"><source src="videos/cut-a-clip.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/cut-a-clip.vtt"></video>
+<p class="note">Not yet tested on real goggles.</p><p class='need'><b>You&rsquo;ll need:</b> an SD card with some clips.</p></div>
+<ol>
+<li><b>Open Playback.</b> Open the menu, scroll to Playback, and click.</li>
+<li><b>Play the clip.</b> Scroll to the clip, and click to play it.</li>
+<li><b>Go to the start.</b> Turn the dial to skip to where your cut should start.</li>
+<li><b>Mark the start.</b> Hold the Func button. A message shows the time your cut starts at.</li>
+<li><b>Go to the end.</b> Now turn the dial to where the cut should end. Went too far? Turn it back.</li>
+<li><b>Save it.</b> Hold Func again. The clip pauses while the cut is saved. Hold the dial if you want to cancel.</li>
+<li><b>Find your cut.</b> Hold the dial to leave the clip. The new one is in the list, with <code>_cut</code> at the end of its name. You can make more than one from the same clip.</li>
+<li><b>Good to know.</b> The cut keeps the original quality. It can start up to about a second early, so check the start. The <code>.osd</code> and <code>.srt</code> files aren't copied to the new clip.</li>
+</ol>
+</div>
+</section>
+<section id="analog-filter">
+<h2>Steadier analog picture</h2>
+<div class="row">
+<div class="vid"><video controls playsinline preload="none" poster="videos/analog-filter.jpg" width="1920" height="1080" aria-label="Steadier analog picture"><source src="videos/analog-filter.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="videos/analog-filter.vtt"></video>
+<p class="note">Not yet tested on real goggles.</p><p class='need'><b>You&rsquo;ll need:</b> Goggles 2 or BoxPro; an analog drone.</p></div>
+<ol>
+<li><b>Open Source.</b> Open the menu, scroll to Source, and click.</li>
+<li><b>Go to Analog Filter.</b> Scroll down to Analog Filter, below Analog Ratio. Each click changes to the next choice.</li>
+<li><b>Normal.</b> Normal is the default. It holds the picture through short dropouts, and doesn't change how it looks.</li>
+<li><b>Soft.</b> Soft holds it too, smooths the picture, and takes out some of the noise.</li>
+<li><b>Sharp.</b> Sharp makes edges crisper.</li>
+<li><b>Range.</b> Range is for weak signals. It takes out the most noise, and hangs on to the picture the longest.</li>
+<li><b>Off.</b> Off is how the goggles worked before this release.</li>
+<li><b>Pick one and fly.</b> Click until you see the one you want. It's saved straight away. Start with Normal, and try Range if you fly far.</li>
 </ol>
 </div>
 </section>
