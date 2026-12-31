@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/bolagnaise/hdzero-goggle/releases/latest"><img src="https://img.shields.io/github/v/release/bolagnaise/hdzero-goggle?style=for-the-badge&label=Download&color=2ea043" alt="Download the latest release"></a>
-  <img src="https://img.shields.io/badge/firmware-9.8.0-222?style=for-the-badge" alt="Firmware version 9.8.0">
+  <img src="https://img.shields.io/badge/firmware-9.9.0-222?style=for-the-badge" alt="Firmware version 9.9.0">
 </p>
 
 <p align="center">
@@ -88,8 +88,9 @@ A short video for each feature. Click one to play it on the
 ## Features
 
 > [!NOTE]
-> Features marked 🧪 still need testing on real goggles. v2.0 hasn't been run on
-> the original Goggles or the BoxPro yet. Tell us how it goes in an [issue](https://github.com/bolagnaise/hdzero-goggle/issues).
+> Features marked 🧪 still need testing on real goggles. The faster start
+> that v2.1 brings to the original Goggles and the BoxPro 🧪 hasn't been run on
+> either yet. Tell us how it goes in an [issue](https://github.com/bolagnaise/hdzero-goggle/issues).
 
 ### Recording
 
@@ -130,7 +131,7 @@ These need [goggles with Wi-Fi](#install).
 
 | Feature | What it does |
 |:--|:--|
-| **Race Mode** | Skips startup work you don't need, so the picture comes up first. You choose whether recording, Wi-Fi and the backpack still start. The full speed-up is on Goggles 2 only. |
+| **Race Mode** | Skips startup work you don't need, so the picture comes up first. You choose whether recording, Wi-Fi and the backpack still start. The full speed-up is new on the original Goggles and the BoxPro 🧪. |
 | **HDMI In** 🧪 | Its own picture settings, and a choice of goggle OSD. |
 | **Automatic top fan** | Follows the temperature, with your setting as the minimum. |
 | **Smooth playback** | 60 and 90 fps clips show every frame. Clips open and close quicker, and the dial skips further the faster you turn it. |
