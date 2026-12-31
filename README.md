@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/bolagnaise/hdzero-goggle/releases/latest"><img src="https://img.shields.io/github/v/release/bolagnaise/hdzero-goggle?style=for-the-badge&label=Download&color=2ea043" alt="Download the latest release"></a>
-  <img src="https://img.shields.io/badge/firmware-9.9.0-222?style=for-the-badge" alt="Firmware version 9.9.0">
+  <img src="https://img.shields.io/badge/firmware-9.10.0-222?style=for-the-badge" alt="Firmware version 9.10.0">
 </p>
 
 <p align="center">
@@ -88,9 +88,9 @@ A short video for each feature. Click one to play it on the
 ## Features
 
 > [!NOTE]
-> Features marked 🧪 still need testing on real goggles. The faster start
-> that v2.1 brings to the original Goggles and the BoxPro 🧪 hasn't been run on
-> either yet. Tell us how it goes in an [issue](https://github.com/bolagnaise/hdzero-goggle/issues).
+> Features marked 🧪 still need testing on real goggles. The analog
+> RSSI calibration in v2.2, and the faster start that v2.1 brought to the original
+> Goggles and the BoxPro, haven't been run on real goggles yet. Tell us how it goes in an [issue](https://github.com/bolagnaise/hdzero-goggle/issues).
 
 ### Recording
 
@@ -131,12 +131,13 @@ These need [goggles with Wi-Fi](#install).
 
 | Feature | What it does |
 |:--|:--|
-| **Race Mode** | Skips startup work you don't need, so the picture comes up first. You choose whether recording, Wi-Fi and the backpack still start. The full speed-up is new on the original Goggles and the BoxPro 🧪. |
+| **Race Mode** | Skips startup work you don't need, so the picture comes up first. You choose whether recording, Wi-Fi and the backpack still start. The full speed-up came to the original Goggles and the BoxPro in v2.1 🧪. |
 | **HDMI In** 🧪 | Its own picture settings, and a choice of goggle OSD. |
 | **Automatic top fan** | Follows the temperature, with your setting as the minimum. |
 | **Smooth playback** | 60 and 90 fps clips show every frame. Clips open and close quicker, and the dial skips further the faster you turn it. |
 | **Cut clips** 🧪 | Hold the Func button at the start and end of the good part while a clip plays. It's saved as a new clip, and the original stays. |
 | **Steadier analog** 🧪 | Holds the picture through short signal drops, with a choice of filters. Goggles 2 and BoxPro. |
+| **Analog RSSI calibration** 🧪 | Teaches the built-in analog receiver what a real signal looks like, for the scan, automatic source detection and the RSSI bar. No need to go back to stock for it. Goggles 2 and BoxPro. |
 | **SD card tools** | Eject the card safely, or delete a group of clips at once. Goggles 2 starts without a card too. |
 | **Checked updates** | The goggles read back the receiver and video chip files after writing them, and repair a bad copy. |
 
